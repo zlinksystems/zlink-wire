@@ -29,9 +29,3 @@ node generate-service-wire-codecs.mjs --check
 
 - 원본의 Runtime 복사본 경로(`languages/node/...`)는 이 저장소 밖이므로 manifest에서 제거하거나 `generated/node/runtime-copy/`로 옮겼다.
 - 원본의 `README.ko.md`, `W-1-codec-generator-adoption.md`, `etcd/`, `fixtures/`는 이 초안에 복사하지 않았다.
-
-## 문서
-
-- `generated/cpp/service_wire_codec_*.hpp`의 군 이름·타입 배치는 생성 결과이며 공개 계약이 아니다(릴리스 간 보장하지 않음).
-- [`docs/service-wire-assets.ko.md`](docs/service-wire-assets.ko.md): 파일별 설명·검증 명령(옛 zlink `framework/runtime/protocol/README.ko.md`)
-- [`docs/W-1-codec-generator-adoption.md`](docs/W-1-codec-generator-adoption.md): codec 생성기 채택 순서 메모(옛 zlink `framework/runtime/protocol/W-1-codec-generator-adoption.md`)
