@@ -1,3 +1,47 @@
+import path from "node:path";
+import { readFileSync } from "node:fs";
+import { lowerSchema } from "./service-wire-lowering.mjs";
+
+const manifestIr = lowerSchema(JSON.parse(readFileSync(
+  new URL("../schema/service-wire-v1.schema.json", import.meta.url), "utf8",
+)));
+
+export function cppCodecGroupNames(ir) {
+  const reserved = ["common", "formats", "types"];
+  const domains = [...new Set(ir.commands.map(({ domain }) => domain))];
+  const clash = domains.find((domain) => reserved.includes(domain));
+  if (clash) throw new Error(`command domain collides with a reserved C++ codec group: ${clash}`);
+  return ["common", ...domains, "formats", "types"];
+}
+
+export function cppCodecGroupOutputs(ir, output) {
+  const { dir, name, ext } = path.parse(output);
+  return new Map(cppCodecGroupNames(ir).map((group) =>
+    [group, path.join(dir, `${name}_${group}${ext}`)],
+  ));
+}
+
+export function assertCppCodecOutputSet(manifestOutputs, rendererOutputs) {
+  const sortedManifest = [...manifestOutputs].sort();
+  const sortedRenderer = [...rendererOutputs].sort();
+  if (new Set(sortedManifest).size !== sortedManifest.length
+      || JSON.stringify(sortedManifest) !== JSON.stringify(sortedRenderer)) {
+    throw new Error("C++ codec destinations differ from the output manifest");
+  }
+}
+
+// 언어 renderer는 languages 항목과 renderer 도구를 쓰는 generators 항목(C++)이다.
+export function manifestRenderersCount(manifest) {
+  return manifest.languages.length
+    + manifest.generators.filter(({ tool }) => path.basename(tool).startsWith("render-service-wire-")).length;
+}
+
+export function manifestRendererSummary(manifest) {
+  return `${manifestRenderersCount(manifest)} renderers`;
+}
+
+const cppCodecOutput = "generated/cpp/service_wire_codec.hpp";
+
 export const serviceWireOutputManifest = Object.freeze({
   schema: "schema/service-wire-v1.schema.json",
   languages: Object.freeze([
@@ -19,14 +63,16 @@ export const serviceWireOutputManifest = Object.freeze({
       output: "generated/jvm/ServiceWireCodec.java",
       runtimeOutputs: Object.freeze([]),
     }),
+  ]),
+  generators: Object.freeze([
     Object.freeze({
       id: "cpp",
       tool: "gen/render-service-wire-cpp.mjs",
-      output: "generated/cpp/service_wire_codec.hpp",
-      runtimeOutputs: Object.freeze([]),
+      outputs: Object.freeze([
+        cppCodecOutput,
+        ...cppCodecGroupOutputs(manifestIr, cppCodecOutput).values(),
+      ]),
     }),
-  ]),
-  generators: Object.freeze([
     Object.freeze({
       id: "aggregate-storage",
       tool: "gen/generate-aggregate-storage-fixtures.mjs",

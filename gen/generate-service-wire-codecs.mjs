@@ -6,7 +6,10 @@ import process from "node:process";
 import { spawnSync } from "node:child_process";
 import { generatedDirectory, repositoryRoot } from "./paths.mjs";
 import { assertLoweringCoverage, lowerSchema } from "./service-wire-lowering.mjs";
-import { serviceWireOutputManifest as manifest } from "./service-wire-output-manifest.mjs";
+import {
+  manifestRendererSummary,
+  serviceWireOutputManifest as manifest,
+} from "./service-wire-output-manifest.mjs";
 
 const protocolDirectory = repositoryRoot;
 
@@ -123,7 +126,7 @@ function run(mode, schemaArgument) {
   console.log(
     `service-wire output manifest ${mode === "--write" ? "written" : "verified"}: `
       + `${declaredGeneratedOutputs().size} generated files, ${runtimeCopies} runtime copy, `
-      + `${manifest.languages.length} renderers, ${legacyGenerators} legacy generator`,
+      + `${manifestRendererSummary(manifest)}, ${legacyGenerators} legacy generator`,
   );
 }
 
