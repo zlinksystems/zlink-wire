@@ -171,6 +171,11 @@
       "name": "extension",
       "bit": 8,
       "controls": "command-body-extension"
+    },
+    {
+      "name": "unreliable",
+      "bit": 16,
+      "controls": "bound-session-send-channel"
     }
   ],
   "semanticContexts": [
@@ -7629,7 +7634,9 @@
       "id": 36,
       "name": "boundSessionSend",
       "domain": "application",
-      "allowedFlags": [],
+      "allowedFlags": [
+        "unreliable"
+      ],
       "requiredFlags": [],
       "body": [
         {
@@ -7639,6 +7646,16 @@
         {
           "name": "expectedBindingGeneration",
           "$ref": "nonzero-u64"
+        },
+        {
+          "name": "channel",
+          "$ref": "u8",
+          "when": {
+            "allFlagsSet": [
+              "unreliable"
+            ]
+          },
+          "otherwise": "forbidden"
         }
       ],
       "payload": "required",

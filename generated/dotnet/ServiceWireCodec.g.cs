@@ -737,7 +737,7 @@ internal static class ServiceWireCodec
 
     internal readonly record struct RelocationCutover34(byte Flags,RelocationId Relocation,NonzeroU64 TargetAttemptGeneration,RelocationCoordinatorFence Coordinator,RelocationRole SenderRole,RelocationObjectIdentity Object,OrdinalOrZero BoundaryRecordCount,U32 BoundaryChecksumCrc32c);
 
-    internal readonly record struct BoundSessionSend36(byte Flags,ActorRouteFence Actor,NonzeroU64 ExpectedBindingGeneration,ApplicationPayloadEnvelopeV1 Payload);
+    internal readonly record struct BoundSessionSend36(byte Flags,ActorRouteFence Actor,NonzeroU64 ExpectedBindingGeneration,U8? Channel,ApplicationPayloadEnvelopeV1 Payload);
 
     internal readonly record struct ActorJoined37(byte Flags,ActorRef Actor,OptionalSpotMembership PreviousMembership,SpotMembership CurrentMembership,NonzeroU64 CurrentAuthorityOwnerGeneration);
 
@@ -7149,22 +7149,34 @@ internal static class ServiceWireCodec
         if(body.U8()!=77)throw Error("magic");
         if(body.U8()!=1||body.U8()!=36)throw Error("header");
         var flags=body.U8();
-        if((flags&~0)!=0||(flags&0)!=0)throw Error("flags");
+        if((flags&~16)!=0||(flags&0)!=0)throw Error("flags");
         var Actor = ReadActorRouteFence(ref body, context);
         var ExpectedBindingGeneration = ReadNonzeroU64(ref body, context);
+        U8? Channel;
+        if (((flags & 16) != 0))
+        {
+            Channel = ReadU8(ref body, context);
+        }
+        else Channel = null;
         body.End("body");
-        var value=new BoundSessionSend36(flags,Actor,ExpectedBindingGeneration,default);
+        var value=new BoundSessionSend36(flags,Actor,ExpectedBindingGeneration,Channel,default);
         return value;
     }
     internal static byte[] EncodeBoundSessionSend36Header(BoundSessionSend36 value,DecodeContext context) { var writer = new Writer(); WriteBoundSessionSend36Header(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteBoundSessionSend36Header(ref writer, value, context); return bytes; }
     private static void WriteBoundSessionSend36Header(ref Writer body, BoundSessionSend36 value, DecodeContext context)
     {
-        if((value.Flags&~0)!=0||(value.Flags&0)!=0)throw Error("flags");
+        if((value.Flags&~16)!=0||(value.Flags&0)!=0)throw Error("flags");
         body.U8(90);
         body.U8(77);
         body.U8(1);body.U8(36);body.U8(value.Flags);
         WriteActorRouteFence(ref body, value.Actor, context);
         WriteNonzeroU64(ref body, value.ExpectedBindingGeneration, context);
+        if (((value.Flags & 16) != 0))
+        {
+            if (value.Channel is null) throw Error("channel: required");
+            WriteU8(ref body, value.Channel.Value, context);
+        }
+        else if (value.Channel is not null) throw Error("channel: forbidden");
     }
     internal static BoundSessionSend36 DecodeBoundSessionSend36(IReadOnlyList<byte[]> frames,DecodeContext context)
     {

@@ -166,6 +166,91 @@
     },
     {
       "kind": "command",
+      "goldenFixture": "golden/bound-session-send-v1.json",
+      "goldenSha256": "b569dbbd9a464616fbd73af3180b293aa3423ccbc626dfd67f8f0722e514bcc5",
+      "surface": {
+        "format": "bound-session-send-v1",
+        "type": null,
+        "command": "boundSessionSend",
+        "commandId": 36
+      },
+      "canonical": [
+        {
+          "name": "reliable",
+          "pointers": {
+            "hex": "/canonical/0/hex",
+            "decoded": "/canonical/0/decoded"
+          }
+        },
+        {
+          "name": "unreliableChannel0",
+          "pointers": {
+            "hex": "/canonical/1/hex",
+            "decoded": "/canonical/1/decoded"
+          }
+        },
+        {
+          "name": "unreliableChannel255",
+          "pointers": {
+            "hex": "/canonical/2/hex",
+            "decoded": "/canonical/2/decoded"
+          }
+        }
+      ],
+      "malformed": [
+        {
+          "name": "unknownFlagBit",
+          "error": "forbidden-flag",
+          "pointers": {
+            "hex": "/malformed/0/hex"
+          }
+        },
+        {
+          "name": "unknownFlagBitWithUnreliable",
+          "error": "forbidden-flag",
+          "pointers": {
+            "hex": "/malformed/1/hex"
+          }
+        },
+        {
+          "name": "metadataFlagBit",
+          "error": "forbidden-flag",
+          "pointers": {
+            "hex": "/malformed/2/hex"
+          }
+        },
+        {
+          "name": "unreliableMissingChannel",
+          "error": "truncated-field",
+          "pointers": {
+            "hex": "/malformed/3/hex"
+          }
+        },
+        {
+          "name": "reliableTrailingByte",
+          "error": "trailing-byte",
+          "pointers": {
+            "hex": "/malformed/4/hex"
+          }
+        },
+        {
+          "name": "unreliableTwoExtraBytes",
+          "error": "trailing-byte",
+          "pointers": {
+            "hex": "/malformed/5/hex"
+          }
+        },
+        {
+          "name": "zeroExpectedBindingGeneration",
+          "error": "invalid-field",
+          "pointers": {
+            "hex": "/malformed/6/hex"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "command",
       "goldenFixture": "golden/user-spot-create-v1.json",
       "goldenSha256": "5f1f059fd56967ca11c4446c8108bff4b6c7b60c8bb651b355c68012e1d0e852",
       "surface": {

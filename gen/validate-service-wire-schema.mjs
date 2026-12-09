@@ -3638,17 +3638,49 @@ function encodeOracleType(typeName, value, writer, types, bounds) {
   byteOracleError("invalid-field");
 }
 
+// Head flags for the byte oracle. Commands without allowed flags keep the
+// original contract: the flags byte must be 0 and is not part of `decoded`.
+function oracleFlagMask(schema, names) {
+  let mask = 0n;
+  for (const name of names ?? []) {
+    const flag = schema.flags.find((entry) => entry.name === name);
+    if (!flag) byteOracleError("invalid-flag-name");
+    mask |= BigInt(flag.bit);
+  }
+  return mask;
+}
+
+// Only flag predicates are evaluated by the byte oracle; any other `when`
+// kind is outside its scope and fails loudly.
+function oracleFieldPresent(schema, field, flagsValue) {
+  if (!hasOwn(field, "when")) return true;
+  const kinds = Object.keys(field.when);
+  if (kinds.length !== 1 || !["allFlagsSet", "anyFlagsSet"].includes(kinds[0])) {
+    byteOracleError("unsupported-condition");
+  }
+  const bits = field.when[kinds[0]].map((name) => oracleFlagMask(schema, [name]));
+  return kinds[0] === "allFlagsSet"
+    ? bits.every((bit) => (flagsValue & bit) !== 0n)
+    : bits.some((bit) => (flagsValue & bit) !== 0n);
+}
+
 function decodeCommandByteOracle(schema, command, hex) {
   if (typeof hex !== "string" || !/^(?:[0-9a-f]{2})+$/.test(hex)) byteOracleError("invalid-hex");
   const reader = new FixtureReader(Buffer.from(hex, "hex"));
   if (!oracleTake(reader, 2).equals(Buffer.from(schema.protocol.magic))
       || oracleInteger(reader, "u8") !== BigInt(schema.protocol.wireMajor)
-      || oracleInteger(reader, "u8") !== BigInt(command.id)
-      || oracleInteger(reader, "u8") !== 0n) byteOracleError("invalid-header");
+      || oracleInteger(reader, "u8") !== BigInt(command.id)) byteOracleError("invalid-header");
+  const flagsValue = oracleInteger(reader, "u8");
+  const allowedMask = oracleFlagMask(schema, command.allowedFlags);
+  const requiredMask = oracleFlagMask(schema, command.requiredFlags);
+  if (allowedMask === 0n && flagsValue !== 0n) byteOracleError("invalid-header");
+  if ((flagsValue & ~allowedMask) !== 0n) byteOracleError("forbidden-flag");
+  if ((flagsValue & requiredMask) !== requiredMask) byteOracleError("missing-flag");
   const types = new Map(schema.types.map((type) => [type.name, type]));
   const bounds = new Map(schema.bounds.map((bound) => [bound.name, bound]));
-  const decoded = {};
+  const decoded = allowedMask === 0n ? {} : { flags: flagsValue.toString() };
   for (const field of command.body ?? []) {
+    if (!oracleFieldPresent(schema, field, flagsValue)) continue;
     decoded[field.name] = decodeOracleType(field.$ref, reader, types, bounds);
   }
   if (reader.offset !== reader.bytes.length) byteOracleError("trailing-byte");
@@ -3657,10 +3689,16 @@ function decodeCommandByteOracle(schema, command, hex) {
 
 function encodeCommandByteOracle(schema, command, decoded) {
   const writer = new FixtureWriter();
-  writer.raw(schema.protocol.magic).u8(schema.protocol.wireMajor).u8(command.id).u8(0);
+  const flagsValue = BigInt(decoded.flags ?? 0);
+  writer.raw(schema.protocol.magic).u8(schema.protocol.wireMajor).u8(command.id).u8(Number(flagsValue));
   const types = new Map(schema.types.map((type) => [type.name, type]));
   const bounds = new Map(schema.bounds.map((bound) => [bound.name, bound]));
   for (const field of command.body ?? []) {
+    const present = oracleFieldPresent(schema, field, flagsValue);
+    if (!present) {
+      if (hasOwn(decoded, field.name)) byteOracleError("forbidden-field");
+      continue;
+    }
     encodeOracleType(field.$ref, decoded[field.name], writer, types, bounds);
   }
   return writer.finish();
@@ -3717,10 +3755,77 @@ function validateCommandByteOracleFixtures(schema, schemaPath) {
   return count;
 }
 
+// Head-frame byte oracles: commands whose frame 0 carries flag-conditional
+// body fields and whose application payload is a separate frame. Each fixture
+// lists several canonical cases (one per flag combination).
+const COMMAND_HEAD_BYTE_ORACLES = [
+  ["bound-session-send-v1", "boundSessionSend", 36],
+];
+
+function validateCommandHeadByteOracleFixtures(schema, schemaPath) {
+  const errors = [];
+  let count = 0;
+  for (const [format, commandName, commandId] of COMMAND_HEAD_BYTE_ORACLES) {
+    const fail = (message) => errors.push(`fixture:${format}: ${message}`);
+    const fixture = JSON.parse(fs.readFileSync(
+      path.resolve(repositoryRoot(schemaPath), `golden/${format}.json`), "utf8",
+    ));
+    const command = schema.commands.find((entry) => entry.name === commandName && entry.id === commandId);
+    if (!command || command.payload !== "required" || (command.allowedFlags ?? []).length === 0) {
+      fail("schema command contract");
+    }
+    if (fixture.format !== format || fixture.commandId !== commandId
+        || JSON.stringify(fixture.consumers) !== JSON.stringify(["cpp", "dotnet", "jvm", "node"])) {
+      fail("format, command or consumers");
+    }
+    if (!Array.isArray(fixture.notes?.offsets) || fixture.notes.offsets.length === 0
+        || fixture.notes.offsetConvention !== "inclusive zero-based byte offsets") fail("offset notes");
+    const canonicalNames = Array.isArray(fixture.canonical) ? fixture.canonical.map((entry) => entry.name) : null;
+    if (!canonicalNames || canonicalNames.length < 2 || new Set(canonicalNames).size !== canonicalNames.length) {
+      fail("canonical matrix");
+    }
+    const coveredFlags = new Set();
+    for (const entry of fixture.canonical ?? []) {
+      try {
+        const decoded = decodeCommandByteOracle(schema, command, entry.hex);
+        if (JSON.stringify(decoded) !== JSON.stringify(entry.decoded)) {
+          fail(`${entry.name} decoded value mismatch`);
+        }
+        if (!encodeCommandByteOracle(schema, command, entry.decoded)
+          .equals(Buffer.from(entry.hex, "hex"))) fail(`${entry.name} does not re-encode byte-exactly`);
+        coveredFlags.add(decoded.flags);
+      } catch (error) {
+        fail(`${entry.name} rejected as ${error.code ?? error.message}`);
+      }
+    }
+    const allowedMask = command ? oracleFlagMask(schema, command.allowedFlags) : 0n;
+    if (!coveredFlags.has("0") || !coveredFlags.has(allowedMask.toString())) {
+      fail("canonical cases must cover flags clear and every allowed flag set");
+    }
+    const malformedNames = fixture.malformed?.map((entry) => entry.name);
+    if (!Array.isArray(malformedNames) || malformedNames.length < 3
+        || new Set(malformedNames).size !== malformedNames.length) fail("malformed matrix");
+    for (const entry of fixture.malformed ?? []) {
+      try {
+        decodeCommandByteOracle(schema, command, entry.hex);
+        fail(`${entry.name} was accepted`);
+      } catch (error) {
+        if (error.code !== entry.error) {
+          fail(`${entry.name} expected ${entry.error} but got ${error.code ?? error.message}`);
+        }
+      }
+    }
+    count += 1;
+  }
+  if (errors.length > 0) throw new SchemaValidationError(errors);
+  return count;
+}
+
 function validateServiceWireFixtureOracles(schema, schemaPath) {
   validateRelocationLogicalFixture(schema, schemaPath);
   validateActorJoinRequestFixture(schema, schemaPath);
   validateCommandByteOracleFixtures(schema, schemaPath);
+  validateCommandHeadByteOracleFixtures(schema, schemaPath);
 
   const actorJoin = schema.commands.find((entry) => entry.id === 28 && entry.name === "actorJoin");
   return {
@@ -3743,6 +3848,13 @@ function validateServiceWireFixtureOracles(schema, schemaPath) {
         commandId,
         goldenFixture: `golden/${format}.json`,
         framing: "single-frame",
+      })),
+      ...COMMAND_HEAD_BYTE_ORACLES.map(([format, commandName, commandId]) => ({
+        format,
+        command: commandName,
+        commandId,
+        goldenFixture: `golden/${format}.json`,
+        framing: "head-frame",
       })),
     ],
   };
@@ -3949,6 +4061,37 @@ function validateZljrFixture(schema, schemaPath) {
 
 function runByteOracleFixtureSelfTests(schema, schemaPath) {
   const tests = [];
+  for (const [format, commandName, commandId] of COMMAND_HEAD_BYTE_ORACLES) {
+    const fixture = JSON.parse(fs.readFileSync(
+      path.resolve(repositoryRoot(schemaPath), `golden/${format}.json`), "utf8",
+    ));
+    const command = schema.commands.find((entry) => entry.name === commandName && entry.id === commandId);
+    const flagged = fixture.canonical.find((entry) => entry.decoded.flags !== "0");
+    tests.push([`${format} canonical flag-conditional field drift`, () => {
+      const candidate = clone(flagged);
+      delete candidate.decoded.channel;
+      return JSON.stringify(decodeCommandByteOracle(schema, command, candidate.hex))
+        !== JSON.stringify(candidate.decoded);
+    }]);
+    tests.push([`${format} conditional field encoded without its flag`, () => {
+      const candidate = clone(flagged);
+      candidate.decoded.flags = "0";
+      try {
+        encodeCommandByteOracle(schema, command, candidate.decoded);
+        return false;
+      } catch (error) {
+        return error.code === "forbidden-field";
+      }
+    }]);
+    tests.push([`${format} malformed vector accepted`, () => {
+      try {
+        decodeCommandByteOracle(schema, command, fixture.malformed[0].hex);
+        return false;
+      } catch (error) {
+        return error.code === fixture.malformed[0].error;
+      }
+    }]);
+  }
   for (const [format, commandName, commandId] of COMMAND_BYTE_ORACLES) {
     const fixture = JSON.parse(fs.readFileSync(
       path.resolve(repositoryRoot(schemaPath), `golden/${format}.json`), "utf8",
@@ -8351,7 +8494,8 @@ if (process.argv[1] && scriptPath === path.resolve(process.argv[1])) {
     const authorityKeyFixtureCount = validateAuthorityKeyFixture(schema, schemaPath);
     const amendmentFixtureCount = validateContractAmendmentFixture(schemaPath);
     const actorJoinFixtureCount = validateActorJoinRequestFixture(schema, schemaPath);
-    const commandByteOracleFixtureCount = validateCommandByteOracleFixtures(schema, schemaPath);
+    const commandByteOracleFixtureCount = validateCommandByteOracleFixtures(schema, schemaPath)
+      + validateCommandHeadByteOracleFixtures(schema, schemaPath);
     const zljrFixtureCount = validateZljrFixture(schema, schemaPath);
     const selfTestCount = selfTest
       ? runSelfTests(schema) + runGoldenFixtureSelfTests(schema, schemaPath)

@@ -53,6 +53,7 @@ export declare const ServiceWireFlag: {
     readonly boundSession: 2;
     readonly sourceSpotId: 4;
     readonly extension: 8;
+    readonly unreliable: 16;
 };
 export declare const ServiceWireFrameworkErrorCode: {
     readonly none: 0;
