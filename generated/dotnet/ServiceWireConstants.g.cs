@@ -90,6 +90,7 @@ internal static class ServiceWireConstants
         BoundSession = 2,
         SourceSpotId = 4,
         Extension = 8,
+        Unreliable = 16,
     }
     internal enum FrameworkErrorCode : uint
     {

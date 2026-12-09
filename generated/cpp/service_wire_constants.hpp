@@ -61,6 +61,7 @@ enum class flag : std::uint8_t {
     boundSession = 2,
     sourceSpotId = 4,
     extension = 8,
+    unreliable = 16,
 };
 enum class framework_error_code : std::uint32_t {
     none = 0,

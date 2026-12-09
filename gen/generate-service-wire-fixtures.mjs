@@ -81,6 +81,14 @@ function canonicalCases(fixture) {
       }),
     ];
   }
+  if (Array.isArray(fixture.canonical)) {
+    return fixture.canonical.map((entry, index) =>
+      pointerCase(entry.name, {
+        hex: `/canonical/${index}/hex`,
+        decoded: `/canonical/${index}/decoded`,
+      }),
+    );
+  }
   if (fixture.canonical !== undefined) {
     return [
       pointerCase(fixture.canonical.name ?? "canonical", {

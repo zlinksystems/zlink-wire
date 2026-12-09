@@ -100,6 +100,7 @@ export const serviceWireOutputManifest = Object.freeze({
         "golden/user-spot-close-v1.json",
         "golden/actor-create-v1.json",
         "golden/zljr-v1.json",
+        "golden/bound-session-send-v1.json",
       ]),
     }),
     Object.freeze({
