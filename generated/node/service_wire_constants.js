@@ -57,6 +57,7 @@ exports.ServiceWireFlag = {
     boundSession: 2,
     sourceSpotId: 4,
     extension: 8,
+    unreliable: 16,
 };
 exports.ServiceWireFrameworkErrorCode = {
     none: 0,

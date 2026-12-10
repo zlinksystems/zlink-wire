@@ -674,6 +674,80 @@ ${correlatedRequests.map((entry) => `            case COMMAND_${snake(entry.name
     }
 `;
 
+const unreliableFlag = schema.flags.find((entry) => entry.name === "unreliable");
+const boundSessionSendCommand = commands.find((entry) => entry.id === 36 && entry.name === "boundSessionSend");
+if (!unreliableFlag || !boundSessionSendCommand
+    || JSON.stringify(boundSessionSendCommand.allowedFlags) !== JSON.stringify(["unreliable"])
+    || JSON.stringify(boundSessionSendCommand.body.map((field) => [field.name, field.$ref]))
+      !== JSON.stringify([["actor", "actor-route-fence"], ["expectedBindingGeneration", "nonzero-u64"], ["channel", "u8"]])) {
+  throw new Error("boundSessionSend(36) layout changed; update the bound-session-send-v1 fixture before regenerating");
+}
+const boundSessionSendBase = {
+  actor: {
+    actor: { actorId: "actor-a", objectGeneration: "1" },
+    targetNodeRid: "647374",
+    targetNodeGeneration: "2",
+    expectedAuthorityOwnerGeneration: "3",
+    expectedOwnerLeaseGeneration: "4",
+  },
+  expectedBindingGeneration: "5",
+};
+function boundSessionSendBytes(flagsValue, channel) {
+  return [
+    ...head(36, flagsValue),
+    ...sized8(boundSessionSendBase.actor.actor.actorId),
+    ...u64(boundSessionSendBase.actor.actor.objectGeneration),
+    ...bytes8(Buffer.from(boundSessionSendBase.actor.targetNodeRid, "hex")),
+    ...u64(boundSessionSendBase.actor.targetNodeGeneration),
+    ...u64(boundSessionSendBase.actor.expectedAuthorityOwnerGeneration),
+    ...u64(boundSessionSendBase.actor.expectedOwnerLeaseGeneration),
+    ...u64(boundSessionSendBase.expectedBindingGeneration),
+    ...(channel === undefined ? [] : [channel]),
+  ];
+}
+const boundSessionSendCase = (name, flagsValue, channel) => ({
+  name,
+  decoded: {
+    flags: String(flagsValue),
+    ...boundSessionSendBase,
+    ...(channel === undefined ? {} : { channel: String(channel) }),
+  },
+  hex: Buffer.from(boundSessionSendBytes(flagsValue, channel)).toString("hex"),
+});
+const boundSessionSendFixture = {
+  format: "bound-session-send-v1",
+  consumers: ["cpp", "dotnet", "jvm", "node"],
+  commandId: 36,
+  notes: {
+    encoding: `frame 0 (head) of service-wire command 36 only; all integers are big-endian; the required application payload frame (application-payload-envelope-v1) follows as a separate frame and is unchanged; flags ${unreliableFlag.bit} (unreliable) is the only allowed flag and, when set, exactly one channel u8 follows expectedBindingGeneration; any other flag bit, a missing channel, or any trailing byte is a protocol error`,
+    offsetConvention: "inclusive zero-based byte offsets",
+    offsets: [
+      "0..1 magic=ZM", "2 wireMajor=1", "3 commandId=36", `4 flags=0 or ${unreliableFlag.bit}(unreliable)`,
+      "5 actor.actor.actorId.length(u8)=7", "6..12 actor.actor.actorId UTF-8 bytes",
+      "13..20 actor.actor.objectGeneration(nonzero-u64)", "21 actor.targetNodeRid.length(u8)=3",
+      "22..24 actor.targetNodeRid bytes", "25..32 actor.targetNodeGeneration(nonzero-u64)",
+      "33..40 actor.expectedAuthorityOwnerGeneration(nonzero-u64)",
+      "41..48 actor.expectedOwnerLeaseGeneration(nonzero-u64)",
+      "49..56 expectedBindingGeneration(nonzero-u64)",
+      "57 channel(u8), present only when flags has unreliable",
+    ],
+  },
+  canonical: [
+    boundSessionSendCase("reliable", 0),
+    boundSessionSendCase("unreliableChannel0", unreliableFlag.bit, 0),
+    boundSessionSendCase("unreliableChannel255", unreliableFlag.bit, 255),
+  ],
+  malformed: [
+    { name: "unknownFlagBit", hex: Buffer.from(boundSessionSendBytes(0x20)).toString("hex"), error: "forbidden-flag" },
+    { name: "unknownFlagBitWithUnreliable", hex: Buffer.from(boundSessionSendBytes(unreliableFlag.bit | 0x20, 7)).toString("hex"), error: "forbidden-flag" },
+    { name: "metadataFlagBit", hex: Buffer.from(boundSessionSendBytes(0x01)).toString("hex"), error: "forbidden-flag" },
+    { name: "unreliableMissingChannel", hex: Buffer.from(boundSessionSendBytes(unreliableFlag.bit)).toString("hex"), error: "truncated-field" },
+    { name: "reliableTrailingByte", hex: Buffer.from(boundSessionSendBytes(0, 7)).toString("hex"), error: "trailing-byte" },
+    { name: "unreliableTwoExtraBytes", hex: Buffer.from([...boundSessionSendBytes(unreliableFlag.bit, 7), 8]).toString("hex"), error: "trailing-byte" },
+    { name: "zeroExpectedBindingGeneration", hex: malformedHex(boundSessionSendBytes(unreliableFlag.bit, 7), (bytes) => bytes.fill(0, 49, 57)), error: "invalid-field" },
+  ],
+};
+
 const contents = [
   cpp.replace("#include <cstdint>", "#include <cstdint>\n#include <optional>\n#include <span>").replace("} // namespace zlink::framework::runtime::protocol", recoveryCpp + "} // namespace zlink::framework::runtime::protocol"),
   dotnet.replace(/}\s*$/, recoveryDotnet + "}\n"),
@@ -688,6 +762,7 @@ const contents = [
   `${JSON.stringify(userSpotCloseFixture, null, 2)}\n`,
   `${JSON.stringify(actorCreateFixture, null, 2)}\n`,
   `${JSON.stringify(zljrFixture, null, 2)}\n`,
+  `${JSON.stringify(boundSessionSendFixture, null, 2)}\n`,
 ];
 if (outputArguments.length !== contents.length) {
   throw new Error(`asset generator requires ${contents.length} manifest output paths`);

@@ -293,7 +293,7 @@ final class ServiceWireCodec {
   record RelocationDataCommand(int flags, RelocationId relocation, NonzeroU64 targetAttemptGeneration, RelocationCoordinatorFence coordinator, RelocationRole senderRole, RelocationObjectIdentity object, FrozenRecord recordValue) implements ServiceWireCommand { public int id(){return 31;} }
   record ReplyRelayCommand(int flags, OperationId operation, NonzeroU64 replyRouteId, ReplyRelayContext context, RequestTerminalResult terminalResult, FrameworkErrorCode failureCode, ApplicationPayloadEnvelopeV1 payload) implements ServiceWireCommand { public int id(){return 33;} }
   record RelocationCutoverCommand(int flags, RelocationId relocation, NonzeroU64 targetAttemptGeneration, RelocationCoordinatorFence coordinator, RelocationRole senderRole, RelocationObjectIdentity object, OrdinalOrZero boundaryRecordCount, U32 boundaryChecksumCrc32c) implements ServiceWireCommand { public int id(){return 34;} }
-  record BoundSessionSendCommand(int flags, ActorRouteFence actor, NonzeroU64 expectedBindingGeneration, ApplicationPayloadEnvelopeV1 payload) implements ServiceWireCommand { public int id(){return 36;} }
+  record BoundSessionSendCommand(int flags, ActorRouteFence actor, NonzeroU64 expectedBindingGeneration, U8 channel, ApplicationPayloadEnvelopeV1 payload) implements ServiceWireCommand { public int id(){return 36;} }
   record ActorJoinedCommand(int flags, ActorRef actor, OptionalSpotMembership previousMembership, SpotMembership currentMembership, NonzeroU64 currentAuthorityOwnerGeneration) implements ServiceWireCommand { public int id(){return 37;} }
   record BoundSessionBindCommand(int flags, NonzeroU64 correlation, ActorRouteFence actor, Rid sessionRid, BoundSessionBindingTransition binding) implements ServiceWireCommand { public int id(){return 38;} }
   record InstanceSpotCommand(int flags, InstanceRouteV1 route, NonzeroU64 sourceNodeGeneration, Rid sourceNodeRid, OptionalText8 sourceSpotId, InstanceOperationKind operationKind, OperationIdOrZero operation, InstanceReplyRoute replyRoute, MetadataFrame metadata, ApplicationPayloadEnvelopeV1 payload) implements ServiceWireCommand { public int id(){return 39;} }
@@ -3174,10 +3174,12 @@ require(ServiceWireConstants.validTerminalFailure(terminalResult.wire,failureCod
         OrdinalOrZero boundaryRecordCount = decodeOrdinalOrZero(r, c, flags);
         U32 boundaryChecksumCrc32c = decodeU32(r, c, flags);
 r.end("relocationCutover");return new RelocationCutoverCommand(flags, relocation, targetAttemptGeneration, coordinator, senderRole, object, boundaryRecordCount, boundaryChecksumCrc32c);}
-  private static BoundSessionSendCommand decodeBoundSessionSendCommand(List<byte[]> frames,DecoderContext c,Reader r,int flags)throws IOException{require((flags&~0)==0&&(flags&0)==0,"boundSessionSend flags");int next=1;ApplicationPayloadEnvelopeV1 payload=null;if(frames.size()>next)payload=decodeApplicationPayloadEnvelopeV1(frames.get(next++),c);require(payload!=null,"boundSessionSend payload");require(frames.size()==next,"boundSessionSend frames");
+  private static BoundSessionSendCommand decodeBoundSessionSendCommand(List<byte[]> frames,DecoderContext c,Reader r,int flags)throws IOException{require((flags&~16)==0&&(flags&0)==0,"boundSessionSend flags");int next=1;ApplicationPayloadEnvelopeV1 payload=null;if(frames.size()>next)payload=decodeApplicationPayloadEnvelopeV1(frames.get(next++),c);require(payload!=null,"boundSessionSend payload");require(frames.size()==next,"boundSessionSend frames");
         ActorRouteFence actor = decodeActorRouteFence(r, c, flags);
         NonzeroU64 expectedBindingGeneration = decodeNonzeroU64(r, c, flags);
-r.end("boundSessionSend");return new BoundSessionSendCommand(flags, actor, expectedBindingGeneration, payload);}
+        U8 channel = null;
+        if (((flags & 16) == 16)) channel = decodeU8(r, c, flags);
+r.end("boundSessionSend");return new BoundSessionSendCommand(flags, actor, expectedBindingGeneration, channel, payload);}
   private static ActorJoinedCommand decodeActorJoinedCommand(List<byte[]> frames,DecoderContext c,Reader r,int flags)throws IOException{require((flags&~0)==0&&(flags&0)==0,"actorJoined flags");int next=1;require(frames.size()==next,"actorJoined payload");require(frames.size()==next,"actorJoined frames");
         ActorRef actor = decodeActorRef(r, c, flags);
         OptionalSpotMembership previousMembership = decodeOptionalSpotMembership(r, c, flags);
@@ -3457,9 +3459,10 @@ List<byte[]> frames=new ArrayList<>();frames.add(w.result());if(item.payload()!=
         encodeOrdinalOrZero(item.boundaryRecordCount(), w, c, item.flags());
         encodeU32(item.boundaryChecksumCrc32c(), w, c, item.flags());
 List<byte[]> frames=new ArrayList<>();frames.add(w.result());return frames;}
-  private static List<byte[]> encodeBoundSessionSendCommand(BoundSessionSendCommand item,DecoderContext c,Writer w)throws IOException{require((item.flags()&~0)==0&&(item.flags()&0)==0,"boundSessionSend flags");
+  private static List<byte[]> encodeBoundSessionSendCommand(BoundSessionSendCommand item,DecoderContext c,Writer w)throws IOException{require((item.flags()&~16)==0&&(item.flags()&0)==0,"boundSessionSend flags");
         encodeActorRouteFence(item.actor(), w, c, item.flags());
         encodeNonzeroU64(item.expectedBindingGeneration(), w, c, item.flags());
+        if (((item.flags() & 16) == 16)) { require(item.channel() != null, "channel required"); encodeU8(item.channel(), w, c, item.flags()); } else require(item.channel() == null, "channel forbidden");
 List<byte[]> frames=new ArrayList<>();frames.add(w.result());require(item.payload()!=null,"boundSessionSend payload");if(item.payload()!=null)frames.add(encodeApplicationPayloadEnvelopeV1(item.payload(),c));return frames;}
   private static List<byte[]> encodeActorJoinedCommand(ActorJoinedCommand item,DecoderContext c,Writer w)throws IOException{require((item.flags()&~0)==0&&(item.flags()&0)==0,"actorJoined flags");
         encodeActorRef(item.actor(), w, c, item.flags());

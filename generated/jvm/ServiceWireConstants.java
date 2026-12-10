@@ -55,6 +55,7 @@ public final class ServiceWireConstants {
     public static final int FLAG_BOUND_SESSION = 2;
     public static final int FLAG_SOURCE_SPOT_ID = 4;
     public static final int FLAG_EXTENSION = 8;
+    public static final int FLAG_UNRELIABLE = 16;
     public static final long FRAMEWORK_ERROR_NONE = 0L;
     public static final long FRAMEWORK_ERROR_ACTOR_ROUTE_NOT_FOUND = 1L;
     public static final long FRAMEWORK_ERROR_ACTOR_CREATE_FAILED = 2L;
