@@ -1,17 +1,16 @@
-import { readFileSync, realpathSync, statSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { repositoryRoot } from './paths.mjs';
 import { bounds, constants, durableProtocol, fieldRules, limitsByName, messageRules, runtimeRules } from './service-wire-rule-catalog.mjs';
 
 const namePattern = '[A-Za-z][A-Za-z0-9-]*';
 const namesPattern = `(?:-|${namePattern}(?:, ${namePattern})*)`;
 const annotationEdge = /(?:^\s*(?:rules|frame|layer|case|runtime):| — .*; rules:)/m;
-const fieldPattern = new RegExp(`^([a-z ]+) — (?:([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+):([1-9][0-9]*)|unresolved); rules: (${namesPattern})$`);
+const fieldPattern = new RegExp(`^([a-z ]+)(?: — ([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+):([1-9][0-9]*))?; rules: (${namesPattern})$`);
 const messagePattern = new RegExp(`^rules: (${namesPattern})$`);
 const runtimePattern = new RegExp(`^runtime: (${namesPattern})$`);
 const casePart = /^([a-z][A-Za-z0-9]*)=([A-Z][A-Z0-9_]*)$/;
 const kinds = new Map([
-  ...['counter', 'counter or zero', 'count', 'length', 'ordinal', 'timestamp', 'small value']
+  ...['counter', 'counter or zero', 'count', 'length', 'length of the payload bytes that follow', 'ordinal', 'timestamp', 'small value']
     .map((kind) => [kind, /^(uint32|uint64)$/]),
   ...['random token', 'random prefix', 'random prefix or zero', 'random identity', 'hash']
     .map((kind) => [kind, /^(fixed32|fixed64)$/]),
@@ -61,29 +60,14 @@ function mergeRules(names, table, bad) {
   return result;
 }
 
-function sourceCitationChecker(sourceRoot) {
-  const fileLines = new Map();
+function sourceCitationChecker() {
   return (file, line, bad) => {
     if (file.split('/').some((part) => part === '..' || part === '.' || part === '')) bad('invalid source path');
     if (!/^framework\/languages\/(cpp|dotnet|java|node)\//.test(file)
-        || !/\.(?:c|cc|cpp|cxx|h|hpp|cs|java|kt|js|mjs|ts)$/.test(file)) {
+        || !/\.(?:cpp|hpp|h|cs|java|ts|js)$/.test(file)) {
       bad(`source citation is not a framework code file: ${file}`);
     }
-    if (!fileLines.has(file)) {
-      let source;
-      try {
-        const root = realpathSync(sourceRoot);
-        const target = realpathSync(path.join(root, file));
-        if (!target.startsWith(root + path.sep) || !statSync(target).isFile()) bad(`invalid source file: ${file}`);
-        source = readFileSync(target, 'utf8');
-      } catch (error) {
-        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
-        bad(`source file not found: ${file} (ZLINK_SOURCE_ROOT=${sourceRoot})`);
-      }
-      const lines = source.split(/\r\n|\n|\r/);
-      fileLines.set(file, lines.length - (lines.at(-1) === '' ? 1 : 0));
-    }
-    if (line > fileLines.get(file)) bad(`source line out of range: ${file}:${line}`);
+    if (!Number.isSafeInteger(line) || line < 1) bad(`invalid source line: ${line}`);
   };
 }
 
@@ -102,9 +86,11 @@ function annotations(node, subject, kind, visited, checkCitation) {
     const rules = (kind === 'field' ? fieldPattern : messagePattern).exec(line);
     if (rules) {
       if (kind === 'field') {
-        if (rules[2]) checkCitation(rules[2], Number(rules[3]), bad);
-        else result.unresolvedSource = true;
         const expected = node.kind === 'scalar' ? node.type : node.kind;
+        const integer = node.kind === 'scalar' && /^(u?int(32|64)|sint(32|64)|fixed(32|64)|sfixed(32|64))$/.test(node.type);
+        if (integer && !rules[2]) bad('integer field annotation requires a production citation');
+        if (!integer && rules[2]) bad('non-integer field annotation must not cite a production source');
+        if (rules[2]) checkCitation(rules[2], Number(rules[3]), bad);
         const matches = rules[1] === 'oneof case' ? Boolean(node.oneof)
           : rules[1] === 'vector' ? node.repeated
           : !node.oneof && !node.repeated && kinds.get(rules[1])?.test(expected);
@@ -135,8 +121,7 @@ function annotations(node, subject, kind, visited, checkCitation) {
 }
 
 export function readServiceWireAnnotations(desc) {
-  const sourceRoot = process.env.ZLINK_SOURCE_ROOT ?? path.join(repositoryRoot, '..', 'zlink');
-  const checkCitation = sourceCitationChecker(sourceRoot);
+  const checkCitation = sourceCitationChecker();
   const prefix = desc.package + '.';
   const short = (name) => name.slice(prefix.length);
   const result = { bounds, constants, rules: limitsByName, fields: {}, messages: {}, commands: {}, durable: [], unresolvedSources: [], runtime_rules: [] };

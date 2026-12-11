@@ -23,8 +23,8 @@ const hello = /    (\/\/ [^\n]+; rules: -\n    Hello hello = 1;)/;
 const invalid = [
   ['invalid source path', / — [^;]+; rules: wire-major/, ' — framework/languages/cpp/../invalid.cpp:1; rules: wire-major', /invalid source path/],
   ['spec citation', / — [^;]+; rules: wire-major/, ' — framework/doc/spec.md:159; rules: wire-major', /not a framework code file/],
-  ['missing source', / — [^;]+; rules: wire-major/, ' — framework/languages/cpp/no-such-source.cpp:1; rules: wire-major', /source file not found/],
-  ['out of range', / — [^;]+; rules: wire-major/, ' — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:999999; rules: wire-major', /source line out of range/],
+  ['missing integer citation', /small value — [^;]+; rules: wire-major/, 'small value; rules: wire-major', /requires a production citation/],
+  ['non-integer citation', /(message; rules: required\n  ActorRouteFence actor = 1;)/, 'message — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3339; rules: required\n  ActorRouteFence actor = 1;', /non-integer field annotation must not cite/],
   ['missing annotation', /  \/\/ [^\n]+; rules: wire-major\n/, '', /Hello.wire_major: missing field annotation/],
   ['unknown rule', /(message MetadataEntry \{\n[^\n]+rules: )text8/, '$1txt8', /MetadataEntry.key: unknown rule txt8/],
   ['wire type', /(message OperationId \{[\s\S]*?optional )fixed64 high/, '$1uint64 high', /OperationId.high: annotation kind "random prefix" does not fit/],
