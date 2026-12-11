@@ -14,6 +14,7 @@ import { loadIr, unruledFields, defaultPaths } from './service-wire-ir.mjs';
 import { emitTypeScript } from './emit-typescript.mjs';
 import { emitCpp } from './emit-cpp.mjs';
 import { emitJava } from './emit-java.mjs';
+import { emitCs } from './emit-cs.mjs';
 import { repositoryRoot, generatedDirectory } from './paths.mjs';
 
 function registerEmitter(lang, filenames, emit) {
@@ -27,6 +28,7 @@ export const emitters = {
   ts: registerEmitter('ts', ['service_wire_validator.generated.ts'], (ir) => [emitTypeScript(ir)]),
   cpp: registerEmitter('cpp', ['service_wire_validator.generated.hpp', 'service_wire_validator.generated.cpp'], emitCpp),
   java: registerEmitter('java', ['ServiceWireValidator.java', 'RelocationStreamValidator.java'], emitJava),
+  cs: registerEmitter('cs', ['ServiceWireValidator.g.cs'], emitCs),
 };
 
 export function generate(lang, paths = defaultPaths(repositoryRoot)) {
