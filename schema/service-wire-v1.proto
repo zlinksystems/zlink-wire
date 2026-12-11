@@ -391,9 +391,9 @@ message RelocationReady {
   RelocationRole sender_role = 6;
 }
 
-// frame: forbidden
+// frame: optional
 // layer: infrastructure
-// rules: relocation-source-sender, relocation-data-excludes-join-attachment
+// rules: relocation-source-sender, relocation-data-excludes-join-attachment, relocation-data-payload-frame
 message RelocationData {
   // message; rules: required
   RelocationId relocation = 1;
@@ -406,6 +406,7 @@ message RelocationData {
   // message; rules: required
   RelocationObjectIdentity object = 5;
   // message; rules: required
+  // The frozen body payload_descriptor and the application payload frame must be present together.
   FrozenRecord record = 6;
 }
 
@@ -1436,7 +1437,6 @@ message SortedText8Vector {
   repeated string items = 1;
 }
 
-// rules: stateful-capability-snapshot-adapter
 message StatefulCapabilityEntry {
   // enum; rules: stateful-object-kind
   StatefulObjectKind object_kind = 1;
@@ -1444,8 +1444,6 @@ message StatefulCapabilityEntry {
   string type = 2;
   // enum; rules: relocation-policy-kind
   RelocationPolicyKind relocation_policy = 3;
-  // boolean; rules: required
-  optional bool has_snapshot_adapter = 4;
 }
 
 // rules: stateful-capability-vector
@@ -2289,11 +2287,11 @@ message RelocationSessionBinding {
 // `record` oneof below: application_state, saved_work, timer_registration, pending_timer_tick, session_binding. The validator checks that order,
 // the single root, and the ordering and uniqueness of each participant's records.
 // The record kind is the oneof case; the frame is classified by receive kind/channel, with no per-record magic.
-// rules: relocation-record-header, relocation-stream-record-order, relocation-stream-envelope-size, relocation-record-header-size, relocation-saved-work-payload-length-matches-descriptor, relocation-stream-participant-order-unique, saved-work-order-domain, relocation-stream-crc32c, relocation-record-incomplete
+// rules: relocation-record-header, relocation-stream-record-order, relocation-stream-envelope-size, relocation-record-header-size, relocation-saved-work-payload-length-matches-descriptor, relocation-stream-participant-order-unique, saved-work-order-domain, relocation-stream-crc32c, relocation-record-incomplete, relocation-stream-trailing-bytes
 message RelocationRecordHeader {
   // Number of raw payload bytes that follow this header. Meaning per record kind:
   //   application_state case_2: the application state bytes (case_1: must be 0)
-  //   saved_work: the frozen record application payload when its body has a payload_descriptor (otherwise 0)
+  //   saved_work: the frozen record application payload when its body has a payload_descriptor (may be empty, and must be empty without a descriptor)
   //   root, timer_registration, pending_timer_tick, session_binding: must be 0
   // length — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1603; rules: record-payload-length
   uint64 payload_length = 1;

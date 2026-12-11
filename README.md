@@ -18,15 +18,13 @@ ZLink 서비스 와이어 프로토콜의 계약 저장소 초안이다. zlink �
 
 ## 검증
 
-Protobuf 필드 주석의 생산처 인용은 zlink 소스 체크아웃과 대조한다. 기본 경로는 이
-저장소 옆의 `zlink`이며, 다른 경로는 `ZLINK_SOURCE_ROOT`로 지정한다. 생산처 확인이
-남은 필드는 `— unresolved`로 표시하며 validator 생성기의 `--report`에 나온다.
+생성기는 protobuf 필드 주석의 값 종류와 생산처 인용 형식, runtime 규칙의 절 anchor 형식을 검사한다.
+`npm test`를 실행하려면 PATH에 proto3 optional을 지원하는 `protoc`가 있어야 한다.
 
 ```
 cd gen
 npm ci --ignore-scripts
-node validate-service-wire-schema.mjs --self-test
-node generate-service-wire-codecs.mjs --check
+npm test
 ```
 
 ## 초안 상태

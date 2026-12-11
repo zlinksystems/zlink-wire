@@ -1,6 +1,7 @@
 // Validator predicates and their operands. The proto annotations select where each name applies.
 export const durableEnvelopeOverhead = 15;
 const relocationChunkBytes = 64 * 1024 * 1024;
+const creationIntentBytes = 1024 * 1024;
 const uint32Max = 2 ** 32 - 1;
 const uint32VarintBytes = Math.ceil(32 / 7);
 // RelocationDataChunkV2 has two one-byte tags, a uint32 order and a bounded bytes length.
@@ -14,7 +15,8 @@ export const bounds = {
   "authorityStoreVersionBytes": 4096,
   "blobBytes": 65535,
   "contentTypeBytes": 255,
-  "creationIntentBytes": 1048576,
+  creationIntentBytes,
+  creationIntentEnvelopeBytes: creationIntentBytes + durableEnvelopeOverhead,
   "creationTerminalEnvelopeBytes": 1048576,
   "descriptorEnvelopeBytes": 1048576,
   "endpointBytes": 4096,
@@ -41,6 +43,10 @@ export const bounds = {
 export const constants = {
   "requiredCapability": "framework-service-v15",
   "wireMajor": 2,
+  joinRecoveryPacketName: '__zlink.actor.routed_join.recovery',
+  joinRecoveryContentType: 'application/x-zlink-actor-routed-join-recovery-v2',
+  joinRelocationRecreateContentType: 'application/vnd.zlink.actor-relocation.recreate',
+  joinRelocationSnapshotContentType: 'application/vnd.zlink.actor-relocation.snapshot',
 };
 
 export const framePayloadLimit = { $bound: 'applicationPayloadAbsoluteBytes' };
@@ -236,7 +242,6 @@ const sameActor = (previous, current) => all(
   equal(previous + '.actor_id', { field: current + '.actor_id' }),
   equal(previous + '.actor_object_generation', { field: current + '.actor_object_generation' }),
 );
-const joinPayloadType = 'application/x-zlink-actor-routed-join-recovery-v2';
 
 export const messageRules = {
   'instance-reply-route': assertion(
@@ -282,6 +287,8 @@ export const messageRules = {
   'relocation-stream-participant-order-unique': { streamUnique: 'relocation-stream-participant-order-unique' },
   'relocation-stream-envelope-size': { streamSize: { rule: 'relocation-stream-envelope-size', max: { $bound: 'relocationEnvelopeBytes' } } },
   'relocation-stream-crc32c': { streamCrc: 'relocation-stream-crc32c' },
+  'relocation-stream-trailing-bytes': { streamTrailing: 'relocation-stream-trailing-bytes' },
+  'relocation-data-payload-frame': { frameDescriptorBody: 'record.body' },
   'relocation-record-incomplete': { streamIncomplete: 'relocation-record-incomplete' },
   'relocation-record-header-size': { streamHeader: { rule: 'relocation-record-header-size', max: { $bound: 'relocationRecordHeaderBytes' } } },
   'saved-work-order-domain': { streamOrderDomain: { rule: 'saved-work-order-domain', first: 'saved_work', second: 'pending_timer_tick' } },
@@ -294,14 +301,6 @@ export const messageRules = {
   'relocation-source-sender': assertion(null, equal('sender_role', enumValue('RELOCATION_ROLE_SOURCE')), 'sender_role'),
   'relocation-target-sender': assertion(null, equal('sender_role', enumValue('RELOCATION_ROLE_TARGET')), 'sender_role'),
   'route-mesh-complete-message-size-absent': structure('normalized_effective_max_message_bytes'),
-  'stateful-capability-snapshot-adapter': assertion(
-    null,
-    any(
-      all(equal('relocation_policy', enumValue('RELOCATION_POLICY_KIND_SNAPSHOT')), equal('has_snapshot_adapter', true)),
-      all(not(equal('relocation_policy', enumValue('RELOCATION_POLICY_KIND_SNAPSHOT'))), equal('has_snapshot_adapter', false)),
-    ),
-  'has_snapshot_adapter',
-  ),
   'reply-existing-has-no-application-payload': assertion(
     any(equal('tail.case_5.create_result', enumValue('USER_SPOT_CREATE_RESULT_EXISTING')), present('tail.case_7.creation.case_1')),
     absent('payload_descriptor'), 'payload_descriptor',
@@ -322,14 +321,14 @@ export const messageRules = {
     null, equal('initiator_role', enumValue('RELOCATION_ROLE_SOURCE')), 'initiator_role',
   ),
   'join-relocation-saved-work': assertion(null, all(
-    equal('payload_descriptor.packet_name', '__zlink.actor.routed_join.recovery'),
-    equal('payload_descriptor.content_type', joinPayloadType),
+    equal('payload_descriptor.packet_name', { $constant: 'joinRecoveryPacketName' }),
+    equal('payload_descriptor.content_type', { $constant: 'joinRecoveryContentType' }),
   ), 'payload_descriptor'),
   'join-relocation-saved-work-metadata': {
   encodedBytesLimit: { $bound: 'joinRelocationMetadataBytes' },
   ...assertion(null, any(
-    equal('relocation_content_type', 'application/vnd.zlink.actor-relocation.recreate'),
-    equal('relocation_content_type', 'application/vnd.zlink.actor-relocation.snapshot'),
+    equal('relocation_content_type', { $constant: 'joinRelocationRecreateContentType' }),
+    equal('relocation_content_type', { $constant: 'joinRelocationSnapshotContentType' }),
   ), 'relocation_content_type'),
 },
 'join-relocation-frozen-shape': assertion(
@@ -380,58 +379,58 @@ export const messageRules = {
   "session-relocation-route-update": {"oneof": {"name": "session-relocation-route-update", "required": true}},
   "sorted-text8-vector": {"name": "sorted-text8-vector"},
   "stateful-capability-vector": {"name": "stateful-capability-vector"},
-  "durable-instance-activation-recovery-v2": {"durable": {"magic": "5a4c4941", "maxEnvelopeBytes": {"$bound": "creationIntentBytes"}, "name": "instance-activation-recovery-v2"}},
+  "durable-instance-activation-recovery-v2": {"durable": {"magic": "5a4c4941", "maxEnvelopeBytes": {"$bound": "creationIntentEnvelopeBytes"}, "name": "instance-activation-recovery-v2"}},
   "durable-relocation-data-chunk-v2": {"durable": {"magic": "5a4c5443", "maxEnvelopeBytes": {"$bound": "relocationChunkEnvelopeBytes"}, "name": "relocation-data-chunk-v2"}},
   "durable-relocation-manifest-v2": {"durable": {"magic": "5a4c544d", "maxEnvelopeBytes": {"$bound": "relocationManifestBytes"}, "name": "relocation-manifest-v2"}},
 };
 
 export const runtimeRules = {
-  "checksum-framing": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:750", "tuple": []},
-  "checksum-order": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:750", "tuple": []},
-  "replacement-binding-installed-before-send": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:493", "tuple": []},
-  "one-way-does-not-delay-bind-terminal": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:625", "tuple": []},
-  "transport-source-matches-actor-authority-target": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:589", "tuple": []},
-  "receiver-applies-only-to-exact-retired-binding": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:589", "tuple": []},
-  "same-current-physical-session-is-idempotent-and-does-not-self-notify": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:645", "tuple": []},
-  "receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:604", "tuple": []},
-  "callback-terminal-then-fixed-100ms-delay-then-framework-close": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:611", "tuple": [100]},
-  "delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:611", "tuple": []},
-  "timer-revalidates-exact-retired-session-before-close": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:616", "tuple": []},
-  "replacement-notification-one-way-submit": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:625", "tuple": []},
-  "physical-close-cleans-other-bindings-without-removing-replacement": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:636", "tuple": []},
-  "callback-notification-or-close-failure-does-not-rollback-replacement": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:625", "tuple": []},
-  "reply-only-to-matching-relocationPrepare": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:717", "tuple": []},
-  "target-cleans-partial-chunks-and-prepared-resources-before-send": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:714", "tuple": []},
-  "source-restores-captured-payload-and-finishes-operation-failure": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:611", "tuple": []},
-  "authority-operation-state-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:326", "tuple": []},
-  "spot-authority-aggregate-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:326", "tuple": []},
-  "relocation-saved-work-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:175", "tuple": []},
-  "location-relocation-storage-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:568", "tuple": []},
-  "reply-relay-context-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:877", "tuple": ["terminalReceived", "alreadyTerminal"]},
-  "instance-placement-authority-fence": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:541", "tuple": []},
-  "actor-route-authority-fence": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:634", "tuple": []},
-  "instance-operation-timeout-ownership": {"owner": "framework/doc/framework/common/spec/server/03-spot-actor/06-spot-address-messaging.en.md:552", "tuple": []},
-  "user-spot-terminal-operation-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:576", "tuple": []},
-  "actor-create-terminal-operation-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:1279", "tuple": [{"$bound": "creationTerminalEnvelopeBytes"}, 300000]},
-  "relocation-authority-phase-boundaries": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:255", "tuple": ["preparing", "captured", "prepared", "committed", "completed", "aborted"]},
-  "complete-message-bound-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:198", "tuple": [0, {"$bound": "uint32Max"}]},
-  "route-mesh-message-size-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:194", "tuple": ["routeMesh"]},
-  "actor-route-transition-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:801", "tuple": []},
-  "relocation-handoff-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:160", "tuple": []},
-  "relocation-target-attempt-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:299", "tuple": []},
-  "relocation-coordinator-authorization-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:315", "tuple": []},
-  "bound-session-relocation-barrier-integrity": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:896", "tuple": []},
-  "transport-admission-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:379", "tuple": ["framework-service-v15"]},
-  "frozen-record-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:122", "tuple": []},
-  "durable-operation-identity-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:868", "tuple": []},
-  "owner-lease-timing-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:781", "tuple": [5000, 15000, 3000, 5000]},
-  "local-creation-publication-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:1279", "tuple": []},
-  "contract-amendment-limit-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:579", "tuple": []},
-  "actor-retire-membership-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:315", "tuple": []},
-  "stateful-capability-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md:579", "tuple": []},
-  "relocation-application-state-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md:130", "tuple": []},
-  "framework-json-v1-integrity": {"owner": "framework/doc/framework/common/spec/server/00-foundation/05-message-model.en.md:152", "tuple": ["application/json"]},
-  "service-admission-update-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:389", "tuple": ["weight"]},
+  "checksum-framing": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#crc-32c-convention-and-capability", "tuple": []},
+  "checksum-order": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#crc-32c-convention-and-capability", "tuple": []},
+  "replacement-binding-installed-before-send": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "one-way-does-not-delay-bind-terminal": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "transport-source-matches-actor-authority-target": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "receiver-applies-only-to-exact-retired-binding": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "same-current-physical-session-is-idempotent-and-does-not-self-notify": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "callback-terminal-then-fixed-100ms-delay-then-framework-close": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": [100]},
+  "delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "timer-revalidates-exact-retired-session-before-close": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "replacement-notification-one-way-submit": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "physical-close-cleans-other-bindings-without-removing-replacement": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "callback-notification-or-close-failure-does-not-rollback-replacement": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#6-rebind-and-replacing-the-previous-connection", "tuple": []},
+  "reply-only-to-matching-relocationPrepare": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#relocation-manifest-and-direct-chunk-transfer", "tuple": []},
+  "target-cleans-partial-chunks-and-prepared-resources-before-send": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#relocation-manifest-and-direct-chunk-transfer", "tuple": []},
+  "source-restores-captured-payload-and-finishes-operation-failure": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#9-timeout-failure-and-cancellation", "tuple": []},
+  "authority-operation-state-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#32-object-re-creation-and-owner-change-use-different-generation-numbers", "tuple": []},
+  "spot-authority-aggregate-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#32-object-re-creation-and-owner-change-use-different-generation-numbers", "tuple": []},
+  "relocation-saved-work-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
+  "location-relocation-storage-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#34-how-different-languages-read-and-write-the-same-redis-record", "tuple": []},
+  "reply-relay-context-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#terminal-completion-tracking", "tuple": ["terminalReceived", "alreadyTerminal"]},
+  "instance-placement-authority-fence": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#command-39-route-kind", "tuple": []},
+  "actor-route-authority-fence": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#receiver-stable-type-resolution", "tuple": []},
+  "instance-operation-timeout-ownership": {"owner": "framework/doc/framework/common/spec/server/03-spot-actor/06-spot-address-messaging.en.md#5-direct-call-to-an-existing-owner-and-the-completion-boundary", "tuple": []},
+  "user-spot-terminal-operation-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#command-47--remote-create", "tuple": []},
+  "actor-create-terminal-operation-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#7-creating-an-actor-or-user-spot", "tuple": [{"$bound": "creationTerminalEnvelopeBytes"}, 300000]},
+  "relocation-authority-phase-boundaries": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#44-ordered-relay-and-one-way-cutover", "tuple": ["preparing", "captured", "prepared", "committed", "completed", "aborted"]},
+  "complete-message-bound-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#decode-validation-and-size-limits", "tuple": [0, {"$bound": "uint32Max"}]},
+  "route-mesh-message-size-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#decode-validation-and-size-limits", "tuple": ["routeMesh"]},
+  "actor-route-transition-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#10-relocation-actor-membership-and-ready", "tuple": []},
+  "relocation-handoff-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
+  "relocation-target-attempt-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#44-ordered-relay-and-one-way-cutover", "tuple": []},
+  "relocation-coordinator-authorization-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#45-only-the-prepared-target-changes-the-location-store", "tuple": []},
+  "bound-session-relocation-barrier-integrity": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#83-sealing-an-already-cleaned-binding", "tuple": []},
+  "transport-admission-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#admission-procedure", "tuple": [{"$constant": "requiredCapability"}]},
+  "frozen-record-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
+  "durable-operation-identity-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#11-request-terminal-identity", "tuple": []},
+  "owner-lease-timing-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#5-execution-rights-and-admission-during-a-store-outage", "tuple": [5000, 15000, 3000, 5000]},
+  "local-creation-publication-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#7-creating-an-actor-or-user-spot", "tuple": []},
+  "contract-amendment-limit-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#4-finding-running-nodes-and-their-capabilities", "tuple": []},
+  "actor-retire-membership-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#45-only-the-prepared-target-changes-the-location-store", "tuple": []},
+  "stateful-capability-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#4-finding-running-nodes-and-their-capabilities", "tuple": []},
+  "relocation-application-state-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
+  "framework-json-v1-integrity": {"owner": "framework/doc/framework/common/spec/server/00-foundation/05-message-model.en.md#5-the-framework-json-v1-typed-payload-profile", "tuple": ["application/json"]},
+  "service-admission-update-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#descriptorrevision-ordering", "tuple": ["weight"]},
 };
 
 export const durableProtocol = { formatVersion: 2, flags: 0 };

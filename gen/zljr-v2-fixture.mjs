@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { goldenDirectory, schemaDirectory } from './paths.mjs';
+import { BOUNDS, CONSTANTS } from '../generated/validators/ts/service_wire_validator.generated.ts';
 
 const readGolden = (name) => JSON.parse(fs.readFileSync(path.join(goldenDirectory, name + '.json'), 'utf8'));
 const proto = path.join(schemaDirectory, 'service-wire-v1.proto');
@@ -13,7 +14,7 @@ export function protobufFixture(mode, type, input) {
 }
 
 function textProto(dto) {
-  return Object.entries(dto).map(([name, value]) => {
+  return Object.entries(dto).flatMap(([name, values]) => (Array.isArray(values) ? values : [values]).map((value) => {
     const field = name.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
     if (value instanceof Uint8Array) {
       const escaped = Array.from(value, (byte) => '\\' + byte.toString(8).padStart(3, '0')).join('');
@@ -21,7 +22,7 @@ function textProto(dto) {
     }
     if (typeof value === 'object') return `${field} { ${textProto(value)} }`;
     return `${field}: ${typeof value === 'string' ? JSON.stringify(value) : value}`;
-  }).join('\n');
+  })).join('\n');
 }
 
 export function encodeFixture(type, dto) {
@@ -87,6 +88,7 @@ export function legacyJoinRecoveryDto() {
     assert.equal(hex.length, 32);
     return { high: BigInt('0x' + hex.slice(0, 16)), low: BigInt('0x' + hex.slice(16)) };
   };
+  assert.equal(canonical.decoded.packetName, CONSTANTS.joinRecoveryPacketName);
   const frozenRecord = {
     source: { case_1: source },
     body: { joinRelocationSavedWork: {
@@ -94,8 +96,8 @@ export function legacyJoinRecoveryDto() {
       handoffId: id(input.HandoffId),
       operation: { high: BigInt(decoded.OperationIdHigh), low: BigInt(decoded.OperationIdLow) },
       payloadDescriptor: {
-        packetName: canonical.decoded.packetName,
-        contentType: 'application/x-zlink-actor-routed-join-recovery-v2',
+        packetName: CONSTANTS.joinRecoveryPacketName,
+        contentType: CONSTANTS.joinRecoveryContentType,
       },
     } },
   };
@@ -103,7 +105,7 @@ export function legacyJoinRecoveryDto() {
 }
 
 export function verifyZljrV2() {
-  const golden = readGolden('zljr-v2');
+  const golden = JSON.parse(fs.readFileSync(new URL('./fixtures/join-recovery-test.json', import.meta.url)));
   const { frozenRecord, attachment } = legacyJoinRecoveryDto();
   const payload = Buffer.from(golden.attachmentHex, 'hex');
   const header = Buffer.from(golden.headerHex, 'hex');
@@ -117,6 +119,6 @@ export function verifyZljrV2() {
   }
   assert.equal(encodeFixture('JoinRelocationSavedWorkMetadata', attachment.metadata).length, golden.metadataBytes);
   assert.equal(payload.includes(Buffer.from('ZLJR')), false);
-  assert.ok(header.length <= 16384);
+  assert.ok(header.length <= BOUNDS.relocationRecordHeaderBytes);
   return { golden, dto, attachment, header, payload };
 }

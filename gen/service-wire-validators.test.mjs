@@ -39,7 +39,7 @@ function validValue(f) {
 function sample(name, cvOut = {}) {
   const m = ir.messages.get(name);
   const obj = {};
-  const ctx = {};
+  const ctx = { serializedSize: (name, value) => encodeFixture(name, value).length };
   for (const f of m.fields) {
     if (f.oneof) continue;
     const key = js(f.name);
@@ -65,6 +65,7 @@ function sample(name, cvOut = {}) {
   }
   const command = ir.commands.find((c) => c.message === m.name);
   if (command) ctx.frameCount = 1;
+  if (name === 'RelocationData') Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
   if (m.payload?.kind === 'frame' && m.payload.frame === 'required') {
     obj[js(m.payload.descriptor)] = sample('PayloadDescriptor').obj;
     Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
@@ -74,9 +75,9 @@ function sample(name, cvOut = {}) {
   if (name === 'SessionRelocationRouteUpdate.Case1') obj.targetAuthorityOwnerGeneration = 2n;
   if (name === 'ReplyRelay') obj.context = { case_2: sample('ReplyRelayContext.Case2').obj };
   if (name === 'JoinRelocationSavedWork') obj.payloadDescriptor = {
-    packetName: '__zlink.actor.routed_join.recovery', contentType: 'application/x-zlink-actor-routed-join-recovery-v2',
+    packetName: V.CONSTANTS.joinRecoveryPacketName, contentType: V.CONSTANTS.joinRecoveryContentType,
   };
-  if (name === 'JoinRelocationSavedWorkMetadata') obj.relocationContentType = 'application/vnd.zlink.actor-relocation.snapshot';
+  if (name === 'JoinRelocationSavedWorkMetadata') obj.relocationContentType = V.CONSTANTS.joinRelocationSnapshotContentType;
   for (const c of m.constraints) if (c.kind === 'terminal-success-shape') for (const r of c.requires) if (r.present) { const f = m.fields.find((x) => x.name === r.present); obj[js(r.present)] = sample(f.typeMessage).obj; }
   for (const c of m.constraints) if (c.kind === 'not-both-zero') { const f = m.fields.find((x) => x.type !== 'string' && x.type !== 'bytes' && x.kind === 'scalar'); obj[js(f.name)] = num(f, 1); }
   return { obj, ctx };
@@ -142,9 +143,9 @@ test('field rules reject their violations (per rule, derived from the IR)', () =
       }
     }
     if (m.payload?.kind === 'frame') {
-      const s = sample(m.name); s.ctx.frameCount = m.payload.frame === 'required' ? 1 : 2;
+      const s = sample(m.name); s.ctx.frameCount = m.payload.frame === 'required' || m.payload.body ? 1 : 2;
       s.ctx.payloadBytes = 0;
-      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-frame', js(m.payload.descriptor), 'frame/descriptor mismatch');
+      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-frame', m.payload.descriptor ? js(m.payload.descriptor) : m.payload.body.split('.').map(js).join('.'), 'frame/descriptor mismatch');
     }
     if (m.payload?.kind === 'inline') {
       const s = sample(m.name); s.obj[js(m.payload.bytes)] = new Uint8Array(1);
@@ -170,7 +171,7 @@ test('message constraints: sorted/unique vectors, max items, terminal shape', ()
   assert.equal(v.MetadataFrame({ items: [{ key: 'k', value: 'a' }, { key: 'k', value: 'b' }] }).rule, 'metadata-frame-items-order');
   assert.equal(v.MetadataFrame({ items: [{ key: 'k', value: 'a' }, { key: 'j', value: 'b' }] }), null);
   const base = sample('CreationOperationTerminalV2').obj;
-  assert.equal(v.CreationOperationTerminalV2(base), null);
+  assert.equal(v.CreationOperationTerminalV2(base, sample('CreationOperationTerminalV2').ctx), null);
   assert.equal(v.CreationOperationTerminalV2({ ...base, creation: undefined }).rule, 'creation-terminal-shape');
   ran += 9;
 });
@@ -212,7 +213,7 @@ test('durable envelope seal/open and CRC-32C vector', () => {
 test('command table: 42 commands, payload frame kinds match the proto', () => {
   const c = Object.values(V.COMMANDS);
   assert.equal(c.length, 42);
-  for (const x of c) assert.equal(ir.messages.get(x.message).fields.some((f) => f.name === 'payload_descriptor'), x.payloadFrame !== 'forbidden');
+  for (const x of c) assert.equal(ir.messages.get(x.message).payload?.kind === 'frame', x.payloadFrame !== 'forbidden');
   assert.equal(V.CONSTANTS.wireMajor, 2);
   assert.equal(V.BOUNDS.relocationRecordHeaderBytes, 16384);
   assert.equal(V.BOUNDS.relocationEnvelopeBytes, 268435456);
@@ -221,7 +222,7 @@ test('command table: 42 commands, payload frame kinds match the proto', () => {
   assert.equal(V.validators.Hello({ wireMajor: 1, admission: sample('ServiceAdmission').obj }).rule, 'wire-major');
 });
 
-const boundaryGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-validator-boundaries-v1.json', import.meta.url)));
+const boundaryGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-validator-boundaries-v2.json', import.meta.url)));
 const payloadDescriptor = { packetName: 'p', contentType: 'application/octet-stream' };
 
 test('frame context is required on service and command entry points', () => {
@@ -346,7 +347,7 @@ test('durable header rejects independently mutated version, flags and body lengt
   }
 });
 
-const relocationGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-relocation-stream-v2.json', import.meta.url)));
+const relocationGolden = JSON.parse(fs.readFileSync(new URL('./fixtures/relocation-stream-test.json', import.meta.url)));
 
 test('terminal pairs use exact failure codes and no-code results require absence', () => {
   const tail = { otherwiseCase: {} };
@@ -393,7 +394,7 @@ test('relocation record headers validate shape and payload bounds', () => {
   assert.equal(v({ applicationState: app({}), payloadLength: 67108865n })?.rule, 'record-payload-length');
   const savedWork = sample('SavedWorkEntry').obj;
   assert.equal(v({ savedWork, payloadLength: 1n }), null);
-  assert.equal(v({ savedWork, payloadLength: 0n })?.rule, 'relocation-saved-work-payload-length-matches-descriptor');
+  assert.equal(v({ savedWork, payloadLength: 0n }), null);
   savedWork.record.body = { case_12: sample('FrozenRecordBody.Case12').obj };
   assert.equal(v({ savedWork, payloadLength: 0n }), null);
   assert.equal(v({ savedWork, payloadLength: 1n })?.rule, 'relocation-saved-work-payload-length-matches-descriptor');
@@ -440,6 +441,17 @@ test('relocation stream produces the same records, CRC result and errors at ever
   assert.equal(truncated.push(bytes.subarray(0, -1)), null);
   assert.deepEqual(records, [root]);
   assert.equal(truncated.finish()?.rule, 'relocation-record-incomplete');
+
+  const trailing = Buffer.concat([bytes, Buffer.of(1)]);
+  for (let split = 0; split <= trailing.length; split++) {
+    const stream = V.createRelocationStreamValidator({
+      declaredBytes: bytes.length,
+      expectedCrc32c: relocationGolden.crc32c,
+      parseHeader: (data) => headers.get(Buffer.from(data).toString('hex')),
+    });
+    const error = stream.push(trailing.subarray(0, split)) ?? stream.push(trailing.subarray(split)) ?? stream.finish();
+    assert.deepEqual(error, { rule: 'relocation-stream-trailing-bytes', field: 'receivedBytes' });
+  }
 });
 
 test('stream checks order, cross-vector order and framing before consuming payload bytes', () => {
@@ -464,6 +476,7 @@ test('stream checks order, cross-vector order and framing before consuming paylo
   assert.equal(stream(16387).push(Uint8Array.of(128, 128, 1)), null);
   assert.equal(stream(4096).push(Uint8Array.of(128, 128, 1))?.rule, 'relocation-stream-envelope-size');
   assert.equal(stream(1).push(Uint8Array.of(1))?.rule, 'relocation-stream-envelope-size');
+  assert.deepEqual(stream(1).push(Uint8Array.of(0)), { rule: 'relocation-record-header', field: 'record' });
   const shortEnvelope = stream(3);
   assert.equal(shortEnvelope.push(Uint8Array.of(1, 0)), null);
   assert.equal(shortEnvelope.finish()?.rule, 'relocation-stream-envelope-size');
@@ -476,11 +489,12 @@ test('runtime rules export literal tuples, each with a normative owner in the IR
   assert.equal(Object.keys(V.RUNTIME_RULES).length, 46);
   assert.equal(ir.runtimeRules.length, 46);
   for (const { name, owner, tuple } of ir.runtimeRules) {
-    assert.match(owner, /^framework\/doc\/.*\.en\.md:\d+$/);
+    assert.match(owner, /^framework\/doc\/.*\.en\.md#[a-z0-9-]+$/);
     assert.deepEqual(V.RUNTIME_RULES[name], tuple);
   }
   assert.deepEqual(V.RUNTIME_RULES['checksum-framing'], []);
   assert.deepEqual(V.RUNTIME_RULES['checksum-order'], []);
+  assert.deepEqual(V.RUNTIME_RULES['transport-admission-integrity'], ['ServiceAdmission', V.CONSTANTS.requiredCapability]);
   assert.deepEqual(V.RUNTIME_RULES['callback-terminal-then-fixed-100ms-delay-then-framework-close'], [51, 'boundSessionReplaced', 100]);
   assert.deepEqual(V.RUNTIME_RULES['complete-message-bound-integrity'], ['ServiceRecord', 0, 4294967295]);
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'terminal-failure-integrity'), false);
@@ -552,11 +566,11 @@ test('ZLJR preserves empty bytes and large requests while rejecting malformed or
   const options = (message, metadataEncodedBytes) => ({
     JoinRelocationSavedWorkPayload: () => ({ message, metadataEncodedBytes }),
   });
-  const validProof = { ...attachment.metadata, reservationToken: 'r'.repeat(golden.headerOverflowProof.reservationTokenBytes) };
+  const validProof = { ...attachment.metadata, reservationToken: 'r'.repeat(V.BOUNDS.relocationRecordHeaderBytes) };
   const metadataBytes = encodeFixture('JoinRelocationSavedWorkMetadata', validProof).length;
   assert.equal(metadataBytes, golden.headerOverflowProof.typedMetadataBytes);
-  assert.ok(metadataBytes > golden.headerOverflowProof.headerLimit);
-  assert.ok(golden.headerOverflowProof.headerLimit - golden.headerOverflowProof.applicationMetadataLimit < metadataBytes);
+  assert.ok(metadataBytes > V.BOUNDS.relocationRecordHeaderBytes);
+  assert.ok(V.BOUNDS.relocationRecordHeaderBytes - V.BOUNDS.metadataBytes < metadataBytes);
   for (const message of [
     { ...attachment, request: Buffer.from(golden.vectors.emptyRequestHex, 'hex'), reply: Buffer.from(golden.vectors.emptyReplyHex, 'hex') },
     { ...attachment, request: Buffer.alloc(golden.vectors.largeRequestBytes, 0xa5) },
@@ -566,7 +580,7 @@ test('ZLJR preserves empty bytes and large requests while rejecting malformed or
     const bytes = wireFor(message);
     const header = headerFor(bytes);
     const metaBytes = encodeFixture('JoinRelocationSavedWorkMetadata', message.metadata).length;
-    assert.ok(encodeFixture('RelocationRecordHeader', header).length <= 16384);
+    assert.ok(encodeFixture('RelocationRecordHeader', header).length <= V.BOUNDS.relocationRecordHeaderBytes);
     const recoded = protobufFixture('encode', 'JoinRelocationSavedWorkPayload', protobufFixture('decode', 'JoinRelocationSavedWorkPayload', bytes));
     assert.deepEqual(recoded, bytes);
     assert.deepEqual(V.validateRelocationRecordPayload(header, bytes, options(message, metaBytes)), { attachment: message });
@@ -666,4 +680,30 @@ test('instance sends omit reply routes and requests carry a nonzero reply route'
     assert.deepEqual(V.validators[message]({ ...request, replyRoute: {} }, ctx),
       { rule: 'nonzero-u64', field: 'replyRoute.replyRouteId' });
   }
+});
+
+test('encoded-size rules require standard protobuf size and accept their exact bound', () => {
+  for (const m of ir.messages.values()) {
+    if (!m.encodedSizeRule) continue;
+    const { obj, ctx } = sample(m.name);
+    const validate = V.validators[m.name];
+    const error = { rule: m.encodedSizeRule, field: 'encodedBytes' };
+    assert.equal(validate(obj, ctx), null);
+    assert.equal(validate(obj)?.rule.endsWith('-encoded-size'), true);
+    assert.equal(validate(obj, { serializedSize: (name, value) => name === m.name ? m.maxEncodedBytes : ctx.serializedSize(name, value) }), null);
+    assert.deepEqual(validate(obj, { serializedSize: (name, value) => name === m.name ? m.maxEncodedBytes + 1 : ctx.serializedSize(name, value) }), error);
+  }
+  const body = new Uint8Array(V.BOUNDS.creationIntentBytes);
+  const envelope = V.sealDurable('InstanceActivationRecoveryV2', body);
+  assert.equal(envelope.length, V.BOUNDS.creationIntentEnvelopeBytes);
+  assert.deepEqual(V.openDurable('InstanceActivationRecoveryV2', envelope).body, body);
+});
+
+test('relocation data pairs the frozen descriptor with its optional payload frame', () => {
+  const { obj } = sample('RelocationData');
+  assert.equal(V.validators.RelocationData(obj, { frameCount: 2, payloadBytes: 0 }), null);
+  assert.equal(V.validators.RelocationData(obj, { frameCount: 1 })?.rule, 'payload-descriptor-frame');
+  obj.record.body = { case_12: sample('FrozenRecordBody.Case12').obj };
+  assert.equal(V.validators.RelocationData(obj, { frameCount: 1 }), null);
+  assert.equal(V.validators.RelocationData(obj, { frameCount: 2, payloadBytes: 1 })?.rule, 'payload-descriptor-frame');
 });

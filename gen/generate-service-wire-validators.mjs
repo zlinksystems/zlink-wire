@@ -9,6 +9,7 @@
 // An emitter only translates accessors and the small rule vocabulary (see emit-typescript.mjs); it must not add rules.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadIr, unruledFields, defaultPaths } from './service-wire-ir.mjs';
 import { emitTypeScript } from './emit-typescript.mjs';
 import { repositoryRoot, generatedDirectory } from './paths.mjs';
@@ -17,14 +18,14 @@ export const emitters = {
   ts: { emit: emitTypeScript, file: path.join(generatedDirectory, 'validators', 'ts', 'service_wire_validator.generated.ts') },
 };
 
-export function generate(lang) {
+export function generate(lang, paths = defaultPaths(repositoryRoot)) {
   const e = emitters[lang];
   if (!e) throw new Error(`no emitter for "${lang}" (have: ${Object.keys(emitters).join(', ')})`);
-  const ir = loadIr(defaultPaths(repositoryRoot));
+  const ir = loadIr(paths);
   return { ir, text: e.emit(ir), file: e.file };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(`--${n}`); return i < 0 ? null : args[i + 1]; };
   if (args.includes('--report')) {

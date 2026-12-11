@@ -32,6 +32,8 @@ export function emitTypeScript(ir, { keepCase = false } = {}) {
   w('  frameCount?: number;');
   w('  payloadBytes?: number;');
   w('  maxPayloadBytes?: number;');
+  w('  /** Return the standard protobuf serialized size of the parsed message. Required for messages with encoded-size rules. */');
+  w('  serializedSize?: (message: string, value: any) => number;');
   w('  /** Canonical authority key bytes of an AuthorityObjectIdentity (comparison canonical-authority-key-bytes). */');
   w('  canonicalKey?: (m: any) => Uint8Array;');
   w('  /** Values of context-sourced oneof discriminators, by name (e.g. originalOperationKind), as enum numbers. */');
@@ -240,7 +242,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
     if (m.stream) {
       const { rule, length, record, descriptorPaths } = m.stream.payload;
       const withDescriptor = descriptorPaths.map((path) => `${access(path)} != null`).join(' || ');
-      p(`if (${access(record)} != null && ((${access(length)} ?? 0n) > 0n) !== (${withDescriptor})) return fail(${S(rule)}, ${S(js(length))});`);
+      p(`if (${access(record)} != null && (${access(length)} ?? 0n) > 0n && !(${withDescriptor})) return fail(${S(rule)}, ${S(js(length))});`);
     }
     if (m.terminal) {
       const { result, failure, payload, success, noCode, pairing } = m.terminal;
@@ -260,8 +262,9 @@ function keyString(parts: any[], c: ValidatorContext): string {
     const policy = policyByMessage.get(m.name);
     if (policy) {
       const descriptor = m.payload?.descriptor;
-      const present = descriptor ? `m.${js(descriptor)} != null` : 'false';
-      const field = descriptor ? js(descriptor) : 'frameCount';
+      const paths = m.payload?.descriptorPaths ?? (descriptor ? [descriptor] : []);
+      const present = paths.map((path) => `${access(path)} != null`).join(' || ') || 'false';
+      const field = descriptor ? js(descriptor) : m.payload?.body?.split('.').map(js).join('.') ?? 'frameCount';
       p(`{ const e = payloadFrameError(c, ${S(policy)}, ${present}, ${S(field)}); if (e) return e; }`);
     } else if (m.payload?.kind === 'inline') {
       const d = `m.${js(m.payload.descriptor)}`, b = `m.${js(m.payload.bytes)}`;
@@ -326,6 +329,10 @@ function keyString(parts: any[], c: ValidatorContext): string {
         } else throw new Error(`${m.name}.${f.name}: unsupported field constraint ${cst.kind}`);
       }
     }
+    if (m.encodedSizeRule) {
+      p(`const encodedBytes = c.serializedSize?.(${S(m.name)}, m);`);
+      p(`if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS[${S(m.name)}]) return fail(${S(m.encodedSizeRule)}, 'encodedBytes');`);
+    }
     p('return null;');
     L.push('}');
     return L.join('\n');
@@ -340,6 +347,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
     if (check.op === 'absent') return `${a} == null`;
     if (check.op === 'greater') return `(${a} > ${access(check.value.field)})`;
     if (check.op === 'equal') {
+      if (check.value?.$constant) return `${a} === CONSTANTS.${check.value.$constant}`;
       if (check.value?.field) return `${a} === ${access(check.value.field)}`;
       if (check.value === 0) return `(${a} ?? 0n) == 0n`;
       return `${a} === ${S(check.value)}`;
@@ -391,7 +399,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
   w('};');
   w('/** Commands: ServiceRecord field name -> id, message, payload frame rule. */');
   w('export const COMMANDS = ' + S(Object.fromEntries(ir.commands.map((c) => [c.field, { id: c.id, message: c.message, layer: c.layer, payloadFrame: c.payloadFrame }]))) + ' as const;');
-  w('/** Encoded-size limits enforced by the framing layer (the object model cannot see encoded bytes). */');
+  w('/** Serialized message limits used by validators and framing. */');
   w('export const ENCODED_LIMITS: { [message: string]: number } = {');
   for (const m of order) {
     const lim = m.maxEncodedBytes ?? m.encodedBytesLimit;

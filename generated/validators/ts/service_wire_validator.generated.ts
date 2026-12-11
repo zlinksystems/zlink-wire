@@ -6,6 +6,8 @@ export interface ValidatorContext {
   frameCount?: number;
   payloadBytes?: number;
   maxPayloadBytes?: number;
+  /** Return the standard protobuf serialized size of the parsed message. Required for messages with encoded-size rules. */
+  serializedSize?: (message: string, value: any) => number;
   /** Canonical authority key bytes of an AuthorityObjectIdentity (comparison canonical-authority-key-bytes). */
   canonicalKey?: (m: any) => Uint8Array;
   /** Values of context-sourced oneof discriminators, by name (e.g. originalOperationKind), as enum numbers. */
@@ -14,7 +16,7 @@ export interface ValidatorContext {
 export type ServiceValidatorContext = ValidatorContext & ({ frameCount: 1 } | { frameCount: 2; payloadBytes: number });
 type Msg = any;
 
-export const CONSTANTS = {"requiredCapability":"framework-service-v15","wireMajor":2} as const;
+export const CONSTANTS = {"requiredCapability":"framework-service-v15","wireMajor":2,"joinRecoveryPacketName":"__zlink.actor.routed_join.recovery","joinRecoveryContentType":"application/x-zlink-actor-routed-join-recovery-v2","joinRelocationRecreateContentType":"application/vnd.zlink.actor-relocation.recreate","joinRelocationSnapshotContentType":"application/vnd.zlink.actor-relocation.snapshot"} as const;
 export const BOUNDS = {
   joinRelocationMetadataBytes: 262144,
   applicationPayloadAbsoluteBytes: 4294966774,
@@ -23,6 +25,7 @@ export const BOUNDS = {
   blobBytes: 65535,
   contentTypeBytes: 255,
   creationIntentBytes: 1048576,
+  creationIntentEnvelopeBytes: 1048591,
   creationTerminalEnvelopeBytes: 1048576,
   descriptorEnvelopeBytes: 1048576,
   endpointBytes: 4096,
@@ -500,7 +503,7 @@ function v_RelocationData(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.record != null) { const e = v_FrozenRecord(m.record, c); if (e !== null) return at(e, "record"); }
   if (!(m.senderRole === 2)) return fail("relocation-source-sender", "senderRole");
   if (!(m.record?.body?.joinRelocationSavedWork == null)) return fail("relocation-data-excludes-join-attachment", "record.body");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "optional", m.record?.body?.case_1?.payloadDescriptor != null || m.record?.body?.case_2?.payloadDescriptor != null || m.record?.body?.case_3?.payloadDescriptor != null || m.record?.body?.case_4?.payloadDescriptor != null || m.record?.body?.case_5?.payloadDescriptor != null || m.record?.body?.case_6?.payloadDescriptor != null || m.record?.body?.case_7?.payloadDescriptor != null || m.record?.body?.case_9?.payloadDescriptor != null || m.record?.body?.case_10?.payloadDescriptor != null || m.record?.body?.case_11?.payloadDescriptor != null || m.record?.body?.case_14?.payloadDescriptor != null || m.record?.body?.joinRelocationSavedWork?.payloadDescriptor != null, "record.body"); if (e) return e; }
   return null;
 }
 
@@ -1136,6 +1139,8 @@ function v_CreationOperationTerminalV2(m: Msg, c: ValidatorContext): ValidationE
   if ((m.terminalResult ?? 0) === 1 && (m.creation == null)) return fail("creation-terminal-shape", '');
   if ((m.terminalResult ?? 0) !== 1 && (m.creation != null || m.payloadDescriptor != null)) return fail("creation-terminal-shape", '');
   if ((m.creation != null && m.creation.case_1 != null) && (m.payloadDescriptor != null)) return fail("creation-terminal-shape", '');
+  const encodedBytes = c.serializedSize?.("CreationOperationTerminalV2", m);
+  if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["CreationOperationTerminalV2"]) return fail("creation-operation-terminal-v2-encoded-size", 'encodedBytes');
   return null;
 }
 
@@ -1303,6 +1308,8 @@ function v_InstanceActivationRecoveryV2(m: Msg, c: ValidatorContext): Validation
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
   if (!(((m.operationKind === 2 && m.replyRoute == null) || (!(m.operationKind === 2) && m.replyRoute != null)))) return fail("instance-reply-route", "replyRoute");
   if ((m.payloadDescriptor != null) !== (m.payload != null)) return fail('payload-descriptor-inline', "payload");
+  const encodedBytes = c.serializedSize?.("InstanceActivationRecoveryV2", m);
+  if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["InstanceActivationRecoveryV2"]) return fail("instance-activation-recovery-v2-encoded-size", 'encodedBytes');
   return null;
 }
 
@@ -1455,6 +1462,8 @@ function v_MessageFollowRouteV1(m: Msg, c: ValidatorContext): ValidationError | 
   if (m.originalOperation == null) return fail('required', "originalOperation");
   if (m.originalOperation != null) { const e = v_OperationId(m.originalOperation, c); if (e !== null) return at(e, "originalOperation"); }
   if (m.originalReplyRouteId == null) return fail('required', "originalReplyRouteId");
+  const encodedBytes = c.serializedSize?.("MessageFollowRouteV1", m);
+  if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["MessageFollowRouteV1"]) return fail("message-follow-route-v1-encoded-size", 'encodedBytes');
   return null;
 }
 
@@ -1698,8 +1707,6 @@ function v_StatefulCapabilityEntry(m: Msg, c: ValidatorContext): ValidationError
     if (s.indexOf('\u0000') !== -1) return fail("text8", "type");
   }
   if (!E_RelocationPolicyKind.has(m.relocationPolicy ?? 0)) return fail("relocation-policy-kind", "relocationPolicy");
-  if (m.hasSnapshotAdapter == null) return fail('required', "hasSnapshotAdapter");
-  if (!(((m.relocationPolicy === 3 && m.hasSnapshotAdapter === true) || (!(m.relocationPolicy === 3) && m.hasSnapshotAdapter === false)))) return fail("stateful-capability-snapshot-adapter", "hasSnapshotAdapter");
   return null;
 }
 
@@ -1751,6 +1758,8 @@ function v_DescriptorExtension(m: Msg, c: ValidatorContext): ValidationError | n
   if (m.activeCapacityUsed == null) return fail('required', "activeCapacityUsed");
   if (m.pendingCapacityUsed == null) return fail('required', "pendingCapacityUsed");
   if (m.protocolCapabilities != null && !(m.protocolCapabilities.items ?? []).includes(CONSTANTS.requiredCapability)) return fail("contains-protocol-required-capability", "protocolCapabilities");
+  const encodedBytes = c.serializedSize?.("DescriptorExtension", m);
+  if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["DescriptorExtension"]) return fail("descriptor-extension-encoded-size", 'encodedBytes');
   return null;
 }
 
@@ -1865,6 +1874,8 @@ function v_ServiceAdmission(m: Msg, c: ValidatorContext): ValidationError | null
   { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
     if (n !== 1) return fail("service-admission", "selectedCase");
   }
+  const encodedBytes = c.serializedSize?.("ServiceAdmission", m);
+  if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["ServiceAdmission"]) return fail("service-admission-encoded-size", 'encodedBytes');
   return null;
 }
 
@@ -2185,7 +2196,7 @@ function v_JoinRelocationSavedWork(m: Msg, c: ValidatorContext): ValidationError
   if (m.operation != null) { const e = v_OperationId(m.operation, c); if (e !== null) return at(e, "operation"); }
   if (m.payloadDescriptor == null) return fail('required', "payloadDescriptor");
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
-  if (!((m.payloadDescriptor?.packetName === "__zlink.actor.routed_join.recovery" && m.payloadDescriptor?.contentType === "application/x-zlink-actor-routed-join-recovery-v2"))) return fail("join-relocation-saved-work", "payloadDescriptor");
+  if (!((m.payloadDescriptor?.packetName === CONSTANTS.joinRecoveryPacketName && m.payloadDescriptor?.contentType === CONSTANTS.joinRecoveryContentType))) return fail("join-relocation-saved-work", "payloadDescriptor");
   return null;
 }
 
@@ -2278,7 +2289,7 @@ function v_JoinRelocationSavedWorkMetadata(m: Msg, c: ValidatorContext): Validat
   if (m.coordinator != null) { const e = v_RelocationCoordinatorFence(m.coordinator, c); if (e !== null) return at(e, "coordinator"); }
   { const v = m.actorNodeGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorNodeGeneration"); }
-  if (!((m.relocationContentType === "application/vnd.zlink.actor-relocation.recreate" || m.relocationContentType === "application/vnd.zlink.actor-relocation.snapshot"))) return fail("join-relocation-saved-work-metadata", "relocationContentType");
+  if (!((m.relocationContentType === CONSTANTS.joinRelocationRecreateContentType || m.relocationContentType === CONSTANTS.joinRelocationSnapshotContentType))) return fail("join-relocation-saved-work-metadata", "relocationContentType");
   return null;
 }
 
@@ -2887,7 +2898,7 @@ function v_RelocationRecordHeader(m: Msg, c: ValidatorContext): ValidationError 
     if (m.sessionBinding != null && len != 0) return fail("record-payload-length", "payloadLength");
     if (m.timerRegistration != null && len != 0) return fail("record-payload-length", "payloadLength");
   }
-  if (m.savedWork != null && ((m.payloadLength ?? 0n) > 0n) !== (m.savedWork?.record?.body?.case_1?.payloadDescriptor != null || m.savedWork?.record?.body?.case_2?.payloadDescriptor != null || m.savedWork?.record?.body?.case_3?.payloadDescriptor != null || m.savedWork?.record?.body?.case_4?.payloadDescriptor != null || m.savedWork?.record?.body?.case_5?.payloadDescriptor != null || m.savedWork?.record?.body?.case_6?.payloadDescriptor != null || m.savedWork?.record?.body?.case_7?.payloadDescriptor != null || m.savedWork?.record?.body?.case_9?.payloadDescriptor != null || m.savedWork?.record?.body?.case_10?.payloadDescriptor != null || m.savedWork?.record?.body?.case_11?.payloadDescriptor != null || m.savedWork?.record?.body?.case_14?.payloadDescriptor != null || m.savedWork?.record?.body?.joinRelocationSavedWork?.payloadDescriptor != null)) return fail("relocation-saved-work-payload-length-matches-descriptor", "payloadLength");
+  if (m.savedWork != null && (m.payloadLength ?? 0n) > 0n && !(m.savedWork?.record?.body?.case_1?.payloadDescriptor != null || m.savedWork?.record?.body?.case_2?.payloadDescriptor != null || m.savedWork?.record?.body?.case_3?.payloadDescriptor != null || m.savedWork?.record?.body?.case_4?.payloadDescriptor != null || m.savedWork?.record?.body?.case_5?.payloadDescriptor != null || m.savedWork?.record?.body?.case_6?.payloadDescriptor != null || m.savedWork?.record?.body?.case_7?.payloadDescriptor != null || m.savedWork?.record?.body?.case_9?.payloadDescriptor != null || m.savedWork?.record?.body?.case_10?.payloadDescriptor != null || m.savedWork?.record?.body?.case_11?.payloadDescriptor != null || m.savedWork?.record?.body?.case_14?.payloadDescriptor != null || m.savedWork?.record?.body?.joinRelocationSavedWork?.payloadDescriptor != null)) return fail("relocation-saved-work-payload-length-matches-descriptor", "payloadLength");
   if ((m.applicationState != null && m.applicationState?.applicationState == null) && !((m.payloadLength ?? 0n) == 0n)) return fail("record-payload-length", "payloadLength");
   return null;
 }
@@ -3082,8 +3093,8 @@ export const validators = {
   "RelocationStreamRoot": (m: Msg, c: ValidatorContext = {}) => v_RelocationStreamRoot(m, c ?? {}),
 };
 /** Commands: ServiceRecord field name -> id, message, payload frame rule. */
-export const COMMANDS = {"hello":{"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden"},"admit":{"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden"},"reject":{"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden"},"update":{"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_probe":{"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_ack":{"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden"},"node_send":{"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required"},"node_request":{"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required"},"channel_send":{"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required"},"channel_request":{"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required"},"reply":{"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional"},"spot_send":{"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required"},"spot_request":{"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required"},"logical_multicast":{"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required"},"actor_send":{"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required"},"actor_request":{"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required"},"actor_lookup":{"id":26,"message":"ActorLookup","layer":"infrastructure","payloadFrame":"forbidden"},"actor_destroy":{"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden"},"actor_join":{"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional"},"actor_left":{"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_ready":{"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_data":{"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"forbidden"},"reply_relay":{"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional"},"relocation_cutover":{"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_send":{"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required"},"actor_joined":{"id":37,"message":"ActorJoined","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_bind":{"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot":{"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required"},"relocation_prepare":{"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_seal":{"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_sealed":{"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_route":{"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden"},"reply_relay_ack":{"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_create":{"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_close":{"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden"},"actor_create":{"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden"},"message_follow":{"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_replaced":{"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_state":{"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_failed":{"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_close":{"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot_follow":{"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required"}} as const;
-/** Encoded-size limits enforced by the framing layer (the object model cannot see encoded bytes). */
+export const COMMANDS = {"hello":{"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden"},"admit":{"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden"},"reject":{"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden"},"update":{"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_probe":{"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_ack":{"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden"},"node_send":{"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required"},"node_request":{"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required"},"channel_send":{"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required"},"channel_request":{"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required"},"reply":{"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional"},"spot_send":{"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required"},"spot_request":{"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required"},"logical_multicast":{"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required"},"actor_send":{"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required"},"actor_request":{"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required"},"actor_lookup":{"id":26,"message":"ActorLookup","layer":"infrastructure","payloadFrame":"forbidden"},"actor_destroy":{"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden"},"actor_join":{"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional"},"actor_left":{"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_ready":{"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_data":{"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"optional"},"reply_relay":{"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional"},"relocation_cutover":{"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_send":{"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required"},"actor_joined":{"id":37,"message":"ActorJoined","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_bind":{"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot":{"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required"},"relocation_prepare":{"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_seal":{"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_sealed":{"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_route":{"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden"},"reply_relay_ack":{"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_create":{"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_close":{"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden"},"actor_create":{"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden"},"message_follow":{"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_replaced":{"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_state":{"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_failed":{"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_close":{"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot_follow":{"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required"}} as const;
+/** Serialized message limits used by validators and framing. */
 export const ENCODED_LIMITS: { [message: string]: number } = {
   "CreationOperationTerminalV2": 1048576,
   "InstanceActivationRecoveryV2": 1048576,
@@ -3097,7 +3108,7 @@ export function validateServiceRecord(m: Msg, c: ServiceValidatorContext): Valid
 
 // -- durable envelopes (magic | formatVersion u8 | flags u16 BE | body length u32 BE | body | CRC-32C u32 BE over all before it) ---
 export const DURABLE = {
-  "InstanceActivationRecoveryV2": { name: "instance-activation-recovery-v2", rule: "durable-instance-activation-recovery-v2", magic: 0x5a4c4941, formatVersion: 2, flags: 0, maxEnvelopeBytes: 1048576 },
+  "InstanceActivationRecoveryV2": { name: "instance-activation-recovery-v2", rule: "durable-instance-activation-recovery-v2", magic: 0x5a4c4941, formatVersion: 2, flags: 0, maxEnvelopeBytes: 1048591 },
   "RelocationManifestV2": { name: "relocation-manifest-v2", rule: "durable-relocation-manifest-v2", magic: 0x5a4c544d, formatVersion: 2, flags: 0, maxEnvelopeBytes: 33554432 },
   "RelocationDataChunkV2": { name: "relocation-data-chunk-v2", rule: "durable-relocation-data-chunk-v2", magic: 0x5a4c5443, formatVersion: 2, flags: 0, maxEnvelopeBytes: 67108890 },
 } as const;
@@ -3228,7 +3239,10 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
   function push(chunk: Uint8Array): ValidationError | null {
     if (error) return error;
     if (finished) return fail(orderRule, 'afterFinish');
-    if (chunk.length > declaredBytes - received) return error = fail(sizeRule, 'receivedBytes');
+    // Parse through the declared end to distinguish a complete stream plus extra bytes from a size mismatch.
+    const remaining = declaredBytes - received;
+    const hasExtraBytes = chunk.length > remaining;
+    if (hasExtraBytes) chunk = chunk.subarray(0, remaining);
     received += chunk.length;
     crc = updateCrc32c(crc, chunk);
     let at = 0;
@@ -3241,7 +3255,7 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
           return error = fail(headerRule, 'headerLength');
         }
         if (byte & 0x80) continue;
-        if (headerLength === 0) return error = fail(headerRule, 'headerLength');
+        if (headerLength === 0) return error = fail("relocation-record-header", 'record');
         if (headerLength > declaredBytes - consumed) return error = fail(sizeRule, 'headerLength');
         buffer = new Uint8Array(headerLength);
         stage = 'header';
@@ -3288,6 +3302,10 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
       }
       error = completeRecord();
       if (error) return error;
+    }
+    if (hasExtraBytes) {
+      return error = stage === 'prefix' && prefixBytes === 0 && lastRank >= 0
+        ? fail("relocation-stream-trailing-bytes", 'receivedBytes') : fail(sizeRule, 'receivedBytes');
     }
     return null;
   }

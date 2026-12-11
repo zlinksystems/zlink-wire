@@ -1,6 +1,6 @@
 // Translate the stream plan from IR. The generated reader delegates protobuf parsing to its caller.
 export function emitRelocationStream(message, accessor, validatorName) {
-  const { branches, order, orderDomain, unique, size, header, payload, crc: crcRule, incomplete, parse } = message.stream;
+  const { branches, order, orderDomain, unique, size, header, payload, crc: crcRule, incomplete, trailing, parse } = message.stream;
   const rank = (field) => branches.findIndex((branch) => branch.field === field);
   const branchCases = branches.map(({ field, rule, keys }, i) => {
     const name = accessor(field);
@@ -114,7 +114,10 @@ ${branchCases.join('\n')}
   function push(chunk: Uint8Array): ValidationError | null {
     if (error) return error;
     if (finished) return fail(orderRule, 'afterFinish');
-    if (chunk.length > declaredBytes - received) return error = fail(sizeRule, 'receivedBytes');
+    // Parse through the declared end to distinguish a complete stream plus extra bytes from a size mismatch.
+    const remaining = declaredBytes - received;
+    const hasExtraBytes = chunk.length > remaining;
+    if (hasExtraBytes) chunk = chunk.subarray(0, remaining);
     received += chunk.length;
     crc = updateCrc32c(crc, chunk);
     let at = 0;
@@ -127,7 +130,7 @@ ${branchCases.join('\n')}
           return error = fail(headerRule, 'headerLength');
         }
         if (byte & 0x80) continue;
-        if (headerLength === 0) return error = fail(headerRule, 'headerLength');
+        if (headerLength === 0) return error = fail(${JSON.stringify(parse)}, 'record');
         if (headerLength > declaredBytes - consumed) return error = fail(sizeRule, 'headerLength');
         buffer = new Uint8Array(headerLength);
         stage = 'header';
@@ -174,6 +177,10 @@ ${branchCases.join('\n')}
       }
       error = completeRecord();
       if (error) return error;
+    }
+    if (hasExtraBytes) {
+      return error = stage === 'prefix' && prefixBytes === 0 && lastRank >= 0
+        ? fail(${JSON.stringify(trailing)}, 'receivedBytes') : fail(sizeRule, 'receivedBytes');
     }
     return null;
   }

@@ -95,6 +95,7 @@ export function loadIr({ protoFile }) {
     const m = { name, fullName: d.fullName, topLevel: !name.includes('.'), ruleName: mr.name ?? null, fields: [], oneofs: [],
       checks: mr.checks ?? [], terminal: mr.terminal ?? null,
       maxEncodedBytes: mr.maxEncodedBytes ? resolve(mr.maxEncodedBytes, `${name}.maxEncodedBytes`) : null,
+      encodedSizeRule: mr.ruleNames?.maxEncodedBytes,
       constraints: mr.constraints ?? [], payload: mr.payload ?? null, encodedBytesLimit: mr.streamHeader || mr.encodedBytesLimit ? resolve(mr.streamHeader?.max ?? mr.encodedBytesLimit, name) : null };
     for (const f of d.fields) {
       const key = `${name}.${f.name}`;
@@ -210,6 +211,18 @@ export function loadIr({ protoFile }) {
     }
     return field;
   }
+  function payloadDescriptorPaths(m, body, descriptor) {
+    const cases = ir.messages.get(getPath(m, body).typeMessage);
+    return cases.fields.flatMap((f) => {
+      const child = ir.messages.get(f.typeMessage);
+      const field = child?.fields.find((part) => part.name === descriptor);
+      if (!field) return [];
+      if (field.typeMessage !== 'PayloadDescriptor' || field.repeated) {
+        throw locationError(msgs.get(child.name), child.name, `${descriptor} must be a singular PayloadDescriptor`);
+      }
+      return [`${body}.${f.name}.${descriptor}`];
+    });
+  }
   const enumNumber = (m, field, name) => {
     const value = enumValues(field.typeEnum)?.find((entry) => entry.name === name && entry.number !== 0);
     if (!value) throw locationError(msgs.get(m.name), m.name, `unknown enum value ${name} at ${field.name}`);
@@ -227,6 +240,7 @@ export function loadIr({ protoFile }) {
       return condition;
     }
     const value = condition.value;
+    if (value?.$constant) resolve(value, `${m.name}.${condition.path}`);
     if (value?.enum) return { ...condition, value: enumNumber(m, field, value.enum) };
     if (value?.field) {
       const other = getPath(m, value.field);
@@ -269,7 +283,7 @@ export function loadIr({ protoFile }) {
       }
     }
     if (mr.streamOrder) {
-      if (!mr.streamCrc || !mr.streamIncomplete) throw locationError(msgs.get(m.name), m.name, 'missing stream validation rule annotation');
+      if (!mr.streamCrc || !mr.streamIncomplete || !mr.streamTrailing) throw locationError(msgs.get(m.name), m.name, 'missing stream validation rule annotation');
       const branches = m.oneofs[0].members.map((member) => {
         const field = getPath(m, member);
         if (field.streamKey) for (const key of field.streamKey.keys) getPath(m, member + '.' + key);
@@ -279,10 +293,7 @@ export function loadIr({ protoFile }) {
       getPath(m, length);
       getPath(m, record);
       const cases = ir.messages.get(getPath(m, body).typeMessage);
-      const descriptorPaths = cases.fields.flatMap((f) => {
-        const child = ir.messages.get(f.typeMessage);
-        return child.fields.some((part) => part.name === descriptor) ? [`${body}.${f.name}.${descriptor}`] : [];
-      });
+      const descriptorPaths = payloadDescriptorPaths(m, body, descriptor);
       const attachments = cases.fields.filter((field) => field.attachment).map((field) => {
         const attachment = field.attachment;
         const type = ir.messages.get(attachment.type);
@@ -300,7 +311,7 @@ export function loadIr({ protoFile }) {
       });
       m.stream = {
         branches, order: mr.streamOrder, unique: mr.streamUnique, orderDomain: mr.streamOrderDomain,
-        crc: mr.streamCrc, incomplete: mr.streamIncomplete, parse: mr.oneof.name,
+        crc: mr.streamCrc, incomplete: mr.streamIncomplete, trailing: mr.streamTrailing, parse: mr.oneof.name,
         size: { rule: mr.streamSize.rule, bound: mr.streamSize.max.$bound },
         header: { rule: mr.streamHeader.rule, bound: mr.streamHeader.max.$bound },
         payload: { rule, length, record, descriptorPaths, attachments },
@@ -309,7 +320,7 @@ export function loadIr({ protoFile }) {
     }
   }
   for (const r of ir.runtimeRules) {
-    r.tuple = r.tuple.map((value) => value?.$bound ? resolve(value, r.name) : value);
+    r.tuple = r.tuple.map((value) => (value?.$bound || value?.$constant) ? resolve(value, r.name) : value);
   }
 
   // commands, durable
@@ -322,7 +333,12 @@ export function loadIr({ protoFile }) {
   }
   // payload descriptor consistency
   for (const m of ir.messages.values()) {
-    if (m.payload && !m.fields.some((f) => f.name === m.payload.descriptor)) bad(`${m.name}: payload descriptor field missing`);
+    if (m.payload?.body) {
+      m.payload.descriptorPaths = payloadDescriptorPaths(m, m.payload.body, 'payload_descriptor');
+      if (!m.payload.descriptorPaths.length) bad(`${m.name}: frozen payload descriptor field missing`);
+    } else if (m.payload && !m.fields.some((f) => f.name === m.payload.descriptor)) {
+      bad(`${m.name}: payload descriptor field missing`);
+    }
     for (const c of m.constraints) if (c.field && !m.fields.some((f) => f.name === c.field) && !(c.kind === 'unique' || c.kind === 'sorted')) bad(`${m.name}: constraint field ${c.field}`);
   }
   for (const bound of Object.keys(rules.bounds)) {

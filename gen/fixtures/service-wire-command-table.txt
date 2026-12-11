@@ -22,7 +22,7 @@ reserved 7..15,32,35,41,45,56..255
 28 actorJoin infrastructure optional —
 29 actorLeft infrastructure none —
 30 relocationReady infrastructure none —
-31 relocationData infrastructure none —
+31 relocationData infrastructure optional —
 33 replyRelay infrastructure optional —
 34 relocationCutover infrastructure none —
 36 boundSessionSend application required —

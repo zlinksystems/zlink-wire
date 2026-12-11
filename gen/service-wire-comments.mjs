@@ -10,9 +10,9 @@ const messagePattern = new RegExp(`^rules: (${namesPattern})$`);
 const runtimePattern = new RegExp(`^runtime: (${namesPattern})$`);
 const casePart = /^([a-z][A-Za-z0-9]*)=([A-Z][A-Z0-9_]*)$/;
 const kinds = new Map([
-  ...['counter', 'counter or zero', 'count', 'length', 'ordinal', 'timestamp', 'small value']
+  ...['counter', 'count', 'length', 'ordinal', 'timestamp', 'small value']
     .map((kind) => [kind, /^(uint32|uint64)$/]),
-  ...['random token', 'random prefix', 'random prefix or zero', 'random identity', 'hash']
+  ...['random token', 'random prefix', 'random identity', 'hash']
     .map((kind) => [kind, /^(fixed32|fixed64)$/]),
   ['signed value', /^sint(32|64)$/], ['boolean', /^bool$/], ['text', /^string$/], ['bytes', /^bytes$/],
   ['enum', /^enum$/], ['message', /^message$/],
@@ -211,17 +211,18 @@ export function readServiceWireAnnotations(desc) {
     }
     const body = desc.messages.get(f.type);
     const descriptor = body.fields.find((field) => field.name === 'payload_descriptor');
+    const nestedFrame = result.messages[message].frameDescriptorBody;
     const metadata = body.fields.find((field) => field.name === 'metadata');
     if (a.frame !== command.frame || a.layer !== command.layer || Boolean(metadata) !== command.metadata
-        || Boolean(descriptor) !== (a.frame !== 'forbidden')
-        || (descriptor && descriptor.type !== prefix + 'PayloadDescriptor')
+        || Boolean(descriptor || nestedFrame) !== (a.frame !== 'forbidden')
+        || (descriptor && (nestedFrame || descriptor.type !== prefix + 'PayloadDescriptor'))
         || (metadata && metadata.type !== prefix + 'MetadataFrame')) {
       throw locationError(body, message, 'command layer, frame policy, or metadata differs from 06 §3');
     }
     covered.add(f.number);
     result.commands[f.name] = { id: f.number, message, name, layer: a.layer, payloadFrame: a.frame };
-    if (descriptor) {
-      result.messages[message].payload = { descriptor: descriptor.name, frame: a.frame, kind: 'frame', name: 'payload-descriptor-frame' };
+    if (descriptor || nestedFrame) {
+      result.messages[message].payload = { descriptor: descriptor?.name, body: nestedFrame, frame: a.frame, kind: 'frame', name: 'payload-descriptor-frame' };
     }
   }
   if (covered.size !== 255) throw locationError(service, 'ServiceRecord', 'command table has missing IDs');
@@ -239,7 +240,7 @@ export function readServiceWireAnnotations(desc) {
   const byMessage = new Map(Object.entries(result.commands).map(([field, command]) => [command.message, { field, ...command }]));
   for (const [name, rule] of Object.entries(runtimeRules)) {
     const message = selectedRuntime.get(name);
-    if (!selectedRuntime.has(name) || !/^[\w./-]+:[1-9][0-9]*$/.test(rule.owner)) {
+    if (!selectedRuntime.has(name) || !/^[\w./-]+\.en\.md#[a-z0-9]+(?:-+[a-z0-9]+)*$/.test(rule.owner)) {
       throw locationError(service, 'ServiceRecord', `runtime rule ${name} has no annotation or owner`);
     }
     const command = byMessage.get(message);
