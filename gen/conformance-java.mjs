@@ -6,15 +6,14 @@ import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { repositoryRoot } from './paths.mjs';
+import { checkConformance, golden } from './conformance-common.mjs';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 
 const buildDir = mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-java-'));
 const gen = path.join(repositoryRoot, 'gen');
 const schema = path.join(repositoryRoot, 'schema');
-const golden = path.join(repositoryRoot, 'golden');
 const generated = path.join(repositoryRoot, 'generated/validators/java');
-const hostJdk = '/usr/lib/jvm/temurin-25-jdk-amd64';
-const javaHome = process.env.JAVA_HOME || (existsSync(hostJdk) ? hostJdk : null);
+const javaHome = process.env.JAVA_HOME;
 const jdkTool = (name) => javaHome ? path.join(javaHome, 'bin', name) : name;
 
 function build(label, program, args, capture = false) {
@@ -69,13 +68,6 @@ function javaProtoc() {
   return 'protoc';
 }
 
-function rejectRows(output) {
-  const rows = output.split('\n').filter((line) => line.startsWith('rule ')).map((line) => JSON.parse(line.slice(5)));
-  assert.equal(rows.length, 68);
-  assert.equal(new Set(rows.map(([id]) => id)).size, rows.length, 'duplicate reject fixture ID');
-  return rows.sort(([a], [b]) => a.localeCompare(b));
-}
-
 try {
   const protobuf = mavenArtifact('com.google.protobuf', 'protobuf-java', '4.30.2', 'protobuf-java-4.30.2.jar',
     '0f3a4e9264db07cec429f2a68a66030e9b7487277b76863cdd0e9238cece249b');
@@ -122,12 +114,7 @@ ${rows.join(',\n')}
     dispatch, path.join(gen, 'ConformanceJava.java')]);
   const java = build('Java golden conformance', jdkTool('java'), ['-cp', cp,
     'systems.zlink.framework.runtime.internal.service.ConformanceJava', golden], true);
-  const ts = build('independent TS golden validation', process.execPath,
-    [path.join(gen, 'golden-v2/generate.mjs'), '--check', '--print-validator-rejects'], true);
-  console.log(java.trimEnd());
-  for (const [id, rule, field] of rejectRows(ts)) console.log('ts rule ' + JSON.stringify([id, rule, field]));
-  assert.deepEqual(rejectRows(java), rejectRows(ts), 'Java and TS reject rules or fields differ');
-  console.log('Java/TS parity: 68 independently recorded fixture IDs, rules and fields matched');
+  checkConformance('Java', java, 'java');
 } finally {
   rmSync(buildDir, { recursive: true, force: true });
 }

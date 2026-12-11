@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 import { repositoryRoot } from './paths.mjs';
+import { checkConformance, golden } from './conformance-common.mjs';
 
 const buildDir = mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-cpp-'));
 const cxx = process.env.CXX || 'g++';
@@ -40,7 +41,8 @@ try {
   build('protobuf messages and conformance compile/link', cxx, [...flags, '-I', generated,
     ...protos.map((p) => path.join(buildDir, p + '.pb.cc')), validator,
     path.join(repositoryRoot, 'gen/conformance-cpp.cpp'), ...protobufFlags('--libs'), '-pthread', '-o', executable]);
-  build('golden conformance', executable, [path.join(repositoryRoot, 'golden')]);
+  const output = execFileSync(executable, [golden], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  checkConformance('C++', output, 'cpp');
 } finally {
   rmSync(buildDir, { recursive: true, force: true });
 }

@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { csType } from './emit-cs.mjs';
 import { repositoryRoot } from './paths.mjs';
+import { checkConformance, golden } from './conformance-common.mjs';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 
 const main = path.join(repositoryRoot, 'gen');
 const buildDir = mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-cs-'));
 const homeDotnet = path.join(os.homedir(), '.dotnet/dotnet');
 const dotnet = process.env.DOTNET || (existsSync(homeDotnet) ? homeDotnet : 'dotnet');
-const golden = path.join(repositoryRoot, 'golden');
 const run = (label, program, args, capture = false) => {
   const start = performance.now();
   const result = execFileSync(program, args, {
@@ -82,21 +81,7 @@ ${contextEnum.values.map(({ name, number }) => `        "${name}" => ${number},`
   run('.NET SDK version', dotnet, ['--version']);
   run('validator, protobuf messages and conformance build', dotnet, ['build', project, '-c', 'Release', '--nologo']);
   const cs = run('C# golden conformance', dotnet, [path.join(buildDir, 'bin/Release/net10.0/Conformance.dll'), golden], true);
-  process.stdout.write(cs);
-  // Run the existing TS harness independently against its own decoder and generated validator.
-  const ts = run('TS golden conformance', process.execPath,
-    [path.join(main, 'golden-v2/generate.mjs'), '--check', '--print-validator-rejects'], true);
-  const records = (out) => out.split(/\r?\n/).filter((line) => line.startsWith('rule '))
-    .map((line) => JSON.stringify(JSON.parse(line.slice(5)))).sort();
-  if (process.env.CONFORMANCE_RECORD_DIR) {
-    const directory = process.env.CONFORMANCE_RECORD_DIR;
-    writeFileSync(path.join(directory, 'cs-rule-fields.jsonl'), records(cs).join('\n') + '\n');
-    writeFileSync(path.join(directory, 'ts-rule-fields.jsonl'), records(ts).join('\n') + '\n');
-  }
-  assert.equal(records(cs).length, 68);
-  assert.equal(new Set(records(cs).map((record) => JSON.parse(record)[0])).size, 68);
-  assert.deepEqual(records(cs), records(ts), 'C# and TS validator rule or field mismatch');
-  console.log('C# and TS: all 68 independent fixture ID, rule and field records match');
+  checkConformance('C#', cs, 'cs');
 } finally {
   rmSync(buildDir, { recursive: true, force: true });
 }

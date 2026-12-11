@@ -56,12 +56,12 @@ std::string to_string(ByteView bytes) {
     return std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size());
 }
 
-void check_error(const ValidationResult& result, std::string_view rule, std::string_view field = {}) {
+void check_error(const ValidationResult& result, std::string_view rule, std::optional<std::string_view> field = std::nullopt) {
     if (result) {
         const auto location = result->field.view();
         require(result->rule == rule, "expected " + std::string(rule) + ", got "
             + std::string(result->rule) + " at " + std::string(location));
-        if (!field.empty()) require(location == field, "expected field " + std::string(field) + ", got " + std::string(location));
+        if (field) require(location == *field, "expected field " + std::string(*field) + ", got " + std::string(location));
     } else {
         require(rule.empty(), "expected rejection " + std::string(rule));
     }
@@ -226,7 +226,8 @@ ValidationResult check_stream(const Json& row, std::string_view rule) {
             auto stream = reader();
             auto error = stream.push(input.first(split));
             if (!error) error = stream.push(input.subspan(split));
-            verify(stream, error);
+            const auto split_result = verify(stream, error);
+            if (result) check_error(split_result, result->rule, result->field.view());
         }
         scratch.release();
     }
@@ -236,7 +237,8 @@ ValidationResult check_stream(const Json& row, std::string_view rule) {
         error = bytewise.push(ByteView(&byte, 1));
         if (error) break;
     }
-    verify(bytewise, error);
+    const auto bytewise_result = verify(bytewise, error);
+    if (result) check_error(bytewise_result, result->rule, result->field.view());
     return result;
 }
 
@@ -398,12 +400,14 @@ void check_case(const Json& row, bool canonical, Counts& counts) {
         }
     }
     if (!canonical) require(!rule.empty(), "missing expected validator rule");
-    // Durable envelope rows carry validator paths; message rows carry legacy source locations.
-    check_error(error, rule, layer == "durable-envelope" ? row.at("field").get<std::string>() : "");
+    check_error(error, rule);
+    if (layer == "durable-envelope") {
+        check_error(error, rule, row.at("field").get_ref<const std::string&>());
+    }
     if (canonical) ++counts.canonical;
     else {
         ++counts.named_rejects;
-        std::cout << "rule " << case_id << " " << error->rule << " " << error->field.view() << '\n';
+        std::cout << "rule " << Json::array({case_id, error->rule, error->field.view()}).dump() << '\n';
     }
 }
 
@@ -446,8 +450,7 @@ int main(int argc, char** argv) {
         std::ranges::sort(paths);
         for (const auto& path : paths) check_file(path, counts);
         case_id = "fixture inventory";
-        require(counts.canonical == 58 && counts.named_rejects == 68 && counts.parse_rejects == 22,
-                "unexpected canonical, named reject or parse reject count");
+        std::cout << "counts " << counts.canonical << ' ' << counts.named_rejects << ' ' << counts.parse_rejects << '\n';
         std::cout << "C++ validator: " << counts.canonical << " canonical passed; "
                   << counts.named_rejects << " named rejects matched; " << counts.parse_rejects << " parse rejects\n"
                   << paths.size() << " golden files; " << counts.boundaries << " metadata/UTF-8 boundaries; "
