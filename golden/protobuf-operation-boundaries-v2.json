@@ -1,0 +1,284 @@
+{
+  "format": "protobuf-operation-boundaries-v2",
+  "sourceGolden": "generated/fixtures/index.json#operationCases",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "canonical": [
+    {
+      "name": "boundary-integer-accept",
+      "legacy": "operationCases.boundary-integer-accept",
+      "message": "DescriptorExtension",
+      "framesHex": [
+        "080110feffffffffffffffff011a00220032170a156672616d65776f726b2d736572766963652d763135380140014801500058006000"
+      ]
+    },
+    {
+      "name": "boundary-enum-accept",
+      "legacy": "operationCases.boundary-enum-accept",
+      "message": "RelocationTimerRegistration",
+      "framesHex": [
+        "080312096865617274626561741a0e48656172746265617454696d657220e80728023001380140044805508080b3c19c33"
+      ]
+    },
+    {
+      "name": "boundary-text-validation-accept",
+      "legacy": "operationCases.boundary-text-validation-accept",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a04efbbbf61"
+      ]
+    },
+    {
+      "name": "boundary-field-accept",
+      "legacy": "operationCases.boundary-field-accept",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "c201470a0b09020000000000000010031000221c0a0674617267657410051a03647374210600000000000000280730083a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "boundary-vector-accept",
+      "legacy": "operationCases.boundary-vector-accept",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a0261610a017a"
+      ]
+    },
+    {
+      "name": "boundary-payload-accept",
+      "legacy": "operationCases.boundary-payload-accept",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
+        "7f"
+      ]
+    },
+    {
+      "name": "boundary-negotiated-bound-accept",
+      "legacy": "operationCases.boundary-negotiated-bound-accept",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
+        "01020304"
+      ],
+      "validation": {
+        "maxPayloadBytes": 4
+      }
+    },
+    {
+      "name": "boundary-runtime-predicate-accept",
+      "legacy": "operationCases.boundary-runtime-predicate-accept",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a201080801100122024200"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      }
+    },
+    {
+      "name": "constraint-utf8-length-independent-order",
+      "legacy": "operationCases.constraint-utf8-length-independent-order",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a017a0a02c3a9"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "boundary-integer-reject",
+      "legacy": "operationCases.boundary-integer-reject",
+      "layer": "validator",
+      "message": "DescriptorExtension",
+      "rule": "application-version",
+      "framesHex": [
+        "080110011a00220032170a156672616d65776f726b2d736572766963652d763135380140014801500058006000"
+      ]
+    },
+    {
+      "name": "tlv-encode-capability-missing",
+      "legacy": "operationCases.tlv-encode-capability-missing",
+      "layer": "validator",
+      "message": "DescriptorExtension",
+      "rule": "contains-protocol-required-capability",
+      "framesHex": [
+        "080110001a0022003200380140014801500058006000"
+      ]
+    },
+    {
+      "name": "tlv-encode-field-range",
+      "legacy": "operationCases.tlv-encode-field-range",
+      "layer": "validator",
+      "message": "DescriptorExtension",
+      "rule": "weight",
+      "framesHex": [
+        "080110001a00220032170a156672616d65776f726b2d736572766963652d763135380140914e4801500058006000"
+      ]
+    },
+    {
+      "name": "boundary-text-validation-reject",
+      "legacy": "operationCases.boundary-text-validation-reject",
+      "layer": "parse",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a02c0af"
+      ]
+    },
+    {
+      "name": "text-surrogate-code-point",
+      "legacy": "operationCases.text-surrogate-code-point",
+      "layer": "parse",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a03eda080"
+      ]
+    },
+    {
+      "name": "invalid-utf8",
+      "legacy": "operationCases.invalid-utf8",
+      "layer": "parse",
+      "message": "SortedText8Vector",
+      "framesHex": [
+        "0a02c328"
+      ]
+    },
+    {
+      "name": "boundary-field-reject",
+      "legacy": "operationCases.boundary-field-reject",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "text8",
+      "framesHex": [
+        "c2014b0a0b090200000000000000100310001a021001221c0a0674617267657410051a03647374210600000000000000280730083a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "field-absent-with-internal-generation",
+      "legacy": "operationCases.field-absent-with-internal-generation",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "text8",
+      "framesHex": [
+        "c2014b0a0b090200000000000000100310001a021001221c0a0674617267657410051a03647374210600000000000000280730083a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "boundary-payload-reject",
+      "legacy": "operationCases.boundary-payload-reject",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-descriptor-frame",
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d"
+      ]
+    },
+    {
+      "name": "boundary-negotiated-bound-reject",
+      "legacy": "operationCases.boundary-negotiated-bound-reject",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-frame-size",
+      "validation": {
+        "maxPayloadBytes": 3
+      },
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
+        "01020304"
+      ]
+    },
+    {
+      "name": "client-server-negotiated-payload-bound",
+      "legacy": "operationCases.client-server-negotiated-payload-bound",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-frame-size",
+      "validation": {
+        "maxPayloadBytes": 3
+      },
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
+        "01020304"
+      ]
+    },
+    {
+      "name": "boundary-runtime-predicate-reject",
+      "legacy": "operationCases.boundary-runtime-predicate-reject",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "terminal-failure-integrity",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a2010a08011001180222024200"
+      ]
+    },
+    {
+      "name": "terminal-predicate",
+      "legacy": "operationCases.terminal-predicate",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "terminal-failure-integrity",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a2010a08011001180222024200"
+      ]
+    },
+    {
+      "name": "terminal-taxonomy-boundary-failure",
+      "legacy": "operationCases.terminal-taxonomy-boundary-failure",
+      "layer": "validator",
+      "message": "CreationOperationTerminalV2",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "08661012"
+      ]
+    },
+    {
+      "name": "nul-text",
+      "legacy": "operationCases.nul-text",
+      "layer": "validator",
+      "message": "SortedText8Vector",
+      "rule": "text8-items",
+      "framesHex": [
+        "0a0100"
+      ]
+    },
+    {
+      "name": "metadata-nonadjacent-duplicate-key",
+      "legacy": "operationCases.metadata-nonadjacent-duplicate-key",
+      "layer": "validator",
+      "message": "MetadataFrame",
+      "rule": "metadata-frame-items-order",
+      "framesHex": [
+        "0a0a0a0141120566697273740a0b0a014212067365636f6e640a0a0a014112057468697264"
+      ]
+    },
+    {
+      "name": "client-server-negotiated-context-negative",
+      "legacy": "operationCases.client-server-negotiated-context-negative",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-frame-size",
+      "validation": {
+        "maxPayloadBytes": -1
+      },
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
+        "01020304"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": "bound-session-close-v2",
+  "sourceGolden": "bound-session-close-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (field 54 bound_session_close); no payload frame",
+  "canonical": [
+    {
+      "name": "boundSessionClose",
+      "legacy": "canonical.hex",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "b2032c08011206706c617965721802221e0a0300ff011103000000000000001a056f776e657220042a0301fe023005"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "zero-correlation",
+      "legacy": "malformed.zero-correlation",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionClose.correlation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "b2032a1206706c617965721802221e0a0300ff011103000000000000001a056f776e657220042a0301fe023005"
+      ]
+    },
+    {
+      "name": "zero-binding-generation",
+      "legacy": "malformed.zero-binding-generation",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "RetiredBoundSessionRouteFence.retired_binding_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "b2032a08011206706c617965721802221c0a0300ff011103000000000000001a056f776e657220042a0301fe02"
+      ]
+    },
+    {
+      "name": "truncated",
+      "legacy": "malformed.truncated",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "b2032c08011206706c617965721802221e0a0300ff011103000000000000001a056f776e657220042a0301fe0230"
+      ]
+    },
+    {
+      "name": "trailing-byte",
+      "legacy": "malformed.trailing-byte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "b2032c08011206706c617965721802221e0a0300ff011103000000000000001a056f776e657220042a0301fe02300500"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "unknown-flag",
+      "legacy": "malformed.unknown-flag",
+      "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    }
+  ]
+}

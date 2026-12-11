@@ -1,0 +1,38 @@
+{
+  "format": "reply-relay-v2",
+  "sourceGolden": "reply-relay-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (commands 33 reply_relay / 46 reply_relay_ack)",
+  "canonical": [
+    {
+      "name": "maintenanceReplyRelay",
+      "legacy": "canonical[0]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "8a025a0a0b090100000000000000100210031a4712450a1209040000000000000011050000000000000010061a290a0b636f6f7264696e61746f7210071a066e6f64652d61210b000000000000002a0773746f72652d33200828092066"
+      ],
+      "note": "payload frame optional; none in this case"
+    },
+    {
+      "name": "replyRelayAlreadyTerminalAck",
+      "legacy": "canonical[1]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "f2026d0a1209040000000000000011050000000000000012290a0b636f6f7264696e61746f7210071a066e6f64652d61210b000000000000002a0773746f72652d331a0b090100000000000000100220032a1b0a06736f75726365100d1a066e6f64652d732111000000000000003003"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "maintenanceReplyRelayMissingFailureCode",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "8a025a0a0b090100000000000000100210031a4712450a1209040000000000000011050000000000000010061a290a0b636f6f7264696e61746f7210071a066e6f64652d61210b000000000000002a0773746f72652d3320082809206a"
+      ]
+    }
+  ]
+}

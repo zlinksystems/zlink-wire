@@ -1,0 +1,91 @@
+{
+  "format": "bound-session-send-v2",
+  "sourceGolden": "bound-session-send-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "framesHex = [head frame ServiceRecord protobuf (field 36 bound_session_send), payload frame]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",
+  "canonical": [
+    {
+      "name": "reliable",
+      "legacy": "canonical.reliable",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2023b0a1d0a076163746f722d6110011a0364737421020000000000000028033004100522180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "unreliableChannel0",
+      "legacy": "canonical.unreliableChannel0",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2023d0a1d0a076163746f722d6110011a03647374210200000000000000280330041005180022180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "unreliableChannel255",
+      "legacy": "canonical.unreliableChannel255",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2023e0a1d0a076163746f722d6110011a0364737421020000000000000028033004100518ff0122180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "reliableTrailingByte",
+      "legacy": "malformed.reliableTrailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2023b0a1d0a076163746f722d6110011a0364737421020000000000000028033004100522180a0450696e6712106170706c69636174696f6e2f6a736f6e00",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "unreliableTwoExtraBytes",
+      "legacy": "malformed.unreliableTwoExtraBytes",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2023d0a1d0a076163746f722d6110011a03647374210200000000000000280330041005180022180a0450696e6712106170706c69636174696f6e2f6a736f6e0708",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "zeroExpectedBindingGeneration",
+      "legacy": "malformed.zeroExpectedBindingGeneration",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionSend.expected_binding_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "a202390a1d0a076163746f722d6110011a036473742102000000000000002803300422180a0450696e6712106170706c69636174696f6e2f6a736f6e"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "unknownFlagBit",
+      "legacy": "malformed.unknownFlagBit",
+      "reason": "legacy flags/header byte (flags=0x20) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+      "name": "unknownFlagBitWithUnreliable",
+      "legacy": "malformed.unknownFlagBitWithUnreliable",
+      "reason": "legacy flags/header byte (flags=0x30) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+      "name": "metadataFlagBit",
+      "legacy": "malformed.metadataFlagBit",
+      "reason": "legacy flags/header byte (flags=0x01 metadata) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags; metadata is not a field of BoundSessionSend"
+    },
+    {
+      "name": "unreliableMissingChannel",
+      "legacy": "malformed.unreliableMissingChannel",
+      "reason": "the unreliable flag was removed; channel presence now carries the distinction, so a missing channel is the reliable form"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "format": "user-spot-create-v2",
+  "sourceGolden": "user-spot-create-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (field 47 user_spot_create); no payload frame",
+  "canonical": [
+    {
+      "name": "userSpotCreate",
+      "legacy": "canonical.userSpotCreate",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "fa02630801120b09020000000000000010031a037372632104000000000000002a0673706f742d613204636861743a340a09726573657276652d31120873746f72652d7631180520062a036473743107000000000000003a076f776e65722d6140084809400a"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "zeroCorrelation",
+      "legacy": "malformed.zeroCorrelation",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "UserSpotCreate.correlation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "fa0261120b09020000000000000010031a037372632104000000000000002a0673706f742d613204636861743a340a09726573657276652d31120873746f72652d7631180520062a036473743107000000000000003a076f776e65722d6140084809400a"
+      ]
+    },
+    {
+      "name": "truncatedDeadline",
+      "legacy": "malformed.truncatedDeadline",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "fa02630801120b09020000000000000010031a037372632104000000000000002a0673706f742d613204636861743a340a09726573657276652d31120873746f72652d7631180520062a036473743107000000000000003a076f776e65722d614008480940"
+      ]
+    },
+    {
+      "name": "trailingByte",
+      "legacy": "malformed.trailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "fa02630801120b09020000000000000010031a037372632104000000000000002a0673706f742d613204636861743a340a09726573657276652d31120873746f72652d7631180520062a036473743107000000000000003a076f776e65722d6140084809400a00"
+      ]
+    }
+  ]
+}
