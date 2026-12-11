@@ -12,9 +12,9 @@ using Pb = global::Zlink.Framework.Runtime.Protocol.ServiceWireV1;
 
 namespace Zlink.Framework.Runtime.Protocol.ServiceWire;
 
-public readonly record struct ValidationError(string Rule, string Field);
+internal readonly record struct ValidationError(string Rule, string Field);
 
-public readonly record struct ValidatorContext
+internal readonly record struct ValidatorContext
 {
     public long FrameCount { get; init; }
     public long? PayloadBytes { get; init; }
@@ -23,17 +23,17 @@ public readonly record struct ValidatorContext
     public int? TerminalResult { get; init; }
 }
 
-public readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
+internal readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
 
-public readonly record struct RuntimeRuleValue(long? Number, string? Text)
+internal readonly record struct RuntimeRuleValue(long? Number, string? Text)
 {
     public RuntimeRuleValue(long value) : this(value, null) {}
     public RuntimeRuleValue(string value) : this(null, value) {}
 }
 
-public readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
+internal readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
 
-public static class ServiceWireValidator
+internal static class ServiceWireValidator
 {
     public static class CONSTANTS
     {
@@ -131,7 +131,7 @@ public static class ServiceWireValidator
 
     public static ReadOnlySpan<RuntimeRule> RUNTIME_RULES => RuntimeRules;
 
-    public static class DURABLE
+    internal static class DURABLE
     {
         public static readonly DurableFormat InstanceActivationRecoveryV2 = new("instance-activation-recovery-v2", "durable-instance-activation-recovery-v2", 0x5a4c4941U, 2, 0, 1048591);
         public static readonly DurableFormat RelocationManifestV2 = new("relocation-manifest-v2", "durable-relocation-manifest-v2", 0x5a4c544dU, 2, 0, 33554432);
@@ -4057,7 +4057,7 @@ public static class ServiceWireValidator
         return null;
     }
 
-    public readonly record struct RelocationAttachment(Pb.JoinRelocationSavedWorkPayload? JoinRelocationSavedWorkPayload = null);
+    internal readonly record struct RelocationAttachment(Pb.JoinRelocationSavedWorkPayload? JoinRelocationSavedWorkPayload = null);
 
     public static ValidationError? ValidateRelocationRecordPayload(
         Pb.RelocationRecordHeader header, ReadOnlySpan<byte> bytes, out RelocationAttachment attachment,
@@ -4106,7 +4106,7 @@ public static class ServiceWireValidator
     public delegate void RelocationRecordHandler(Pb.RelocationRecordHeader header, ReadOnlySpan<byte> payload, RelocationAttachment attachment);
 
     /// <summary>Dispose to return scratch storage used for split headers and payloads.</summary>
-    public sealed class RelocationStreamValidator : IDisposable
+    internal sealed class RelocationStreamValidator : IDisposable
     {
         private enum Stage { Prefix, Header, Payload }
 

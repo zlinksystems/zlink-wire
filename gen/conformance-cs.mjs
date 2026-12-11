@@ -62,7 +62,7 @@ ${contextEnum.values.map(({ name, number }) => `        "${name}" => ${number},`
   const protoc = process.env.PROTOC || (existsSync(pinned) ? pinned : 'protoc');
   const schema = path.join(repositoryRoot, 'schema');
   run('protoc version', protoc, ['--version']);
-  run('protoc C# generation', protoc, ['-I', schema, '--csharp_out=' + buildDir,
+  run('protoc C# generation', protoc, ['-I', schema, '--csharp_opt=internal_access', '--csharp_out=' + buildDir,
     ...['service-wire-v1.proto', 'channel-header-v1.proto'].map((file) => path.join(schema, file))]);
 
   const project = path.join(buildDir, 'Conformance.csproj');

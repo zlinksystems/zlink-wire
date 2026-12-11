@@ -73,7 +73,7 @@ ${compare(branch, keyField(branch), 'key').map((line) => '                      
   const length = (base) => access(message, payload.length, base).value;
 
   return `
-    public readonly record struct RelocationAttachment${attachmentDecl};
+    internal readonly record struct RelocationAttachment${attachmentDecl};
 
     public static ValidationError? ValidateRelocationRecordPayload(
         ${type} header, ReadOnlySpan<byte> bytes, out RelocationAttachment attachment,
@@ -103,7 +103,7 @@ ${rankCases.join('\n')}
     public delegate void RelocationRecordHandler(${type} header, ReadOnlySpan<byte> payload, RelocationAttachment attachment);
 
     /// <summary>Dispose to return scratch storage used for split headers and payloads.</summary>
-    public sealed class RelocationStreamValidator : IDisposable
+    internal sealed class RelocationStreamValidator : IDisposable
     {
         private enum Stage { Prefix, Header, Payload }
 
