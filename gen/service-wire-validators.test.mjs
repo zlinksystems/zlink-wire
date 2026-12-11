@@ -555,9 +555,9 @@ test('runtime rules export literal tuples, each with a normative owner in the IR
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'failed-send-admission-retries-asynchronously-by-exact-retired-identity'), false);
 });
 
+// Pinned to zlink spec 01-location-runtime.en.md §5 defaults table (renew interval 5 s, owner lease TTL 30 s,
+// renew timeout 3 s, fencing margin 5 s); the spec lives in the zlink repository, not here.
 test('owner lease timing tuple follows the normative Location Runtime defaults', () => {
-  const spec = fs.readFileSync(path.resolve(repositoryRoot, '../i66-base/framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md'), 'utf8');
-  assert.match(spec, /^\| Owner lease TTL \| 30 seconds \|$/m);
   const expected = [5000, 30000, 3000, 5000];
   assert.deepEqual(runtimeRules['owner-lease-timing-integrity'].tuple, expected);
   assert.deepEqual(V.RUNTIME_RULES['owner-lease-timing-integrity'], ['ServiceRecord', ...expected]);
