@@ -10,7 +10,7 @@ const messagePattern = new RegExp(`^rules: (${namesPattern})$`);
 const runtimePattern = new RegExp(`^runtime: (${namesPattern})$`);
 const casePart = /^([a-z][A-Za-z0-9]*)=([A-Z][A-Z0-9_]*)$/;
 const kinds = new Map([
-  ...['counter', 'counter or zero', 'count', 'length', 'length of the payload bytes that follow', 'ordinal', 'timestamp', 'small value']
+  ...['counter', 'counter or zero', 'count', 'length', 'ordinal', 'timestamp', 'small value']
     .map((kind) => [kind, /^(uint32|uint64)$/]),
   ...['random token', 'random prefix', 'random prefix or zero', 'random identity', 'hash']
     .map((kind) => [kind, /^(fixed32|fixed64)$/]),
@@ -39,13 +39,19 @@ export function locationError(node, name, reason) {
   return new Error(`schema/service-wire-v1.proto:${(node?.location?.span[0] ?? 0) + 1}: ${name}: ${reason}`);
 }
 
-function mergeRules(names, table, bad) {
+function mergeRules(names, table, bad, selectRuntime) {
   const result = {};
   const seen = new Set();
   for (const name of names) {
     if (seen.has(name)) bad(`duplicate rule ${name}`);
     seen.add(name);
-    if (!Object.hasOwn(table, name)) bad(`unknown rule ${name}`);
+    if (!Object.hasOwn(table, name)) {
+      if (selectRuntime && Object.hasOwn(runtimeRules, name)) {
+        selectRuntime(name);
+        continue;
+      }
+      bad(`unknown rule ${name}`);
+    }
     for (const [key, value] of Object.entries(table[name])) {
       if (key === 'checks' || key === 'structure' || key === 'constraints') {
         result[key] = [...(result[key] ?? []), ...value.map((entry) => ({ ...entry, ruleName: name }))];
@@ -82,7 +88,8 @@ function annotations(node, subject, kind, visited, checkCitation) {
     if (Object.hasOwn(result, key)) bad(`duplicate ${key} annotation`);
     result[key] = value;
   };
-  for (const line of lines(location?.leading ?? '')) {
+  const leading = location?.leading ?? '';
+  for (const line of lines(leading)) {
     const rules = (kind === 'field' ? fieldPattern : messagePattern).exec(line);
     if (rules) {
       if (kind === 'field') {
@@ -116,6 +123,12 @@ function annotations(node, subject, kind, visited, checkCitation) {
       set('case', Object.fromEntries(terms));
     } else if (annotationEdge.test(line)) bad('invalid or misplaced annotation');
   }
+  if (kind === 'field') {
+    const comments = [leading, location?.trailing ?? '', ...(location?.detached ?? [])].join('\n');
+    if ((comments.match(/[A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+:[1-9][0-9]*/g) ?? []).length > 1) {
+      bad('field annotation contains multiple source citations');
+    }
+  }
   if (kind === 'field' && !result.rules) bad('missing field annotation');
   return result;
 }
@@ -124,18 +137,21 @@ export function readServiceWireAnnotations(desc) {
   const checkCitation = sourceCitationChecker();
   const prefix = desc.package + '.';
   const short = (name) => name.slice(prefix.length);
-  const result = { bounds, constants, rules: limitsByName, fields: {}, messages: {}, commands: {}, durable: [], unresolvedSources: [], runtime_rules: [] };
+  const result = { bounds, constants, rules: limitsByName, fields: {}, messages: {}, commands: {}, durable: [], runtime_rules: [] };
   const visited = new Set();
   const messageAnnotations = new Map();
   const selectedRuntime = new Map();
+  const selectRuntime = (rule, node, subject, message) => {
+    if (!Object.hasOwn(runtimeRules, rule)) throw locationError(node, subject, `unknown runtime rule ${rule}`);
+    if (selectedRuntime.has(rule)) throw locationError(node, subject, `duplicate runtime rule ${rule}`);
+    selectedRuntime.set(rule, message);
+  };
   for (const m of desc.messages.values()) {
     const name = short(m.fullName);
     const annotation = annotations(m, name, 'message', visited);
     messageAnnotations.set(name, annotation);
     for (const rule of annotation.runtime ?? []) {
-      if (!Object.hasOwn(runtimeRules, rule)) throw locationError(m, name, `unknown runtime rule ${rule}`);
-      if (selectedRuntime.has(rule)) throw locationError(m, name, `duplicate runtime rule ${rule}`);
-      selectedRuntime.set(rule, name);
+      selectRuntime(rule, m, name, name);
     }
     const combined = mergeRules(annotation.rules ?? [], messageRules, (why) => { throw locationError(m, name, why); });
     const { durable, ...rules } = combined;
@@ -147,9 +163,11 @@ export function readServiceWireAnnotations(desc) {
     for (const f of m.fields) {
       const subject = `${name}.${f.name}`;
       const a = annotations(f, subject, 'field', visited, checkCitation);
-      if (a.unresolvedSource) result.unresolvedSources.push(subject);
       if (a.rules.length) {
-        result.fields[subject] = mergeRules(a.rules, fieldRules, (why) => { throw locationError(f, subject, why); });
+        result.fields[subject] = mergeRules(
+          a.rules, fieldRules, (why) => { throw locationError(f, subject, why); },
+          (rule) => selectRuntime(rule, f, subject, null),
+        );
       }
       if (contexts.length && f.oneof) {
         if (!a.case) throw locationError(f, subject, 'missing case annotation');
@@ -221,11 +239,12 @@ export function readServiceWireAnnotations(desc) {
   const byMessage = new Map(Object.entries(result.commands).map(([field, command]) => [command.message, { field, ...command }]));
   for (const [name, rule] of Object.entries(runtimeRules)) {
     const message = selectedRuntime.get(name);
-    if (!message || !/^[\w./-]+:[1-9][0-9]*$/.test(rule.owner)) {
+    if (!selectedRuntime.has(name) || !/^[\w./-]+:[1-9][0-9]*$/.test(rule.owner)) {
       throw locationError(service, 'ServiceRecord', `runtime rule ${name} has no annotation or owner`);
     }
     const command = byMessage.get(message);
-    const tuple = command ? [command.id, command.name, ...rule.tuple] : [message, ...rule.tuple];
+    const context = command ? [command.id, command.name] : message ? [message] : [];
+    const tuple = [...context, ...rule.tuple];
     result.runtime_rules.push({ name, owner: rule.owner, tuple });
   }
   return result;

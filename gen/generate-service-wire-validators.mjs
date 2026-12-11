@@ -31,7 +31,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const ir = loadIr(defaultPaths(repositoryRoot));
     const fields = [...ir.messages.values()].reduce((n, m) => n + m.fields.length, 0);
     console.log(`messages ${ir.messages.size}, fields ${fields}, commands ${ir.commands.length}, durable ${ir.durable.length}, runtime rules ${ir.runtimeRules.length}`);
-    console.log(`unresolved field sources (${ir.unresolvedSources.length}): ${ir.unresolvedSources.join(', ') || 'none'}`);
     console.log(`proto fields with no rule entry (non-message): ${unruledFields(ir).join(', ') || 'none'}`);
   } else {
     const lang = opt('lang') ?? 'ts';

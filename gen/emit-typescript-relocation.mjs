@@ -180,8 +180,8 @@ ${branchCases.join('\n')}
 
   function finish(): ValidationError | null {
     if (error || finished) return error;
-    if (received !== declaredBytes) return error = fail(sizeRule, 'receivedBytes');
     if (stage !== 'prefix' || prefixBytes !== 0) return error = fail(${JSON.stringify(incomplete)}, 'record');
+    if (received !== declaredBytes) return error = fail(sizeRule, 'receivedBytes');
     if (lastRank < 0) return error = fail(orderRule, 'root');
     if (((crc ^ 0xffffffff) >>> 0) !== expectedCrc32c) return error = fail(${JSON.stringify(crcRule)}, 'crc32c');
     finished = true;

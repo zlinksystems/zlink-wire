@@ -47,7 +47,7 @@ export const framePayloadLimit = { $bound: 'applicationPayloadAbsoluteBytes' };
 
 export const limitsByName = {
   'join-reservation-token': { kind: 'string', minBytes: 1, nul: 'forbidden', utf8: true },
-  "complete-message-size": {"kind": "int", "min": 1, "max": {"$bound": "uint32Max"}},
+  "complete-message-size": {"kind": "int", "min": 1},
   "relocation-chunk-limit": {"kind": "int", "min": 1, "max": {"$bound": "relocationChunkBytes"}},
   "application-version": {"kind": "int", "max": {"$bound": "signed64Max"}, "min": 0},
   "authority-store-version": {"kind": "string", "maxBytes": {"$bound": "authorityStoreVersionBytes"}, "minBytes": 1, "nul": "forbidden", "utf8": true},
@@ -387,6 +387,8 @@ export const messageRules = {
 };
 
 export const runtimeRules = {
+  "checksum-framing": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:750", "tuple": []},
+  "checksum-order": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:750", "tuple": []},
   "replacement-binding-installed-before-send": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:493", "tuple": []},
   "one-way-does-not-delay-bind-terminal": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:625", "tuple": []},
   "transport-source-matches-actor-authority-target": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md:589", "tuple": []},

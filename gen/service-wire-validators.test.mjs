@@ -422,6 +422,17 @@ test('relocation stream produces the same records, CRC result and errors at ever
       assert.deepEqual(records, [[root, ''], [app, corrupt ? '6100fe' : '6100ff']]);
     }
   }
+
+  const records = [];
+  const truncated = V.createRelocationStreamValidator({
+    declaredBytes: bytes.length,
+    expectedCrc32c: relocationGolden.crc32c,
+    parseHeader: (data) => headers.get(Buffer.from(data).toString('hex')),
+    onRecord: (body) => records.push(body),
+  });
+  assert.equal(truncated.push(bytes.subarray(0, -1)), null);
+  assert.deepEqual(records, [root]);
+  assert.equal(truncated.finish()?.rule, 'relocation-record-incomplete');
 });
 
 test('stream checks order, cross-vector order and framing before consuming payload bytes', () => {
@@ -446,18 +457,23 @@ test('stream checks order, cross-vector order and framing before consuming paylo
   assert.equal(stream(16387).push(Uint8Array.of(128, 128, 1)), null);
   assert.equal(stream(4096).push(Uint8Array.of(128, 128, 1))?.rule, 'relocation-stream-envelope-size');
   assert.equal(stream(1).push(Uint8Array.of(1))?.rule, 'relocation-stream-envelope-size');
+  const shortEnvelope = stream(3);
+  assert.equal(shortEnvelope.push(Uint8Array.of(1, 0)), null);
+  assert.equal(shortEnvelope.finish()?.rule, 'relocation-stream-envelope-size');
   const partial = stream(1);
   assert.equal(partial.push(Uint8Array.of(128)), null);
   assert.equal(partial.finish()?.rule, 'relocation-record-incomplete');
 });
 
-test('44 runtime rules export literal tuples, each with a normative owner in the IR', () => {
-  assert.equal(Object.keys(V.RUNTIME_RULES).length, 44);
-  assert.equal(ir.runtimeRules.length, 44);
+test('runtime rules export literal tuples, each with a normative owner in the IR', () => {
+  assert.equal(Object.keys(V.RUNTIME_RULES).length, 46);
+  assert.equal(ir.runtimeRules.length, 46);
   for (const { name, owner, tuple } of ir.runtimeRules) {
     assert.match(owner, /^framework\/doc\/.*\.en\.md:\d+$/);
     assert.deepEqual(V.RUNTIME_RULES[name], tuple);
   }
+  assert.deepEqual(V.RUNTIME_RULES['checksum-framing'], []);
+  assert.deepEqual(V.RUNTIME_RULES['checksum-order'], []);
   assert.deepEqual(V.RUNTIME_RULES['callback-terminal-then-fixed-100ms-delay-then-framework-close'], [51, 'boundSessionReplaced', 100]);
   assert.deepEqual(V.RUNTIME_RULES['complete-message-bound-integrity'], ['ServiceRecord', 0, 4294967295]);
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'terminal-failure-integrity'), false);

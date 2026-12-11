@@ -26,6 +26,7 @@ const invalid = [
   ['missing integer citation', /small value — [^;]+; rules: wire-major/, 'small value; rules: wire-major', /requires a production citation/],
   ['non-integer citation', /(message; rules: required\n  ActorRouteFence actor = 1;)/, 'message — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3339; rules: required\n  ActorRouteFence actor = 1;', /non-integer field annotation must not cite/],
   ['missing annotation', /  \/\/ [^\n]+; rules: wire-major\n/, '', /Hello.wire_major: missing field annotation/],
+  ['multiple field citations', /(  \/\/ small value — framework\/languages\/dotnet\/src\/Zlink.Framework\/Runtime\/Streams\/ZLinkSessionStreamCalls.cs:72; rules: u8\n)/, '  // small value — framework/languages/cpp/framework/src/runtime/channels/channel_host_service.cpp:895; present only for an unreliable send, absent for a reliable one\n$1', /BoundSessionSend.channel: field annotation contains multiple source citations/],
   ['unknown rule', /(message MetadataEntry \{\n[^\n]+rules: )text8/, '$1txt8', /MetadataEntry.key: unknown rule txt8/],
   ['wire type', /(message OperationId \{[\s\S]*?optional )fixed64 high/, '$1uint64 high', /OperationId.high: annotation kind "random prefix" does not fit/],
   ['reserved range', 'reserved 7 to 15;', 'reserved 8 to 15;', /reserved IDs differ/],

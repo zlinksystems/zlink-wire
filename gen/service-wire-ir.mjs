@@ -74,7 +74,7 @@ export function loadIr({ protoFile }) {
     return e ? e.values : null;
   };
 
-  const ir = { package: desc.package, constants: rules.constants, bounds: {}, framePayloadLimit: framePayloadLimit.$bound, messages: new Map(), commands: [], durable: [], runtimeRules: rules.runtime_rules, unresolvedSources: rules.unresolvedSources, enums: desc.enums };
+  const ir = { package: desc.package, constants: rules.constants, bounds: {}, framePayloadLimit: framePayloadLimit.$bound, messages: new Map(), commands: [], durable: [], runtimeRules: rules.runtime_rules, enums: desc.enums };
   const serviceRules = rules.messages.ServiceRecord;
   if (!serviceRules.frameRule || !serviceRules.frameSizeRule) {
     throw locationError(msgs.get('ServiceRecord'), 'ServiceRecord', 'missing frame validation rule annotation');
