@@ -5781,6 +5781,11 @@
    "legacyCaseNames": [
     "canonical / rejected.v1"
    ]
+  },
+  {
+   "file": "protobuf-validator-boundaries-v2",
+   "class": "validator-owned",
+   "evidence": "Generated-validator boundary golden owned by gen/service-wire-validators.test.mjs (zlink-wire #3); not produced by this generator"
   }
  ],
  "operationCases": [
