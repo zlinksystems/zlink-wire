@@ -127,7 +127,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
 
 const E_RejectReason = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 const E_RequestTerminalResult = new Set<number>([1, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);
-const E_FrameworkErrorCode = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 34, 35, 36]);
+const E_FrameworkErrorCode = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
 const E_RelocationRole = new Set<number>([2, 3, 4]);
 const E_InstanceOperationKind = new Set<number>([2, 3]);
 const E_SessionSealResult = new Set<number>([2, 3]);
@@ -137,13 +137,13 @@ const E_RelocationPolicyKind = new Set<number>([1, 2, 3]);
 const E_RuntimeState = new Set<number>([1, 2, 3, 4, 5]);
 const E_ObjectRole = new Set<number>([1, 2, 3]);
 const E_ClientServerDirection = new Set<number>([2]);
-const E_RelocationPhase = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+const E_RelocationPhase = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 const E_UserSpotCreateResult = new Set<number>([2, 3, 4]);
-const E_MeshOperationKind = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+const E_MeshOperationKind = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 const E_TimerOverrunPolicyKind = new Set<number>([2, 3, 4]);
 
 // -- message validators -------------------------------------------------------------------------
-const TERMINAL_RESULTS = {"2":103,"3":106,"4":108,"5":108,"6":106,"7":103,"8":108,"9":103,"10":103,"11":103,"12":103,"13":105,"14":106,"15":103,"16":107,"17":105,"18":106,"19":107,"20":106,"21":106,"22":108,"23":107,"34":108,"35":108,"36":106} as const;
+const TERMINAL_RESULTS = {"1":103,"2":106,"3":108,"4":108,"5":106,"6":103,"7":108,"8":103,"9":103,"10":103,"11":103,"12":105,"13":106,"14":103,"15":107,"16":105,"17":106,"18":107,"19":106,"20":106,"21":108,"22":107,"23":108,"24":108,"25":106} as const;
 function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.hello != null) { const e = v_Hello(m.hello, c); if (e !== null) return at(e, "hello"); }
   if (m.admit != null) { const e = v_Admit(m.admit, c); if (e !== null) return at(e, "admit"); }
@@ -378,11 +378,10 @@ function v_ActorSend(m: Msg, c: ValidatorContext): ValidationError | null {
     { const v = m.messageFollowHopCount ?? 0;
       if (v > BOUNDS.messageFollowHopCount) return fail("hop-count-zero-based", "messageFollowHopCount"); }
   }
-  if (m.sourceActor == null) return fail('required', "sourceActor");
-  if (m.sourceActor != null) { const e = v_OptionalActorRef(m.sourceActor, c); if (e !== null) return at(e, "sourceActor"); }
+  if (m.sourceActor != null) { const e = v_ActorRef(m.sourceActor, c); if (e !== null) return at(e, "sourceActor"); }
   if (m.targetActor == null) return fail('required', "targetActor");
   if (m.targetActor != null) { const e = v_ActorRouteFence(m.targetActor, c); if (e !== null) return at(e, "targetActor"); }
-  if (m.boundSessionTail != null) { const e = v_OptionalBoundSessionTail(m.boundSessionTail, c); if (e !== null) return at(e, "boundSessionTail"); }
+  if (m.boundSessionTail != null) { const e = v_BoundSessionTail(m.boundSessionTail, c); if (e !== null) return at(e, "boundSessionTail"); }
   if (m.metadata != null) { const e = v_MetadataFrame(m.metadata, c); if (e !== null) return at(e, "metadata"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
   { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
@@ -399,11 +398,10 @@ function v_ActorRequest(m: Msg, c: ValidatorContext): ValidationError | null {
     { const v = m.messageFollowHopCount ?? 0;
       if (v > BOUNDS.messageFollowHopCount) return fail("hop-count-zero-based", "messageFollowHopCount"); }
   }
-  if (m.sourceActor == null) return fail('required', "sourceActor");
-  if (m.sourceActor != null) { const e = v_OptionalActorRef(m.sourceActor, c); if (e !== null) return at(e, "sourceActor"); }
+  if (m.sourceActor != null) { const e = v_ActorRef(m.sourceActor, c); if (e !== null) return at(e, "sourceActor"); }
   if (m.targetActor == null) return fail('required', "targetActor");
   if (m.targetActor != null) { const e = v_ActorRouteFence(m.targetActor, c); if (e !== null) return at(e, "targetActor"); }
-  if (m.boundSessionTail != null) { const e = v_OptionalBoundSessionTail(m.boundSessionTail, c); if (e !== null) return at(e, "boundSessionTail"); }
+  if (m.boundSessionTail != null) { const e = v_BoundSessionTail(m.boundSessionTail, c); if (e !== null) return at(e, "boundSessionTail"); }
   if (m.metadata != null) { const e = v_MetadataFrame(m.metadata, c); if (e !== null) return at(e, "metadata"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
   { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
@@ -570,8 +568,7 @@ function v_ActorJoined(m: Msg, c: ValidatorContext): ValidationError | null {
   }
   { const v = m.actorObjectGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorObjectGeneration"); }
-  if (m.previousMembership == null) return fail('required', "previousMembership");
-  if (m.previousMembership != null) { const e = v_OptionalSpotMembership(m.previousMembership, c); if (e !== null) return at(e, "previousMembership"); }
+  if (m.previousMembership != null) { const e = v_SpotMembership(m.previousMembership, c); if (e !== null) return at(e, "previousMembership"); }
   { const s: string = m.currentMembershipSpotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "currentMembershipSpotId");
@@ -622,10 +619,10 @@ function v_InstanceSpot(m: Msg, c: ValidatorContext): ValidationError | null {
   }
   if (!E_InstanceOperationKind.has(m.operationKind ?? 0)) return fail("instance-operation-kind", "operationKind");
   if (m.operation != null) { const e = v_OperationId(m.operation, c); if (e !== null) return at(e, "operation"); }
-  if (m.replyRoute == null) return fail('required', "replyRoute");
-  if (m.replyRoute != null) { const e = v_InstanceReplyRoute(m.replyRoute, c, { operationKind: m.operationKind }); if (e !== null) return at(e, "replyRoute"); }
+  if (m.replyRoute != null) { const e = v_InstanceReplyRoute(m.replyRoute, c); if (e !== null) return at(e, "replyRoute"); }
   if (m.metadata != null) { const e = v_MetadataFrame(m.metadata, c); if (e !== null) return at(e, "metadata"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  if (!(((m.operationKind === 2 && m.replyRoute == null) || (!(m.operationKind === 2) && m.replyRoute != null)))) return fail("instance-reply-route", "replyRoute");
   if ((m.route?.case_1 != null && m.operationKind === 2) && !(m.operation == null)) return fail("ready-send-operation-id-zero", "operation");
   if ((m.route?.case_1 != null && !(m.operationKind === 2)) && !(m.operation != null)) return fail("ready-request-operation-id-nonzero", "operation");
   if (m.route?.case_2 != null && !(m.operation != null)) return fail("cold-activation-operation-id-nonzero-for-send-and-request", "operation");
@@ -919,7 +916,7 @@ function v_RelocationState(m: Msg, c: ValidatorContext): ValidationError | null 
   if (m.chunkData == null) return fail('required', "chunkData");
   if (m.chunkData != null) {
     { const b: Uint8Array = m.chunkData ?? EMPTY;
-      if (b.length > BOUNDS.relocationChunkBytes) return fail("durable-blob", "chunkData");
+      if (b.length > BOUNDS.relocationChunkBytes) return fail("relocation-chunk", "chunkData");
     }
   }
   if (!(m.senderRole === 2)) return fail("relocation-source-sender", "senderRole");
@@ -1082,8 +1079,7 @@ function v_ActorJoinReplyTail_Case1(m: Msg, c: ValidatorContext): ValidationErro
 }
 
 function v_ActorJoinReplyTail_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.spot == null) return fail('required', "spot");
-  if (m.spot != null) { const e = v_OptionalSpotRef(m.spot, c); if (e !== null) return at(e, "spot"); }
+  if (m.spot != null) { const e = v_SpotRef(m.spot, c); if (e !== null) return at(e, "spot"); }
   return null;
 }
 
@@ -1143,20 +1139,7 @@ function v_CreationOperationTerminalV2(m: Msg, c: ValidatorContext): ValidationE
   return null;
 }
 
-function v_OptionalSpotRef(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.case_1 != null) { const e = v_OptionalSpotRef_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
-  if (m.case_2 != null) { const e = v_OptionalSpotRef_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
-  { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
-    if (n !== 1) return fail("optional-spot-ref", "selectedCase");
-  }
-  return null;
-}
-
-function v_OptionalSpotRef_Case1(m: Msg, c: ValidatorContext): ValidationError | null {
-  return null;
-}
-
-function v_OptionalSpotRef_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
+function v_SpotRef(m: Msg, c: ValidatorContext): ValidationError | null {
   { const s: string = m.spotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "spotId");
@@ -1169,20 +1152,7 @@ function v_OptionalSpotRef_Case2(m: Msg, c: ValidatorContext): ValidationError |
   return null;
 }
 
-function v_OptionalSpotMembership(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.case_1 != null) { const e = v_OptionalSpotMembership_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
-  if (m.case_2 != null) { const e = v_OptionalSpotMembership_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
-  { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
-    if (n !== 1) return fail("optional-spot-membership", "selectedCase");
-  }
-  return null;
-}
-
-function v_OptionalSpotMembership_Case1(m: Msg, c: ValidatorContext): ValidationError | null {
-  return null;
-}
-
-function v_OptionalSpotMembership_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
+function v_SpotMembership(m: Msg, c: ValidatorContext): ValidationError | null {
   { const s: string = m.membershipSpotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "membershipSpotId");
@@ -1326,12 +1296,12 @@ function v_InstanceActivationRecoveryV2(m: Msg, c: ValidatorContext): Validation
   if (!E_InstanceOperationKind.has(m.operationKind ?? 0)) return fail("instance-operation-kind", "operationKind");
   if (m.operation == null) return fail('required', "operation");
   if (m.operation != null) { const e = v_OperationId(m.operation, c); if (e !== null) return at(e, "operation"); }
-  if (m.replyRoute == null) return fail('required', "replyRoute");
-  if (m.replyRoute != null) { const e = v_InstanceReplyRoute(m.replyRoute, c, { operationKind: m.operationKind }); if (e !== null) return at(e, "replyRoute"); }
+  if (m.replyRoute != null) { const e = v_InstanceReplyRoute(m.replyRoute, c); if (e !== null) return at(e, "replyRoute"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
   if (m.metadata != null) { const e = v_MetadataFrame(m.metadata, c); if (e !== null) return at(e, "metadata"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  if (!(((m.operationKind === 2 && m.replyRoute == null) || (!(m.operationKind === 2) && m.replyRoute != null)))) return fail("instance-reply-route", "replyRoute");
   if ((m.payloadDescriptor != null) !== (m.payload != null)) return fail('payload-descriptor-inline', "payload");
   return null;
 }
@@ -1650,7 +1620,7 @@ function v_RelocationId(m: Msg, c: ValidatorContext): ValidationError | null {
   return null;
 }
 
-function v_OptionalActorRef(m: Msg, c: ValidatorContext): ValidationError | null {
+function v_ActorRef(m: Msg, c: ValidatorContext): ValidationError | null {
   { const s: string = m.actorId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "actorId");
@@ -1658,14 +1628,12 @@ function v_OptionalActorRef(m: Msg, c: ValidatorContext): ValidationError | null
     if (n > BOUNDS.shortTextBytes) return fail("text8", "actorId");
     if (s.indexOf('\u0000') !== -1) return fail("text8", "actorId");
   }
-  if (m.generation != null) {
-    { const v = m.generation ?? 0n;
-      if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "generation"); }
-  }
+  { const v = m.generation ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "generation"); }
   return null;
 }
 
-function v_OptionalBoundSessionTail(m: Msg, c: ValidatorContext): ValidationError | null {
+function v_BoundSessionTail(m: Msg, c: ValidatorContext): ValidationError | null {
   { const b: Uint8Array = m.sourceSessionRid ?? EMPTY;
     if (b.length < 1) return fail("rid", "sourceSessionRid");
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceSessionRid");
@@ -1912,23 +1880,7 @@ function v_ServiceAdmission_Case2(m: Msg, c: ValidatorContext): ValidationError 
   return null;
 }
 
-function v_InstanceReplyRoute(m: Msg, c: ValidatorContext, cv?: { [name: string]: number | undefined }): ValidationError | null {
-  if (m.case_1 != null) { const e = v_InstanceReplyRoute_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
-  if (m.case_2 != null) { const e = v_InstanceReplyRoute_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
-  { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
-    if (n !== 1) return fail("instance-reply-route", "selectedCase");
-    if (cv?.operationKind === undefined || !E_InstanceOperationKind.has(cv.operationKind)) return fail("instance-reply-route", "operationKind");
-    if (m.case_1 != null && (!(cv.operationKind === 2))) return fail("instance-reply-route", "case_1");
-    if (m.case_2 != null && (!(cv.operationKind === 3))) return fail("instance-reply-route", "case_2");
-  }
-  return null;
-}
-
-function v_InstanceReplyRoute_Case1(m: Msg, c: ValidatorContext): ValidationError | null {
-  return null;
-}
-
-function v_InstanceReplyRoute_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
+function v_InstanceReplyRoute(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.replyRouteId ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "replyRouteId"); }
   return null;
@@ -2057,25 +2009,6 @@ function v_ActorMembershipSnapshot(m: Msg, c: ValidatorContext): ValidationError
   return null;
 }
 
-function v_OptionalActorMembershipSnapshot(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.case_1 != null) { const e = v_OptionalActorMembershipSnapshot_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
-  if (m.case_2 != null) { const e = v_OptionalActorMembershipSnapshot_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
-  { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
-    if (n !== 1) return fail("optional-actor-membership-snapshot", "selectedCase");
-  }
-  return null;
-}
-
-function v_OptionalActorMembershipSnapshot_Case1(m: Msg, c: ValidatorContext): ValidationError | null {
-  return null;
-}
-
-function v_OptionalActorMembershipSnapshot_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.snapshot == null) return fail('required', "snapshot");
-  if (m.snapshot != null) { const e = v_ActorMembershipSnapshot(m.snapshot, c); if (e !== null) return at(e, "snapshot"); }
-  return null;
-}
-
 function v_ActorControlData(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.case_1 != null) { const e = v_ActorControlData_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
   if (m.case_2 != null) { const e = v_ActorControlData_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
@@ -2095,11 +2028,10 @@ function v_ActorControlData_Case1(m: Msg, c: ValidatorContext): ValidationError 
 }
 
 function v_ActorControlData_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.previous == null) return fail('required', "previous");
-  if (m.previous != null) { const e = v_OptionalActorMembershipSnapshot(m.previous, c); if (e !== null) return at(e, "previous"); }
+  if (m.previous != null) { const e = v_ActorMembershipSnapshot(m.previous, c); if (e !== null) return at(e, "previous"); }
   if (m.current == null) return fail('required', "current");
   if (m.current != null) { const e = v_ActorMembershipSnapshot(m.current, c); if (e !== null) return at(e, "current"); }
-  if (m.previous?.case_2?.snapshot != null && !((m.previous?.case_2?.snapshot?.actorId === m.current?.actorId && m.previous?.case_2?.snapshot?.actorObjectGeneration === m.current?.actorObjectGeneration))) return fail("joined-actor-identity", "previous");
+  if (m.previous != null && !((m.previous?.actorId === m.current?.actorId && m.previous?.actorObjectGeneration === m.current?.actorObjectGeneration))) return fail("joined-actor-identity", "previous");
   return null;
 }
 
@@ -2152,14 +2084,14 @@ function v_RequestSpecificTail(m: Msg, c: ValidatorContext, cv?: { [name: string
     if (n !== 1) return fail("request-specific-tail", "selectedCase");
     if (cv?.originalOperationKind === undefined || !E_MeshOperationKind.has(cv.originalOperationKind)) return fail("request-specific-tail", "originalOperationKind");
     if (cv?.terminalResult === undefined || !E_RequestTerminalResult.has(cv.terminalResult)) return fail("request-specific-tail", "terminalResult");
-    if (m.case_1 != null && (!(cv.originalOperationKind === 6 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_1");
-    if (m.case_2 != null && (!(cv.originalOperationKind === 8 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_2");
-    if (m.case_3 != null && (!(cv.originalOperationKind === 10 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_3");
-    if (m.case_4 != null && (!(cv.originalOperationKind === 10 && cv.terminalResult === 107))) return fail("request-specific-tail", "case_4");
-    if (m.case_5 != null && (!(cv.originalOperationKind === 14 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_5");
-    if (m.case_6 != null && (!(cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_6");
-    if (m.case_7 != null && (!(cv.originalOperationKind === 16 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_7");
-    if (m.otherwiseCase != null && ((cv.originalOperationKind === 6 && cv.terminalResult === 1) || (cv.originalOperationKind === 8 && cv.terminalResult === 1) || (cv.originalOperationKind === 10 && cv.terminalResult === 1) || (cv.originalOperationKind === 10 && cv.terminalResult === 107) || (cv.originalOperationKind === 14 && cv.terminalResult === 1) || (cv.originalOperationKind === 15 && cv.terminalResult === 1) || (cv.originalOperationKind === 16 && cv.terminalResult === 1))) return fail("request-specific-tail", "otherwiseCase");
+    if (m.case_1 != null && (!(cv.originalOperationKind === 5 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_1");
+    if (m.case_2 != null && (!(cv.originalOperationKind === 7 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_2");
+    if (m.case_3 != null && (!(cv.originalOperationKind === 9 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_3");
+    if (m.case_4 != null && (!(cv.originalOperationKind === 9 && cv.terminalResult === 107))) return fail("request-specific-tail", "case_4");
+    if (m.case_5 != null && (!(cv.originalOperationKind === 13 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_5");
+    if (m.case_6 != null && (!(cv.originalOperationKind === 14 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_6");
+    if (m.case_7 != null && (!(cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_7");
+    if (m.otherwiseCase != null && ((cv.originalOperationKind === 5 && cv.terminalResult === 1) || (cv.originalOperationKind === 7 && cv.terminalResult === 1) || (cv.originalOperationKind === 9 && cv.terminalResult === 1) || (cv.originalOperationKind === 9 && cv.terminalResult === 107) || (cv.originalOperationKind === 13 && cv.terminalResult === 1) || (cv.originalOperationKind === 14 && cv.terminalResult === 1) || (cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "otherwiseCase");
   }
   return null;
 }
@@ -2632,12 +2564,12 @@ function v_FrozenReplyRoute(m: Msg, c: ValidatorContext, cv?: { [name: string]: 
   { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0) + (m.case_3 != null ? 1 : 0) + (m.case_4 != null ? 1 : 0) + (m.case_5 != null ? 1 : 0) + (m.otherwiseCase != null ? 1 : 0);
     if (n !== 1) return fail("frozen-reply-route", "selectedCase");
     if (cv?.originalOperationKind === undefined || !E_MeshOperationKind.has(cv.originalOperationKind)) return fail("frozen-reply-route", "originalOperationKind");
-    if (m.case_1 != null && (!(cv.originalOperationKind === 2))) return fail("frozen-reply-route", "case_1");
-    if (m.case_2 != null && (!(cv.originalOperationKind === 3))) return fail("frozen-reply-route", "case_2");
-    if (m.case_3 != null && (!(cv.originalOperationKind === 4))) return fail("frozen-reply-route", "case_3");
-    if (m.case_4 != null && (!(cv.originalOperationKind === 5))) return fail("frozen-reply-route", "case_4");
-    if (m.case_5 != null && (!(cv.originalOperationKind === 13))) return fail("frozen-reply-route", "case_5");
-    if (m.otherwiseCase != null && ((cv.originalOperationKind === 2) || (cv.originalOperationKind === 3) || (cv.originalOperationKind === 4) || (cv.originalOperationKind === 5) || (cv.originalOperationKind === 13))) return fail("frozen-reply-route", "otherwiseCase");
+    if (m.case_1 != null && (!(cv.originalOperationKind === 1))) return fail("frozen-reply-route", "case_1");
+    if (m.case_2 != null && (!(cv.originalOperationKind === 2))) return fail("frozen-reply-route", "case_2");
+    if (m.case_3 != null && (!(cv.originalOperationKind === 3))) return fail("frozen-reply-route", "case_3");
+    if (m.case_4 != null && (!(cv.originalOperationKind === 4))) return fail("frozen-reply-route", "case_4");
+    if (m.case_5 != null && (!(cv.originalOperationKind === 12))) return fail("frozen-reply-route", "case_5");
+    if (m.otherwiseCase != null && ((cv.originalOperationKind === 1) || (cv.originalOperationKind === 2) || (cv.originalOperationKind === 3) || (cv.originalOperationKind === 4) || (cv.originalOperationKind === 12))) return fail("frozen-reply-route", "otherwiseCase");
   }
   return null;
 }
@@ -2686,21 +2618,21 @@ function v_FrozenRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.body == null) return fail('required', "body");
   if (m.body != null) { const e = v_FrozenRecordBody(m.body, c); if (e !== null) return at(e, "body"); }
   if (m.body?.case_1 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_2 != null && !((m.operationKind === 2 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_2 != null && !((m.operationKind === 1 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_3 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_4 != null && !((m.operationKind === 3 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_4 != null && !((m.operationKind === 2 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_5 != null && !((m.operationKind == null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_6 != null && !((m.operationKind === 4 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_6 != null && !((m.operationKind === 3 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_7 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_9 != null && !((m.operationKind == null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_10 != null && !((m.operationKind === 5 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_10 != null && !((m.operationKind === 4 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_12 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_13 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_8 != null && !(((m.operationKind == null && m.operationId == null) || ((m.operationKind === 8 || m.operationKind === 9 || m.operationKind === 7) && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_8 != null && !(((m.operationKind == null && m.operationId == null) || ((m.operationKind === 7 || m.operationKind === 8 || m.operationKind === 6) && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_11 != null && !((m.operationKind != null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_14 != null && !(((m.body?.case_14?.operationKind === 2 && m.operationKind == null && m.operationId == null) || (m.body?.case_14?.operationKind === 3 && m.operationKind === 13 && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
-  if ((m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 5 || m.operationKind === 13) && !(m.replyRoute != null)) return fail("frozen-record-operation-shape", "replyRoute");
-  if (!((m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 5 || m.operationKind === 13)) && !(m.replyRoute == null)) return fail("frozen-record-operation-shape", "replyRoute");
+  if (m.body?.case_14 != null && !(((m.body?.case_14?.operationKind === 2 && m.operationKind == null && m.operationId == null) || (m.body?.case_14?.operationKind === 3 && m.operationKind === 12 && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
+  if ((m.operationKind === 1 || m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 12) && !(m.replyRoute != null)) return fail("frozen-record-operation-shape", "replyRoute");
+  if (!((m.operationKind === 1 || m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 12)) && !(m.replyRoute == null)) return fail("frozen-record-operation-shape", "replyRoute");
   if ((m.body?.case_8 != null || m.body?.case_11 != null || m.body?.case_12 != null || m.body?.case_13 != null) && !((m.source?.case_1 != null && m.metadata == null))) return fail("frozen-record-operation-shape", "source");
   if (m.body?.joinRelocationSavedWork != null && !((m.source?.case_1 != null && m.metadata == null && m.operationId == null && m.replyRoute == null && m.operationKind == null))) return fail("join-relocation-frozen-shape", "body.joinRelocationSavedWork");
   return null;
@@ -2838,26 +2770,12 @@ function v_RelocationDataChunkV2(m: Msg, c: ValidatorContext): ValidationError |
 }
 
 function v_RelocationApplicationState(m: Msg, c: ValidatorContext): ValidationError | null {
-  if (m.case_1 != null) { const e = v_RelocationApplicationState_Case1(m.case_1, c); if (e !== null) return at(e, "case_1"); }
-  if (m.case_2 != null) { const e = v_RelocationApplicationState_Case2(m.case_2, c); if (e !== null) return at(e, "case_2"); }
-  { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0);
-    if (n !== 1) return fail("relocation-application-state", "selectedCase");
-  }
-  return null;
-}
-
-function v_RelocationApplicationState_Case1(m: Msg, c: ValidatorContext): ValidationError | null {
-  return null;
-}
-
-function v_RelocationApplicationState_Case2(m: Msg, c: ValidatorContext): ValidationError | null {
   return null;
 }
 
 function v_RelocationParticipantApplicationState(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.participantId ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "participantId"); }
-  if (m.applicationState == null) return fail('required', "applicationState");
   if (m.applicationState != null) { const e = v_RelocationApplicationState(m.applicationState, c); if (e !== null) return at(e, "applicationState"); }
   return null;
 }
@@ -2970,7 +2888,7 @@ function v_RelocationRecordHeader(m: Msg, c: ValidatorContext): ValidationError 
     if (m.timerRegistration != null && len != 0) return fail("record-payload-length", "payloadLength");
   }
   if (m.savedWork != null && ((m.payloadLength ?? 0n) > 0n) !== (m.savedWork?.record?.body?.case_1?.payloadDescriptor != null || m.savedWork?.record?.body?.case_2?.payloadDescriptor != null || m.savedWork?.record?.body?.case_3?.payloadDescriptor != null || m.savedWork?.record?.body?.case_4?.payloadDescriptor != null || m.savedWork?.record?.body?.case_5?.payloadDescriptor != null || m.savedWork?.record?.body?.case_6?.payloadDescriptor != null || m.savedWork?.record?.body?.case_7?.payloadDescriptor != null || m.savedWork?.record?.body?.case_9?.payloadDescriptor != null || m.savedWork?.record?.body?.case_10?.payloadDescriptor != null || m.savedWork?.record?.body?.case_11?.payloadDescriptor != null || m.savedWork?.record?.body?.case_14?.payloadDescriptor != null || m.savedWork?.record?.body?.joinRelocationSavedWork?.payloadDescriptor != null)) return fail("relocation-saved-work-payload-length-matches-descriptor", "payloadLength");
-  if (m.applicationState?.applicationState?.case_1 != null && !((m.payloadLength ?? 0n) == 0n)) return fail("record-payload-length", "payloadLength");
+  if ((m.applicationState != null && m.applicationState?.applicationState == null) && !((m.payloadLength ?? 0n) == 0n)) return fail("record-payload-length", "payloadLength");
   return null;
 }
 
@@ -3043,12 +2961,8 @@ export const validators = {
   "ActorCreateTerminal.Case2": (m: Msg, c: ValidatorContext = {}) => v_ActorCreateTerminal_Case2(m, c ?? {}),
   "ActorCreateTerminal.Case3": (m: Msg, c: ValidatorContext = {}) => v_ActorCreateTerminal_Case3(m, c ?? {}),
   "CreationOperationTerminalV2": (m: Msg, c: ValidatorContext = {}) => v_CreationOperationTerminalV2(m, c ?? {}),
-  "OptionalSpotRef": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotRef(m, c ?? {}),
-  "OptionalSpotRef.Case1": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotRef_Case1(m, c ?? {}),
-  "OptionalSpotRef.Case2": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotRef_Case2(m, c ?? {}),
-  "OptionalSpotMembership": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotMembership(m, c ?? {}),
-  "OptionalSpotMembership.Case1": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotMembership_Case1(m, c ?? {}),
-  "OptionalSpotMembership.Case2": (m: Msg, c: ValidatorContext = {}) => v_OptionalSpotMembership_Case2(m, c ?? {}),
+  "SpotRef": (m: Msg, c: ValidatorContext = {}) => v_SpotRef(m, c ?? {}),
+  "SpotMembership": (m: Msg, c: ValidatorContext = {}) => v_SpotMembership(m, c ?? {}),
   "BoundSessionBindingTransition": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition(m, c ?? {}),
   "BoundSessionBindingTransition.Case1": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition_Case1(m, c ?? {}),
   "BoundSessionBindingTransition.Case2": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition_Case2(m, c ?? {}),
@@ -3075,8 +2989,8 @@ export const validators = {
   "RelocationTargetFence": (m: Msg, c: ValidatorContext = {}) => v_RelocationTargetFence(m, c ?? {}),
   "RequestSourceFence": (m: Msg, c: ValidatorContext = {}) => v_RequestSourceFence(m, c ?? {}),
   "RelocationId": (m: Msg, c: ValidatorContext = {}) => v_RelocationId(m, c ?? {}),
-  "OptionalActorRef": (m: Msg, c: ValidatorContext = {}) => v_OptionalActorRef(m, c ?? {}),
-  "OptionalBoundSessionTail": (m: Msg, c: ValidatorContext = {}) => v_OptionalBoundSessionTail(m, c ?? {}),
+  "ActorRef": (m: Msg, c: ValidatorContext = {}) => v_ActorRef(m, c ?? {}),
+  "BoundSessionTail": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionTail(m, c ?? {}),
   "ChannelEntry": (m: Msg, c: ValidatorContext = {}) => v_ChannelEntry(m, c ?? {}),
   "ChannelVector": (m: Msg, c: ValidatorContext = {}) => v_ChannelVector(m, c ?? {}),
   "SortedText8Vector": (m: Msg, c: ValidatorContext = {}) => v_SortedText8Vector(m, c ?? {}),
@@ -3090,9 +3004,7 @@ export const validators = {
   "ServiceAdmission": (m: Msg, c: ValidatorContext = {}) => v_ServiceAdmission(m, c ?? {}),
   "ServiceAdmission.Case1": (m: Msg, c: ValidatorContext = {}) => v_ServiceAdmission_Case1(m, c ?? {}),
   "ServiceAdmission.Case2": (m: Msg, c: ValidatorContext = {}) => v_ServiceAdmission_Case2(m, c ?? {}),
-  "InstanceReplyRoute": (m: Msg, c: ValidatorContext & { contexts: { operationKind: 2 | 3 } }) => v_InstanceReplyRoute(m, c ?? {}, c?.contexts),
-  "InstanceReplyRoute.Case1": (m: Msg, c: ValidatorContext = {}) => v_InstanceReplyRoute_Case1(m, c ?? {}),
-  "InstanceReplyRoute.Case2": (m: Msg, c: ValidatorContext = {}) => v_InstanceReplyRoute_Case2(m, c ?? {}),
+  "InstanceReplyRoute": (m: Msg, c: ValidatorContext = {}) => v_InstanceReplyRoute(m, c ?? {}),
   "ColdActivationReplyContext": (m: Msg, c: ValidatorContext = {}) => v_ColdActivationReplyContext(m, c ?? {}),
   "ColdActivationReplyContext.Case1": (m: Msg, c: ValidatorContext = {}) => v_ColdActivationReplyContext_Case1(m, c ?? {}),
   "ColdActivationReplyContext.Case2": (m: Msg, c: ValidatorContext = {}) => v_ColdActivationReplyContext_Case2(m, c ?? {}),
@@ -3106,9 +3018,6 @@ export const validators = {
   "SendReadyDestination.Case4": (m: Msg, c: ValidatorContext = {}) => v_SendReadyDestination_Case4(m, c ?? {}),
   "SendReadyDestination.Case5": (m: Msg, c: ValidatorContext = {}) => v_SendReadyDestination_Case5(m, c ?? {}),
   "ActorMembershipSnapshot": (m: Msg, c: ValidatorContext = {}) => v_ActorMembershipSnapshot(m, c ?? {}),
-  "OptionalActorMembershipSnapshot": (m: Msg, c: ValidatorContext = {}) => v_OptionalActorMembershipSnapshot(m, c ?? {}),
-  "OptionalActorMembershipSnapshot.Case1": (m: Msg, c: ValidatorContext = {}) => v_OptionalActorMembershipSnapshot_Case1(m, c ?? {}),
-  "OptionalActorMembershipSnapshot.Case2": (m: Msg, c: ValidatorContext = {}) => v_OptionalActorMembershipSnapshot_Case2(m, c ?? {}),
   "ActorControlData": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData(m, c ?? {}),
   "ActorControlData.Case1": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case1(m, c ?? {}),
   "ActorControlData.Case2": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case2(m, c ?? {}),
@@ -3116,7 +3025,7 @@ export const validators = {
   "ActorControlData.Case4": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case4(m, c ?? {}),
   "ActorControlData.Case5": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case5(m, c ?? {}),
   "RelocationControlData": (m: Msg, c: ValidatorContext = {}) => v_RelocationControlData(m, c ?? {}),
-  "RequestSpecificTail": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16; terminalResult: 1 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 110 | 111 | 112 | 113 | 114 } }) => v_RequestSpecificTail(m, c ?? {}, c?.contexts),
+  "RequestSpecificTail": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15; terminalResult: 1 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 110 | 111 | 112 | 113 | 114 } }) => v_RequestSpecificTail(m, c ?? {}, c?.contexts),
   "RequestSpecificTail.Case1": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case1(m, c ?? {}),
   "RequestSpecificTail.Case2": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case2(m, c ?? {}),
   "RequestSpecificTail.Case3": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case3(m, c ?? {}),
@@ -3148,7 +3057,7 @@ export const validators = {
   "FrozenSourceIdentity.Case2": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case2(m, c ?? {}),
   "FrozenSourceIdentity.Case3": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case3(m, c ?? {}),
   "FrozenSourceIdentity.Case4": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case4(m, c ?? {}),
-  "FrozenReplyRoute": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 } }) => v_FrozenReplyRoute(m, c ?? {}, c?.contexts),
+  "FrozenReplyRoute": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 } }) => v_FrozenReplyRoute(m, c ?? {}, c?.contexts),
   "FrozenReplyRoute.Case1": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case1(m, c ?? {}),
   "FrozenReplyRoute.Case2": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case2(m, c ?? {}),
   "FrozenReplyRoute.Case3": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case3(m, c ?? {}),
@@ -3165,8 +3074,6 @@ export const validators = {
   "RelocationManifestV2": (m: Msg, c: ValidatorContext = {}) => v_RelocationManifestV2(m, c ?? {}),
   "RelocationDataChunkV2": (m: Msg, c: ValidatorContext = {}) => v_RelocationDataChunkV2(m, c ?? {}),
   "RelocationApplicationState": (m: Msg, c: ValidatorContext = {}) => v_RelocationApplicationState(m, c ?? {}),
-  "RelocationApplicationState.Case1": (m: Msg, c: ValidatorContext = {}) => v_RelocationApplicationState_Case1(m, c ?? {}),
-  "RelocationApplicationState.Case2": (m: Msg, c: ValidatorContext = {}) => v_RelocationApplicationState_Case2(m, c ?? {}),
   "RelocationParticipantApplicationState": (m: Msg, c: ValidatorContext = {}) => v_RelocationParticipantApplicationState(m, c ?? {}),
   "RelocationTimerRegistration": (m: Msg, c: ValidatorContext = {}) => v_RelocationTimerRegistration(m, c ?? {}),
   "RelocationPendingTimerTick": (m: Msg, c: ValidatorContext = {}) => v_RelocationPendingTimerTick(m, c ?? {}),

@@ -70,7 +70,6 @@ function sample(name, cvOut = {}) {
     Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
   }
   if (name === 'MetadataFrame') obj.items = [sample('MetadataEntry').obj];
-  if (name === 'RelocationFailed') obj.failureCode = 2;
   if (m.checks.some((check) => check.rule === 'relocation-target-sender')) obj.senderRole = 3;
   if (name === 'SessionRelocationRouteUpdate.Case1') obj.targetAuthorityOwnerGeneration = 2n;
   if (name === 'ReplyRelay') obj.context = { case_2: sample('ReplyRelayContext.Case2').obj };
@@ -101,7 +100,7 @@ test('every message has a valid sample the emitted validator accepts', () => {
     assert.equal(V.validators[m.name](obj, ctx), null, `${m.name} sample rejected: ${JSON.stringify(V.validators[m.name](obj, ctx))}`);
     n++;
   }
-  assert.equal(n, 181, `validated ${n} messages`);
+  assert.equal(n, 171, `validated ${n} messages`);
 });
 
 test('field rules reject their violations (per rule, derived from the IR)', () => {
@@ -184,10 +183,10 @@ test('nested paths and enclosing-field oneof contexts (FrozenRecord.replyRoute m
   assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null, JSON.stringify(V.validators.FrozenRecord(s.obj, s.ctx)));
   s.obj.body = { case_2: { payloadDescriptor: s.obj.body.case_1.payloadDescriptor } };
   s.obj.operationId = { high: 1n, low: 0n };
-  s.obj.operationKind = 2;
+  s.obj.operationKind = 1;
   s.obj.replyRoute = { case_1: { replyRouteId: 1n } };
   assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null);
-  s.obj.operationKind = 3;
+  s.obj.operationKind = 2;
   const e = V.validators.FrozenRecord(s.obj, s.ctx);
   assert.equal(e?.rule, 'frozen-reply-route');
   assert.equal(e?.field, 'replyRoute.case_1');
@@ -280,15 +279,15 @@ test('fatal UTF-8 callback preserves replacement character and BOM from wire', (
 
 test('contextual oneofs require declared context even at standalone entry points', () => {
   const route = { case_1: { replyRouteId: 1n } };
-  for (const originalOperationKind of [undefined, 0, 999, 3]) {
+  for (const originalOperationKind of [undefined, 0, 999, 2]) {
     assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind } })?.rule, 'frozen-reply-route');
   }
   assert.equal(V.validators.FrozenReplyRoute(route)?.rule, 'frozen-reply-route');
-  assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind: 2 } }), null);
-  for (const originalOperationKind of [undefined, 999, 6]) {
+  assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind: 1 } }), null);
+  for (const originalOperationKind of [undefined, 999, 5]) {
     assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind, terminalResult: 1 } })?.rule, 'request-specific-tail');
   }
-  assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 2, terminalResult: 1 } }), null);
+  assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 1, terminalResult: 1 } }), null);
 });
 
 test('counts and sorting apply to the annotated repeated field under a different name', async () => {
@@ -310,10 +309,13 @@ test('advertisement, chunk command and durable chunk use the same chunk size', (
   const advertised = sample('ActorJoinReplyTail.Case1').obj;
   assert.equal(V.validators['ActorJoinReplyTail.Case1']({ ...advertised, receiveChunkLimitBytes: limit }), null);
   assert.equal(V.validators['ActorJoinReplyTail.Case1']({ ...advertised, receiveChunkLimitBytes: limit + 1 })?.rule, 'relocation-chunk-limit');
-  for (const [msg, field] of [['RelocationState', 'chunkData'], ['RelocationDataChunkV2', 'data']]) {
+  for (const [msg, field, rule] of [
+    ['RelocationState', 'chunkData', 'relocation-chunk'],
+    ['RelocationDataChunkV2', 'data', 'durable-blob'],
+  ]) {
     const { obj, ctx } = sample(msg);
     assert.equal(V.validators[msg]({ ...obj, [field]: new Uint8Array(limit) }, ctx), null);
-    assert.equal(V.validators[msg]({ ...obj, [field]: new Uint8Array(limit + 1) }, ctx)?.rule, 'durable-blob');
+    assert.equal(V.validators[msg]({ ...obj, [field]: new Uint8Array(limit + 1) }, ctx)?.rule, rule);
   }
   assert.equal((emitTypeScript(ir).match(/\b67108864\b/g) ?? []).length, 2, 'only the chunk and independent participant-state bounds have this value');
 });
@@ -348,7 +350,7 @@ const relocationGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-
 
 test('terminal pairs use exact failure codes and no-code results require absence', () => {
   const tail = { otherwiseCase: {} };
-  const ctx = { frameCount: 1, contexts: { originalOperationKind: 2 } };
+  const ctx = { frameCount: 1, contexts: { originalOperationKind: 1 } };
   for (const { result, failure, accept } of relocationGolden.terminalPairs) {
     const reply = { correlation: 1n, terminalResult: result, tail };
     if (failure !== null) reply.failureCode = failure;
@@ -356,10 +358,10 @@ test('terminal pairs use exact failure codes and no-code results require absence
     assert.equal(V.validators['FrozenRecordBody.Case11'](reply) === null, accept);
     assert.equal(V.validators.RelocationControlData({ ...sample('RelocationControlData').obj, ...reply }) === null, accept);
   }
-  assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 36, tail, payloadDescriptor },
+  assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 25, tail, payloadDescriptor },
     { ...ctx, frameCount: 2, payloadBytes: 0 })?.rule, 'terminal-failure-integrity');
   const failed = sample('RelocationFailed');
-  assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 1 }, failed.ctx)?.rule, 'framework-error-code');
+  assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 26 }, failed.ctx)?.rule, 'framework-error-code');
   assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 0 }, failed.ctx)?.rule, 'framework-error-code');
   const relay = sample('ReplyRelay');
   assert.equal(V.validators.ReplyRelay({ ...relay.obj, context: sample('ReplyRelayContext').obj }, relay.ctx)?.rule, 'cold-activation-failure-only');
@@ -367,8 +369,8 @@ test('terminal pairs use exact failure codes and no-code results require absence
 
 test('InstanceSpot operation is absent on Ready send and present on other paths', () => {
   const { obj, ctx } = sample('InstanceSpot');
-  const send = { operationKind: 2, replyRoute: { case_1: {} } };
-  const request = { operationKind: 3, replyRoute: { case_2: { replyRouteId: 1n } } };
+  const send = { operationKind: 2, replyRoute: undefined };
+  const request = { operationKind: 3, replyRoute: { replyRouteId: 1n } };
   const operation = { high: 1n, low: 0n };
   const cold = { ...obj, route: { case_2: sample('InstanceRouteV1.Case2').obj } };
   assert.equal(V.validators.InstanceSpot({ ...obj, ...send }, ctx), null);
@@ -385,10 +387,10 @@ test('InstanceSpot operation is absent on Ready send and present on other paths'
 test('relocation record headers validate shape and payload bounds', () => {
   const v = V.validators.RelocationRecordHeader;
   const app = (body) => ({ participantId: 1n, applicationState: body });
-  assert.equal(v({ applicationState: app({ case_1: {} }), payloadLength: 0n }), null);
-  assert.equal(v({ applicationState: app({ case_1: {} }), payloadLength: 1n })?.rule, 'record-payload-length');
-  for (const payloadLength of [0n, 67108864n]) assert.equal(v({ applicationState: app({ case_2: {} }), payloadLength }), null);
-  assert.equal(v({ applicationState: app({ case_2: {} }), payloadLength: 67108865n })?.rule, 'record-payload-length');
+  assert.equal(v({ applicationState: app(undefined), payloadLength: 0n }), null);
+  assert.equal(v({ applicationState: app(undefined), payloadLength: 1n })?.rule, 'record-payload-length');
+  for (const payloadLength of [0n, 67108864n]) assert.equal(v({ applicationState: app({}), payloadLength }), null);
+  assert.equal(v({ applicationState: app({}), payloadLength: 67108865n })?.rule, 'record-payload-length');
   const savedWork = sample('SavedWorkEntry').obj;
   assert.equal(v({ savedWork, payloadLength: 1n }), null);
   assert.equal(v({ savedWork, payloadLength: 0n })?.rule, 'relocation-saved-work-payload-length-matches-descriptor');
@@ -401,8 +403,13 @@ test('relocation stream produces the same records, CRC result and errors at ever
   const root = { root: { relocation: { high: 1n, low: 2n }, object: { case_1: {
     actorId: 'a', actorObjectGeneration: 1n, expectedAuthorityOwnerGeneration: 2n,
   } }, applicationVersion: 0n } };
-  const app = { payloadLength: 3n, applicationState: { participantId: 1n, applicationState: { case_2: {} } } };
-  const headers = new Map(relocationGolden.records.map(({ headerHex }, i) => [headerHex, [root, app][i]]));
+  const app = { payloadLength: 3n, applicationState: { participantId: 1n, applicationState: {} } };
+  const headers = new Map();
+  for (const [i, dto] of [root, app].entries()) {
+    const { headerHex } = relocationGolden.records[i];
+    assert.equal(encodeFixture('RelocationRecordHeader', dto).toString('hex'), headerHex);
+    headers.set(headerHex, dto);
+  }
   const bytes = Buffer.from(relocationGolden.streamHex, 'hex');
   assert.equal(V.crc32c(bytes), relocationGolden.crc32c);
   for (const corrupt of [false, true]) {
@@ -439,7 +446,7 @@ test('stream checks order, cross-vector order and framing before consuming paylo
   const root = { root: sample('RelocationStreamRoot').obj };
   const saved = { savedWork: sample('SavedWorkEntry').obj, payloadLength: 1n };
   const tick = { pendingTimerTick: sample('RelocationPendingTimerTick').obj };
-  const app = { applicationState: { participantId: 1n, applicationState: { case_1: {} } } };
+  const app = { applicationState: { participantId: 1n } };
   const records = [root, saved, tick, app];
   const run = (ids) => {
     const bytes = Uint8Array.from(ids.flatMap((id) => id === 1 ? [1, id, 42] : [1, id]));
@@ -609,8 +616,6 @@ test('source and maintenance text distinguish omitted fields from empty strings'
     assert.equal(V.validators[message](obj, ctx), null);
     assert.equal(V.validators[message]({ ...obj, [field]: '' }, ctx)?.rule, 'text8');
   }
-  assert.equal(V.validators.OptionalActorRef({ actorId: '' })?.rule, 'text8');
-  assert.equal(V.validators.OptionalActorRef({})?.rule, 'text8');
 });
 
 test('optional enum fields reject explicitly encoded absence sentinels', () => {
@@ -619,6 +624,46 @@ test('optional enum fields reject explicitly encoded absence sentinels', () => {
   ]) {
     const { obj, ctx } = sample(message);
     assert.equal(V.validators[message](obj, ctx), null);
-    for (const value of [0, 1]) assert.equal(V.validators[message]({ ...obj, [field]: value }, ctx)?.rule, rule);
+    for (const value of [0, 999]) assert.equal(V.validators[message]({ ...obj, [field]: value }, ctx)?.rule, rule);
+  }
+});
+
+test('optional references validate a present message and accept omission', () => {
+  const cases = [
+    ['ActorSend', 'sourceActor', 'ActorRef'],
+    ['ActorRequest', 'sourceActor', 'ActorRef'],
+    ['ActorSend', 'boundSessionTail', 'BoundSessionTail'],
+    ['ActorRequest', 'boundSessionTail', 'BoundSessionTail'],
+    ['ActorJoinReplyTail.Case2', 'spot', 'SpotRef'],
+    ['ActorJoined', 'previousMembership', 'SpotMembership'],
+    ['ActorControlData.Case2', 'previous', 'ActorMembershipSnapshot'],
+  ];
+  for (const [message, field, type] of cases) {
+    const { obj, ctx } = sample(message);
+    assert.equal(V.validators[message](obj, ctx), null, `${message}.${field} absent`);
+    const value = sample(type).obj;
+    assert.equal(V.validators[message]({ ...obj, [field]: value }, ctx), null, `${message}.${field} present`);
+    assert.ok(V.validators[message]({ ...obj, [field]: {} }, ctx)?.field.startsWith(field + '.'));
+  }
+  assert.deepEqual(V.validators.ActorRef({ actorId: 'a' }), { rule: 'nonzero-u64', field: 'generation' });
+  const { obj } = sample('ActorControlData.Case2');
+  assert.deepEqual(V.validators['ActorControlData.Case2']({
+    ...obj, previous: { ...obj.current, actorObjectGeneration: 2n },
+  }), { rule: 'joined-actor-identity', field: 'previous' });
+});
+
+test('instance sends omit reply routes and requests carry a nonzero reply route', () => {
+  for (const message of ['InstanceSpot', 'InstanceActivationRecoveryV2']) {
+    const { obj, ctx } = sample(message);
+    const send = { ...obj, operationKind: 2 };
+    const request = { ...obj, operationKind: 3, operation: { high: 1n, low: 0n } };
+    const replyRoute = { replyRouteId: 1n };
+    const mismatch = { rule: 'instance-reply-route', field: 'replyRoute' };
+    assert.equal(V.validators[message](send, ctx), null);
+    assert.deepEqual(V.validators[message]({ ...send, replyRoute }, ctx), mismatch);
+    assert.deepEqual(V.validators[message](request, ctx), mismatch);
+    assert.equal(V.validators[message]({ ...request, replyRoute }, ctx), null);
+    assert.deepEqual(V.validators[message]({ ...request, replyRoute: {} }, ctx),
+      { rule: 'nonzero-u64', field: 'replyRoute.replyRouteId' });
   }
 });

@@ -66,3 +66,20 @@ test('required capability follows the repeated field in its annotated vector', (
   ));
   assert.match(emitTypeScript(ir), /protocolCapabilities\.entries \?\? \[\]\)\.includes\(CONSTANTS\.requiredCapability\)/);
 });
+
+test('first protobuf schema numbers fields densely and reserves only command IDs', () => {
+  const ir = loadIr(defaultPaths(repositoryRoot));
+  for (const message of ir.messages.values()) {
+    if (message.name === 'ServiceRecord') continue;
+    assert.deepEqual(message.fields.map((field) => field.number),
+      message.fields.map((_, index) => index + 1), message.name);
+  }
+  for (const name of ['RelocationPhase', 'MeshOperationKind', 'FrameworkErrorCode']) {
+    const { values } = ir.enums.get(ir.package + '.' + name);
+    assert.match(values[0].name, /_UNSPECIFIED$/);
+    assert.deepEqual(values.map((value) => value.number), values.map((_, index) => index), name);
+  }
+  for (const match of source.matchAll(/^message (\w+) \{[\s\S]*?^}|^enum (\w+) \{[\s\S]*?^}/gm)) {
+    if (match[1] !== 'ServiceRecord') assert.doesNotMatch(match[0], /^\s*reserved\s/m, match[1] ?? match[2]);
+  }
+});

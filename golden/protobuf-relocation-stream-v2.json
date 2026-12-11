@@ -5,12 +5,12 @@
       "payloadHex": ""
     },
     {
-      "headerHex": "08031a06080112021200",
+      "headerHex": "08031a0408011200",
       "payloadHex": "6100ff"
     }
   ],
-  "streamHex": "2312210a1209010000000000000011020000000000000012090a070a01611001180218000a08031a060801120212006100ff",
-  "crc32c": 1786264878,
+  "streamHex": "2312210a1209010000000000000011020000000000000012090a070a01611001180218000808031a04080112006100ff",
+  "crc32c": 1993880642,
   "terminalPairs": [
     {
       "result": 1,
@@ -19,12 +19,12 @@
     },
     {
       "result": 1,
-      "failure": 1,
+      "failure": 26,
       "accept": false
     },
     {
       "result": 1,
-      "failure": 2,
+      "failure": 1,
       "accept": false
     },
     {
@@ -34,22 +34,22 @@
     },
     {
       "result": 102,
-      "failure": 20,
+      "failure": 19,
       "accept": false
     },
     {
       "result": 103,
-      "failure": 2,
+      "failure": 1,
       "accept": true
     },
     {
       "result": 107,
-      "failure": 2,
+      "failure": 1,
       "accept": false
     },
     {
       "result": 106,
-      "failure": 36,
+      "failure": 25,
       "accept": true
     }
   ]

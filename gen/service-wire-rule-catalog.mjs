@@ -120,6 +120,7 @@ export const fieldRules = {
   "authority-store-version": {"rule": "authority-store-version"},
   "content-type": {"rule": "content-type"},
   "durable-blob": {"rule": "durable-blob"},
+  "relocation-chunk": {"rule": "durable-blob"},
   "endpoint": {"rule": "endpoint"},
   "metadata-value": {"rule": "metadata-value"},
   "nonempty-text16": {"rule": "nonempty-text16"},
@@ -168,7 +169,7 @@ export const fieldRules = {
       pending_timer_tick: 0, root: 0, saved_work: { max: { $bound: 'relocationEnvelopeBytes' } },
       session_binding: 0, timer_registration: 0,
     },
-    checks: [assertWhen(present('application_state.application_state.case_1'), equal('payload_length', 0), 'payload_length')],
+    checks: [assertWhen(all(present('application_state'), absent('application_state.application_state')), equal('payload_length', 0), 'payload_length')],
   },
 };
 
@@ -238,6 +239,9 @@ const sameActor = (previous, current) => all(
 const joinPayloadType = 'application/x-zlink-actor-routed-join-recovery-v2';
 
 export const messageRules = {
+  'instance-reply-route': assertion(
+    null, any(all(isSend, absent('reply_route')), all(not(isSend), present('reply_route'))), 'reply_route',
+  ),
   'ready-send-operation-id-zero': assertion(all(ready, isSend), absent('operation'), 'operation'),
   'ready-request-operation-id-nonzero': assertion(all(ready, not(isSend)), present('operation'), 'operation'),
   'cold-activation-operation-id-nonzero-for-send-and-request': assertion(
@@ -303,8 +307,8 @@ export const messageRules = {
     absent('payload_descriptor'), 'payload_descriptor',
   ),
   'joined-actor-identity': assertion(
-    present('previous.case_2.snapshot'),
-    sameActor('previous.case_2.snapshot', 'current'), 'previous',
+    present('previous'),
+    sameActor('previous', 'current'), 'previous',
   ),
   'left-actor-identity': assertion(
     null, sameActor('previous', 'current'), 'previous',
@@ -354,7 +358,6 @@ export const messageRules = {
   "frozen-source-identity": {"oneof": {"name": "frozen-source-identity", "required": true}},
   "instance-activation-recovery-v2-encoded-size": {"maxEncodedBytes": {"$bound": "creationIntentBytes"}},
   "instance-activation-recovery-v2": {"name": "instance-activation-recovery-v2"},
-  "instance-reply-route": {"oneof": {"contexts": [{"enum": "instance-operation-kind", "name": "operationKind", "source": {"enclosingField": "operation_kind"}}], "name": "instance-reply-route", "required": true}},
   "instance-route-v1": {"oneof": {"name": "instance-route-v1", "required": true}},
   "message-follow-route": {"oneof": {"name": "message-follow-route", "required": true}},
   "message-follow-route-v1-encoded-size": {"maxEncodedBytes": {"$bound": "messageFollowControlEnvelopeBytes"}},
@@ -362,10 +365,6 @@ export const messageRules = {
   "metadata-frame": {"name": "metadata-frame"},
   "not-both-zero": {"constraints": [{"kind": "not-both-zero"}]},
   "operation-id": {"name": "operation-id"},
-  "optional-actor-membership-snapshot": {"oneof": {"name": "optional-actor-membership-snapshot", "required": true}},
-  "optional-spot-membership": {"oneof": {"name": "optional-spot-membership", "required": true}},
-  "optional-spot-ref": {"oneof": {"name": "optional-spot-ref", "required": true}},
-  "relocation-application-state": {"oneof": {"name": "relocation-application-state", "required": true}},
   "relocation-chunk-vector-v1": {"name": "relocation-chunk-vector-v1"},
   "relocation-id": {"name": "relocation-id"},
   "relocation-object-identity": {"oneof": {"name": "relocation-object-identity", "required": true}},
