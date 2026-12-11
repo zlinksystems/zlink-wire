@@ -65,7 +65,8 @@ export const limitsByName = {
   "metadata-value": {"kind": "string", "maxBytes": {"$bound": "metadataBytes"}, "minBytes": 0, "nul": "forbidden", "utf8": true},
   "nonempty-text16": {"kind": "string", "maxBytes": {"$bound": "blobBytes"}, "minBytes": 1, "nul": "forbidden", "utf8": true},
   "nonzero-u32": {"kind": "int", "max": {"$bound": "uint32Max"}, "min": 1},
-  "nonzero-u64": {"kind": "int", "max": {"$bound": "signed64Max"}, "min": 1},
+  "nonzero-u64": {"kind": "int", "min": 1},
+  "bounded-nonzero-u64": {"kind": "int", "max": {"$bound": "signed64Max"}, "min": 1},
   "object-capacity-limit": {"kind": "int", "max": {"$bound": "objectTypeCapacityMaximum"}, "min": 1},
   "object-pending-capacity-limit": {"kind": "int", "max": {"$bound": "objectTypeCapacityMaximum"}, "min": 0},
   "ordinal-or-zero": {"kind": "int", "max": {"$bound": "signed64Max"}, "min": 0},
@@ -93,6 +94,10 @@ const not = (term) => ({ op: 'not', term });
 const assertWhen = (when, must, field) => ({ when, must, field });
 const assertion = (when, must, field) => ({ checks: [assertWhen(when, must, field)] });
 const structure = (...absentNames) => ({ structure: absentNames.map((name) => ({ absentName: name })) });
+const nonzeroU64ByKind = new Map([
+  ...['random token', 'random prefix', 'random identity', 'hash'].map((kind) => [kind, 'nonzero-u64']),
+  ...['counter', 'count', 'length', 'ordinal', 'timestamp', 'small value'].map((kind) => [kind, 'bounded-nonzero-u64']),
+]);
 
 export const fieldRules = {
   'saved-work-stream-order': { streamKey: { rule: 'saved-work-stream-order', keys: ['participant_id', 'order'] } },
@@ -133,7 +138,8 @@ export const fieldRules = {
   "metadata-value": {"rule": "metadata-value"},
   "nonempty-text16": {"rule": "nonempty-text16"},
   "nonzero-u32": {"rule": "nonzero-u32"},
-  "nonzero-u64": {"rule": "nonzero-u64"},
+  // Select the bounds from the annotated kind while preserving the rule name in diagnostics.
+  'nonzero-u64': { rule: 'nonzero-u64', ruleByKind: nonzeroU64ByKind },
   "object-capacity-limit": {"rule": "object-capacity-limit"},
   "object-pending-capacity-limit": {"rule": "object-pending-capacity-limit"},
   "ordinal-or-zero": {"rule": "ordinal-or-zero"},

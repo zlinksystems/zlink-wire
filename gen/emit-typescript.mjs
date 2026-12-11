@@ -167,7 +167,8 @@ function keyString(parts: any[], c: ValidatorContext): string {
       const big = isBig(f);
       const [tmin, tmax] = RANGES[f.type] ?? [null, null];
       const checks = [];
-      if (L.min !== undefined && !(tmin !== null && BigInt(L.min) <= tmin)) checks.push(`v < ${limitRef(L, 'min', big)}`);
+      if (L.min === 1 && L.max === undefined && big && tmin === 0n) checks.push(`v === ${lit(0, big)}`);
+      else if (L.min !== undefined && !(tmin !== null && BigInt(L.min) <= tmin)) checks.push(`v < ${limitRef(L, 'min', big)}`);
       if (L.max !== undefined && !(tmax !== null && BigInt(L.max) >= tmax)) checks.push(`v > ${limitRef(L, 'max', big)}`);
       if (checks.length) { p(`{ const v = ${expr};`); p(`  if (${checks.join(' || ')}) return fail(${rn}, ${path}); }`); }
     }

@@ -2,7 +2,7 @@
   "format": "relocation-envelope-v2",
   "sourceGolden": "relocation-envelope-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "protoSha256": "b84a848a2ee3332a2002aa522eab98a2c33325f996ad66798bf97cea7825010f",
   "encoding": "protobuf relocation stream: [varint header length][RelocationRecordHeader] + payload_length raw bytes per record; CRC-32C over all stream bytes. Records in legacy vector order: root, application_state x3, saved_work, timer_registration, pending_timer_tick, session_binding. Participant 1 = present empty state (payload_length 0), participant 2 = state `{}`, participant 3 = absent application_state",
   "passthrough": {
     "participantAuthorityKeyInventory": [

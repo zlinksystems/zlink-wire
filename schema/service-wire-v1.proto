@@ -1803,7 +1803,12 @@ message JoinRelocationSavedWork {
   OperationId operation = 3;
   // message; rules: required
   PayloadDescriptor payload_descriptor = 4;
+  // Presence requests the deferred onJoinCompleted callback.
+  // message; rules: -
+  JoinCompletionRequested completion = 5;
 }
+
+message JoinCompletionRequested {}
 
 // Typed attachment for saved-work case 15. Request and reply retain their application bytes.
 message JoinRelocationSavedWorkPayload {

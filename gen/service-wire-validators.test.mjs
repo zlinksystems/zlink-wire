@@ -101,7 +101,7 @@ test('every message has a valid sample the emitted validator accepts', () => {
     assert.equal(V.validators[m.name](obj, ctx), null, `${m.name} sample rejected: ${JSON.stringify(V.validators[m.name](obj, ctx))}`);
     n++;
   }
-  assert.equal(n, 171, `validated ${n} messages`);
+  assert.equal(n, 172, `validated ${n} messages`);
 });
 
 test('field rules reject their violations (per rule, derived from the IR)', () => {

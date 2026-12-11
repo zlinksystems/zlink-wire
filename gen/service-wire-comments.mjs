@@ -39,7 +39,7 @@ export function locationError(node, name, reason) {
   return new Error(`schema/service-wire-v1.proto:${(node?.location?.span[0] ?? 0) + 1}: ${name}: ${reason}`);
 }
 
-function mergeRules(names, table, bad, selectRuntime) {
+function mergeRules(names, table, bad, selectRuntime, kind) {
   const result = {};
   const seen = new Set();
   for (const name of names) {
@@ -52,7 +52,13 @@ function mergeRules(names, table, bad, selectRuntime) {
       }
       bad(`unknown rule ${name}`);
     }
-    for (const [key, value] of Object.entries(table[name])) {
+    const { ruleByKind, ...config } = table[name];
+    if (ruleByKind) {
+      const rule = ruleByKind.get(kind);
+      if (!rule) bad(`rule ${name} kind ${limitsByName[config.rule].kind} does not fit annotation kind "${kind}"`);
+      config.rule = rule;
+    }
+    for (const [key, value] of Object.entries(config)) {
       if (key === 'checks' || key === 'structure' || key === 'constraints') {
         result[key] = [...(result[key] ?? []), ...value.map((entry) => ({ ...entry, ruleName: name }))];
       }
@@ -102,6 +108,7 @@ function annotations(node, subject, kind, visited, checkCitation) {
           : rules[1] === 'vector' ? node.repeated
           : !node.oneof && !node.repeated && kinds.get(rules[1])?.test(expected);
         if (!matches) bad(`annotation kind "${rules[1]}" does not fit ${node.type}`);
+        result.kind = rules[1];
       }
       set('rules', readNames(rules.at(-1)));
       continue;
@@ -166,7 +173,7 @@ export function readServiceWireAnnotations(desc) {
       if (a.rules.length) {
         result.fields[subject] = mergeRules(
           a.rules, fieldRules, (why) => { throw locationError(f, subject, why); },
-          (rule) => selectRuntime(rule, f, subject, null),
+          (rule) => selectRuntime(rule, f, subject, null), a.kind,
         );
       }
       if (contexts.length && f.oneof) {

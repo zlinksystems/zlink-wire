@@ -2,7 +2,7 @@
   "format": "protobuf-operation-boundaries-v2",
   "sourceGolden": "generated/fixtures/index.json#operationCases",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "protoSha256": "b84a848a2ee3332a2002aa522eab98a2c33325f996ad66798bf97cea7825010f",
   "canonical": [
     {
       "name": "boundary-integer-accept",
@@ -10,6 +10,30 @@
       "message": "DescriptorExtension",
       "framesHex": [
         "080110feffffffffffffffff011a00220032170a156672616d65776f726b2d736572766963652d763135380140014801500058006000"
+      ]
+    },
+    {
+      "name": "opaque-node-generation-high-bit",
+      "legacy": "new",
+      "message": "ActorRouteFence",
+      "framesHex": [
+        "0a0674617267657410ffffffffffffffff7f1a0364737421000000000000008028073008"
+      ]
+    },
+    {
+      "name": "opaque-node-generation-u64-max",
+      "legacy": "new",
+      "message": "ActorRouteFence",
+      "framesHex": [
+        "0a0674617267657410ffffffffffffffff7f1a0364737421ffffffffffffffff28073008"
+      ]
+    },
+    {
+      "name": "opaque-operation-id-u64-max",
+      "legacy": "new",
+      "message": "OperationId",
+      "framesHex": [
+        "09ffffffffffffffff10ffffffffffffffffff01"
       ]
     },
     {
@@ -97,6 +121,28 @@
       "rule": "application-version",
       "framesHex": [
         "080110011a00220032170a156672616d65776f726b2d736572766963652d763135380140014801500058006000"
+      ]
+    },
+    {
+      "name": "opaque-node-generation-zero",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ActorRouteFence",
+      "field": "targetNodeGeneration",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "0a0674617267657410ffffffffffffffff7f1a0364737428073008"
+      ]
+    },
+    {
+      "name": "bounded-object-generation-overflow",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ActorRouteFence",
+      "field": "actorObjectGeneration",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "0a0674617267657410808080808080808080011a0364737421010000000000000028073008"
       ]
     },
     {
