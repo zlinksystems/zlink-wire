@@ -18,6 +18,7 @@ type Msg = any;
 
 export const CONSTANTS = {"requiredCapability":"framework-service-v15","wireMajor":2,"joinRecoveryPacketName":"__zlink.actor.routed_join.recovery","joinRecoveryContentType":"application/x-zlink-actor-routed-join-recovery-v2","joinRelocationRecreateContentType":"application/vnd.zlink.actor-relocation.recreate","joinRelocationSnapshotContentType":"application/vnd.zlink.actor-relocation.snapshot"} as const;
 export const BOUNDS = {
+  maxSafeContextInteger: 9007199254740991,
   joinRelocationMetadataBytes: 262144,
   applicationPayloadAbsoluteBytes: 4294966774,
   signed64Max: 9223372036854775807n,
@@ -90,7 +91,8 @@ function payloadFrameError(c: ValidatorContext, policy: 'forbidden' | 'optional'
   if (frameCount === 2) {
     if (payloadBytes === undefined || !Number.isSafeInteger(payloadBytes) || payloadBytes < 0
         || payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
-        || (maxPayloadBytes !== undefined && (!Number.isSafeInteger(maxPayloadBytes) || maxPayloadBytes < 0 || payloadBytes > maxPayloadBytes))) {
+        || (maxPayloadBytes !== undefined && (!Number.isInteger(maxPayloadBytes) || maxPayloadBytes < 0
+            || maxPayloadBytes > BOUNDS.maxSafeContextInteger || payloadBytes > maxPayloadBytes))) {
       return fail("payload-frame-size", 'payloadBytes');
     }
   }
@@ -3222,16 +3224,16 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
   let record: Msg;
 
   function completeRecord() {
-    const parsed = parseRelocationAttachment(record, buffer, attachmentParsers, validation);
-    if ('rule' in parsed) return parsed;
     const header = record;
     const payload = buffer;
+    buffer = EMPTY;
+    const parsed = parseRelocationAttachment(header, payload, attachmentParsers, validation);
+    if ('rule' in parsed) return parsed;
     record = undefined;
     stage = 'prefix';
     headerLength = 0;
     prefixBytes = 0;
     offset = 0;
-    buffer = EMPTY;
     onRecord?.(header, payload, parsed.attachment);
     return null;
   }
@@ -3304,6 +3306,7 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
       if (error) return error;
     }
     if (hasExtraBytes) {
+      buffer = EMPTY;
       return error = stage === 'prefix' && prefixBytes === 0 && lastRank >= 0
         ? fail("relocation-stream-trailing-bytes", 'receivedBytes') : fail(sizeRule, 'receivedBytes');
     }
@@ -3312,7 +3315,10 @@ export function createRelocationStreamValidator(options: RelocationStreamOptions
 
   function finish(): ValidationError | null {
     if (error || finished) return error;
-    if (stage !== 'prefix' || prefixBytes !== 0) return error = fail("relocation-record-incomplete", 'record');
+    if (stage !== 'prefix' || prefixBytes !== 0) {
+      buffer = EMPTY;
+      return error = fail("relocation-record-incomplete", 'record');
+    }
     if (received !== declaredBytes) return error = fail(sizeRule, 'receivedBytes');
     if (lastRank < 0) return error = fail(orderRule, 'root');
     if (((crc ^ 0xffffffff) >>> 0) !== expectedCrc32c) return error = fail("relocation-stream-crc32c", 'crc32c');

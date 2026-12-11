@@ -9,6 +9,8 @@ const chunkLengthVarintBytes = Math.ceil(Math.log2(relocationChunkBytes + 1) / 7
 const relocationChunkBodyOverhead = 2 + uint32VarintBytes + chunkLengthVarintBytes;
 
 export const bounds = {
+  // Payload frame context must be representable as an exact TypeScript integer.
+  maxSafeContextInteger: Number.MAX_SAFE_INTEGER,
   joinRelocationMetadataBytes: 256 * 1024,
   "applicationPayloadAbsoluteBytes": 4294966774,
   "signed64Max": "9223372036854775807",
