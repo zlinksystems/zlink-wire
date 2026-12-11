@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Validator generator: annotated schema/service-wire-v1.proto + the rule catalog -> one IR -> per-language emitters.
 //
-//   node gen/generate-service-wire-validators.mjs --lang ts [--out <file>]   write generated validator
-//   node gen/generate-service-wire-validators.mjs --lang ts --check           fail when the checked-in output is stale
+//   node gen/generate-service-wire-validators.mjs --lang <language> [--out <file>]   write generated validator
+//   node gen/generate-service-wire-validators.mjs --lang <language> --check           fail when the checked-in output is stale
 //   node gen/generate-service-wire-validators.mjs --report                    IR summary + proto fields no rule mentions
 //
-// Extension points for other languages: add an entry to `emitters` (emit(ir, options) -> string, default output file).
+// Register each language with its filenames and an emitter returning one source string per file.
 // An emitter only translates accessors and the small rule vocabulary (see emit-typescript.mjs); it must not add rules.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,15 +14,28 @@ import { loadIr, unruledFields, defaultPaths } from './service-wire-ir.mjs';
 import { emitTypeScript } from './emit-typescript.mjs';
 import { repositoryRoot, generatedDirectory } from './paths.mjs';
 
+function registerEmitter(lang, filenames, emit) {
+  return {
+    files: filenames.map((name) => path.join(generatedDirectory, 'validators', lang, name)),
+    emit,
+  };
+}
+
 export const emitters = {
-  ts: { emit: emitTypeScript, file: path.join(generatedDirectory, 'validators', 'ts', 'service_wire_validator.generated.ts') },
+  ts: registerEmitter('ts', ['service_wire_validator.generated.ts'], (ir) => [emitTypeScript(ir)]),
 };
 
 export function generate(lang, paths = defaultPaths(repositoryRoot)) {
-  const e = emitters[lang];
-  if (!e) throw new Error(`no emitter for "${lang}" (have: ${Object.keys(emitters).join(', ')})`);
+  if (!Object.hasOwn(emitters, lang)) {
+    throw new Error(`no emitter for "${lang}" (have: ${Object.keys(emitters).join(', ')})`);
+  }
+  const { emit, files } = emitters[lang];
   const ir = loadIr(paths);
-  return { ir, text: e.emit(ir), file: e.file };
+  const sources = emit(ir);
+  if (sources.length !== files.length) throw new Error(`${lang}: emitter output count differs from the manifest`);
+  const outputs = files.map((file, i) => ({ file, text: sources[i] }));
+  // Keep the single-file result used by the golden generator.
+  return { ir, outputs, ...(outputs.length === 1 ? outputs[0] : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -35,15 +48,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`proto fields with no rule entry (non-message): ${unruledFields(ir).join(', ') || 'none'}`);
   } else {
     const lang = opt('lang') ?? 'ts';
-    const { text, file } = generate(lang);
-    const target = opt('out') ?? file;
-    if (args.includes('--check')) {
-      if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text) { console.error(`stale: ${path.relative(repositoryRoot, target)} (run without --check)`); process.exit(1); }
-      console.log(`up to date: ${path.relative(repositoryRoot, target)}`);
-    } else {
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, text);
-      console.log(`wrote ${path.relative(repositoryRoot, target)} (${text.split('\n').length} lines)`);
+    const { outputs } = generate(lang);
+    const out = opt('out');
+    if (out !== null && outputs.length !== 1) throw new Error('--out requires a single-file emitter');
+    for (const { file, text } of outputs) {
+      const target = out ?? file;
+      const relative = path.relative(repositoryRoot, target);
+      if (args.includes('--check')) {
+        if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text) {
+          console.error(`stale: ${relative} (run without --check)`);
+          process.exitCode = 1;
+        } else {
+          console.log(`up to date: ${relative}`);
+        }
+      } else {
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, text);
+        console.log(`wrote ${relative} (${text.trimEnd().split('\n').length} lines)`);
+      }
     }
   }
 }

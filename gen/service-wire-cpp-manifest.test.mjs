@@ -47,9 +47,12 @@ test("a command domain named like a reserved group is rejected", () => {
   assert.throws(() => cppCodecGroupNames({ commands: [{ domain: "formats" }] }), /reserved C\+\+ codec group/);
 });
 
-test("manifest runs the TypeScript validator as an independent producer", async () => {
+test("manifest runs each validator emitter as an independent producer", async () => {
   const { emitters } = await import("./generate-service-wire-validators.mjs");
-  const entry = serviceWireOutputManifest.generators.find(({ id }) => id === "validators");
-  assert.deepEqual(entry.standaloneArgs, ["--lang", "ts"]);
-  assert.deepEqual(entry.outputs.map((file) => path.resolve(repositoryRoot, file)), [emitters.ts.file]);
+  const entries = serviceWireOutputManifest.generators.filter(({ id }) => id.startsWith("validators-"));
+  assert.deepEqual(entries.map(({ standaloneArgs, outputs }) => ({
+    standaloneArgs, files: outputs.map((file) => path.resolve(repositoryRoot, file)),
+  })), Object.entries(emitters).map(([lang, { files }]) => ({
+    standaloneArgs: ["--lang", lang], files,
+  })));
 });
