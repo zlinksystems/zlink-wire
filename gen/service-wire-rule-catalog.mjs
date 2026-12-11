@@ -7,6 +7,9 @@ const uint32VarintBytes = Math.ceil(32 / 7);
 // RelocationDataChunkV2 has two one-byte tags, a uint32 order and a bounded bytes length.
 const chunkLengthVarintBytes = Math.ceil(Math.log2(relocationChunkBytes + 1) / 7);
 const relocationChunkBodyOverhead = 2 + uint32VarintBytes + chunkLengthVarintBytes;
+const ownerLeaseFiveSecondsMs = 5000;
+const ownerLeaseTtlMs = 30000;
+const ownerLeaseRenewTimeoutMs = 3000;
 
 export const bounds = {
   // Payload frame context must be representable as an exact TypeScript integer.
@@ -431,7 +434,7 @@ export const runtimeRules = {
   "transport-admission-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#admission-procedure", "tuple": [{"$constant": "requiredCapability"}]},
   "frozen-record-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
   "durable-operation-identity-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#11-request-terminal-identity", "tuple": []},
-  "owner-lease-timing-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#5-execution-rights-and-admission-during-a-store-outage", "tuple": [5000, 15000, 3000, 5000]},
+  "owner-lease-timing-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#5-execution-rights-and-admission-during-a-store-outage", "tuple": [ownerLeaseFiveSecondsMs, ownerLeaseTtlMs, ownerLeaseRenewTimeoutMs, ownerLeaseFiveSecondsMs]},
   "local-creation-publication-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#7-creating-an-actor-or-user-spot", "tuple": []},
   "contract-amendment-limit-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/01-location-runtime.en.md#4-finding-running-nodes-and-their-capabilities", "tuple": []},
   "actor-retire-membership-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#45-only-the-prepared-target-changes-the-location-store", "tuple": []},
