@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test *.test.mjs && node validate-service-wire-schema.mjs --self-test && node generate-service-wire-codecs.mjs --check && node verify-service-wire-decoder-fixtures.mjs && node golden-v2/generate.mjs --check",
     "conformance:cpp": "node conformance-cpp.mjs",
+    "conformance:java": "node conformance-java.mjs",
     "validators": "node generate-service-wire-validators.mjs --lang ts --check && node --test service-wire-validators.test.mjs"
   },
   "dependencies": {

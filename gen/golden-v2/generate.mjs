@@ -21,6 +21,7 @@ const protoPath = path.resolve(opt("--proto", path.join(here, "../../schema/serv
 const casesPath = path.resolve(opt("--cases", path.join(here, "cases.json")));
 const outDir = path.resolve(opt("--out", path.join(here, "../../golden")));
 const check = args.includes("--check");
+const printValidatorRejects = args.includes("--print-validator-rejects");
 const PKG = "zlink.framework.service.v1";
 
 const require = createRequire(path.join(here, "package.json"));
@@ -295,10 +296,13 @@ const attachmentParsers = {
   },
 };
 
-function checkValidator(error, rule, id, field) {
+function checkValidator(error, rule, id, field, reportId = id) {
   assert.equal(error?.rule ?? null, rule ?? null, `${id}: validator rule (field ${error?.field ?? "none"})`);
   if (field !== undefined) assert.equal(error?.field, field, `${id}: validator field`);
-  if (rule) verifiedRejects++;
+  if (rule) {
+    verifiedRejects++;
+    if (printValidatorRejects) console.log("rule " + JSON.stringify([reportId, error.rule, error.field]));
+  }
   else verifiedCanonical++;
 }
 
@@ -376,7 +380,8 @@ function streamRejects(faults, { rootRecord, stream, encoded }, id) {
     let headersParsed = 0;
     const reader = relocationReader(declaredBytes, expectedCrc32c, () => { headersParsed++; });
     const error = reader.push(bytes) ?? reader.finish();
-    checkValidator(error, rule, `${id}/${name}`);
+    const file = id.slice(0, id.indexOf("/"));
+    checkValidator(error, rule, `${id}/${name}`, undefined, `${file}/${name}`);
     if (fault === "payload-limit") assert.equal(headersParsed, 2, `${id}/${name}: root and snapshot header parsed`);
     if (fault === "envelope-limit") assert.equal(headersParsed, 0, `${id}/${name}: declaration rejected before parsing`);
     return { name, legacy: legacy ?? `reject.${name}`, layer: "relocation-stream", rule, declaredBytes, expectedCrc32c, streamHex: hex(bytes) };
