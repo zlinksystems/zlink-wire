@@ -11,6 +11,7 @@ import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 import { emitTypeScript } from './emit-typescript.mjs';
 import { repositoryRoot } from './paths.mjs';
 import { encodeFixture, protobufFixture, verifyZljrV2 } from './zljr-v2-fixture.mjs';
+import { runtimeRules } from './service-wire-rule-catalog.mjs';
 
 const ir = loadIr(defaultPaths(repositoryRoot));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-validator-test-'));
@@ -552,6 +553,14 @@ test('runtime rules export literal tuples, each with a normative owner in the IR
   assert.deepEqual(V.RUNTIME_RULES['complete-message-bound-integrity'], ['ServiceRecord', 0, 4294967295]);
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'terminal-failure-integrity'), false);
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'failed-send-admission-retries-asynchronously-by-exact-retired-identity'), false);
+});
+
+// Pinned to zlink spec 01-location-runtime.en.md §5 defaults table (renew interval 5 s, owner lease TTL 30 s,
+// renew timeout 3 s, fencing margin 5 s); the spec lives in the zlink repository, not here.
+test('owner lease timing tuple follows the normative Location Runtime defaults', () => {
+  const expected = [5000, 30000, 3000, 5000];
+  assert.deepEqual(runtimeRules['owner-lease-timing-integrity'].tuple, expected);
+  assert.deepEqual(V.RUNTIME_RULES['owner-lease-timing-integrity'], ['ServiceRecord', ...expected]);
 });
 
 test('ZLJR case 15 round-trips the pinned v1 recovery fields through header and attachment', () => {

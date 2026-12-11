@@ -167,7 +167,7 @@ inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_34{std::int64_t{42
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_35{std::string_view{"ServiceAdmission"}, std::string_view{"framework-service-v15"}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_36{std::string_view{"FrozenRecord"}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_37{std::string_view{"OperationId"}};
-inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_38{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{15000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
+inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_38{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{30000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_39{std::string_view{"ServiceRecord"}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_40{std::string_view{"ServiceRecord"}};
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_41{std::int64_t{29LL}, std::string_view{"actorLeft"}};

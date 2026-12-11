@@ -119,7 +119,7 @@ internal static class ServiceWireValidator
         new("transport-admission-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceAdmission"), new("framework-service-v15")])),
         new("frozen-record-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("FrozenRecord")])),
         new("durable-operation-identity-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("OperationId")])),
-        new("owner-lease-timing-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord"), new(5000), new(15000), new(3000), new(5000)])),
+        new("owner-lease-timing-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord"), new(5000), new(30000), new(3000), new(5000)])),
         new("local-creation-publication-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord")])),
         new("contract-amendment-limit-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord")])),
         new("actor-retire-membership-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(29), new("actorLeft")])),

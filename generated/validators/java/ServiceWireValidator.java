@@ -102,7 +102,7 @@ public final class ServiceWireValidator {
         new RuntimeRule("transport-admission-integrity", List.of("ServiceAdmission", "framework-service-v15")),
         new RuntimeRule("frozen-record-integrity", List.of("FrozenRecord")),
         new RuntimeRule("durable-operation-identity-integrity", List.of("OperationId")),
-        new RuntimeRule("owner-lease-timing-integrity", List.of("ServiceRecord", 5000L, 15000L, 3000L, 5000L)),
+        new RuntimeRule("owner-lease-timing-integrity", List.of("ServiceRecord", 5000L, 30000L, 3000L, 5000L)),
         new RuntimeRule("local-creation-publication-integrity", List.of("ServiceRecord")),
         new RuntimeRule("contract-amendment-limit-integrity", List.of("ServiceRecord")),
         new RuntimeRule("actor-retire-membership-integrity", List.of(29L, "actorLeft")),

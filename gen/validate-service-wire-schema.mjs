@@ -1620,7 +1620,7 @@ function validateSemanticConstraints(constraints, contexts, fail) {
     }],
     ["owner-lease-timing-integrity", {
       renewIntervalMs: 5000,
-      ttlMs: 15000,
+      ttlMs: 30000,
       renewTimeoutMs: 3000,
       fencingMarginMs: 5000,
       startupRelation: "max-renewInterval-renewTimeout-plus-renewTimeout-strictly-less-than-ttl-minus-fencingMargin",
@@ -7972,7 +7972,7 @@ function runSelfTests(schema) {
         (entry) => entry.kind === "owner-lease-timing-integrity",
       );
       constraint.renewIntervalMs = 1000;
-      constraint.renewTimeoutMs = 8000;
+      constraint.renewTimeoutMs = 13000;
     }, "max(renew interval, renew timeout)"],
     ["obsolete weight maximum", (candidate) => {
       candidate.bounds.find((entry) => entry.name === "weightMax").value = 100;

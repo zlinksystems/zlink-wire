@@ -66,7 +66,7 @@ test("lease timeout longer than interval fails the timing relation itself", () =
   const candidate = structuredClone(schema);
   const lease = candidate.semanticConstraints.find((entry) => entry.kind === "owner-lease-timing-integrity");
   lease.renewIntervalMs = 1000;
-  lease.renewTimeoutMs = 8000;
+  lease.renewTimeoutMs = 13000;
   assert.throws(() => validateSchema(candidate), (error) =>
     error instanceof SchemaValidationError
     && error.errors.some((message) => message.includes("max(renew interval, renew timeout)")));
