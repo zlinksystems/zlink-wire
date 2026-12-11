@@ -182,7 +182,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
       const a = `m.${js(f.name)}`, path = S(js(f.name));
       const inOneof = !!f.oneof;
       // presence
-      if (f.required && !inOneof) p(`if (${a} == null) return fail('required', ${path});`);
+      if (f.required && !inOneof) p(`if (${a} == null) return fail('${f.ruleNames.required}', ${path});`);
       if (f.const !== undefined) p(`if ((${a} ?? ${isBig(f) ? '0n' : '0'}) !== ${lit(f.const, isBig(f))}) return fail(${S(f.ruleNames.const)}, ${path});`);
       if (f.closedEnum && f.const === undefined) p(`if (${f.optional ? a + ' != null && ' : ''}!E_${f.typeEnum.split('.').pop()}.has(${a} ?? 0)) return fail(${S(f.closedEnum.ruleName)}, ${path});`);
       if (f.kind === 'message') {
@@ -248,7 +248,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
       const { result, failure, payload, success, noCode, pairing } = m.terminal;
       const value = `m.${js(result)}`;
       const code = `m.${js(failure)}`;
-      const rule = 'terminal-failure-integrity';
+      const rule = m.terminal.ruleName;
       const codeAbsent = noCode.map((n) => `${value} === ${n}`).join(' || ');
       p(`if (${codeAbsent}) {`);
       p(`  if (${code} != null) return fail(${S(rule)}, ${S(js(failure))});`);
@@ -268,13 +268,13 @@ function keyString(parts: any[], c: ValidatorContext): string {
       p(`{ const e = payloadFrameError(c, ${S(policy)}, ${present}, ${S(field)}); if (e) return e; }`);
     } else if (m.payload?.kind === 'inline') {
       const d = `m.${js(m.payload.descriptor)}`, b = `m.${js(m.payload.bytes)}`;
-      p(`if ((${d} != null) !== (${b} != null)) return fail('payload-descriptor-inline', ${S(js(m.payload.bytes))});`);
+      p(`if ((${d} != null) !== (${b} != null)) return fail('${m.payload.name}', ${S(js(m.payload.bytes))});`);
     }
     // message-level constraints
     for (const cst of m.constraints) {
       if (cst.kind === 'not-both-zero') {
         const nums = m.fields.filter((f) => f.kind === 'scalar' && f.type !== 'string' && f.type !== 'bytes' && f.type !== 'bool');
-        p(`if (${nums.map((f) => `(m.${js(f.name)} ?? 0) == 0`).join(' && ')}) return fail('not-both-zero', '');`);
+        p(`if (${nums.map((f) => `(m.${js(f.name)} ?? 0) == 0`).join(' && ')}) return fail('${cst.ruleName}', '');`);
       } else if (cst.kind.endsWith('-shape') || cst.kind === 'existing-has-no-application-payload') {
         p(...[condCode(m, cst)]);
       } else throw new Error(`${m.name}: unsupported constraint ${cst.kind}`);

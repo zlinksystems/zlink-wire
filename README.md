@@ -27,6 +27,26 @@ npm ci --ignore-scripts
 npm test
 ```
 
+서비스 와이어 validator는 같은 protobuf 주석과 규칙 catalog에서 생성한다. `--lang`에는 `ts` 또는 `cpp`를 지정한다.
+
+```sh
+node gen/generate-service-wire-validators.mjs --lang cpp
+node gen/generate-service-wire-validators.mjs --lang cpp --check
+npm --prefix gen run conformance:cpp
+```
+
+`npm test`는 두 언어의 생성물과 manifest를 확인한다. C++ conformance는 별도 명령이며 C++20 컴파일러,
+`protoc`, 일치하는 protobuf C++ 개발 헤더와 라이브러리(`pkg-config protobuf`), 시험에서 JSON을 읽는
+`nlohmann/json.hpp`가 필요하다. 컴파일러와 protoc는 각각 `CXX`와 `PROTOC`로 지정할 수 있다.
+이 시험은 `golden/*-v2.json`의 protobuf, durable envelope, relocation stream, UTF-8·metadata 경계를 검증하고,
+runtime 소유 fixture의 목록과 checksum 벡터도 확인한다.
+
+C++ 런타임은 `generated/validators/cpp/`의 헤더와 소스를 `service-wire-v1.proto`에서 protoc가 생성한
+C++ 메시지와 함께 빌드한다. `zlink::framework::runtime::protocol::service_wire::validate`는 각 protobuf 타입의
+오버로드에서 성공 시 `std::nullopt`, 실패 시 `rule`과 `field.view()`를 반환한다. 메시지 검사와 durable
+envelope 검사는 호출자 저장소를 사용한다. relocation stream은 일반 protobuf 파서로 헤더와 첨부를 읽으며,
+분할 payload와 saved-work 순서 키를 위한 메모리 리소스를 호출자가 제공할 수 있다.
+
 ## 초안 상태
 
 - 원본의 Runtime 복사본 경로(`languages/node/...`)는 이 저장소 밖이므로 manifest에서 제거하거나 `generated/node/runtime-copy/`로 옮겼다.

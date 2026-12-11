@@ -270,7 +270,7 @@ export function loadIr({ protoFile }) {
       if (uncovered.length || Object.keys(pairing).length !== failure.closedEnum.values.length - 1) {
         throw locationError(msgs.get(m.name), m.name, 'terminal mapping must cover the declared results and failure codes');
       }
-      m.terminal = { result: t.result, failure: t.failure, payload, success: enumNumber(m, result, t.success), noCode, pairing };
+      m.terminal = { ruleName: mr.ruleNames.terminal, result: t.result, failure: t.failure, payload, success: enumNumber(m, result, t.success), noCode, pairing };
     }
     for (const f of m.fields) {
       for (const constraint of f.constraints) {
