@@ -127,7 +127,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
 
 const E_RejectReason = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 const E_RequestTerminalResult = new Set<number>([1, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);
-const E_FrameworkErrorCode = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
+const E_FrameworkErrorCode = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 34, 35, 36]);
 const E_RelocationRole = new Set<number>([2, 3, 4]);
 const E_InstanceOperationKind = new Set<number>([2, 3]);
 const E_SessionSealResult = new Set<number>([2, 3]);
@@ -137,13 +137,13 @@ const E_RelocationPolicyKind = new Set<number>([1, 2, 3]);
 const E_RuntimeState = new Set<number>([1, 2, 3, 4, 5]);
 const E_ObjectRole = new Set<number>([1, 2, 3]);
 const E_ClientServerDirection = new Set<number>([2]);
-const E_RelocationPhase = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+const E_RelocationPhase = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10]);
 const E_UserSpotCreateResult = new Set<number>([2, 3, 4]);
-const E_MeshOperationKind = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+const E_MeshOperationKind = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
 const E_TimerOverrunPolicyKind = new Set<number>([2, 3, 4]);
 
 // -- message validators -------------------------------------------------------------------------
-const TERMINAL_RESULTS = {"1":103,"2":106,"3":108,"4":108,"5":106,"6":103,"7":108,"8":103,"9":103,"10":103,"11":103,"12":105,"13":106,"14":103,"15":107,"16":105,"17":106,"18":107,"19":106,"20":106,"21":108,"22":107,"23":108,"24":108,"25":106} as const;
+const TERMINAL_RESULTS = {"2":103,"3":106,"4":108,"5":108,"6":106,"7":103,"8":108,"9":103,"10":103,"11":103,"12":103,"13":105,"14":106,"15":103,"16":107,"17":105,"18":106,"19":107,"20":106,"21":106,"22":108,"23":107,"34":108,"35":108,"36":106} as const;
 function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.hello != null) { const e = v_Hello(m.hello, c); if (e !== null) return at(e, "hello"); }
   if (m.admit != null) { const e = v_Admit(m.admit, c); if (e !== null) return at(e, "admit"); }
@@ -2084,14 +2084,14 @@ function v_RequestSpecificTail(m: Msg, c: ValidatorContext, cv?: { [name: string
     if (n !== 1) return fail("request-specific-tail", "selectedCase");
     if (cv?.originalOperationKind === undefined || !E_MeshOperationKind.has(cv.originalOperationKind)) return fail("request-specific-tail", "originalOperationKind");
     if (cv?.terminalResult === undefined || !E_RequestTerminalResult.has(cv.terminalResult)) return fail("request-specific-tail", "terminalResult");
-    if (m.case_1 != null && (!(cv.originalOperationKind === 5 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_1");
-    if (m.case_2 != null && (!(cv.originalOperationKind === 7 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_2");
-    if (m.case_3 != null && (!(cv.originalOperationKind === 9 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_3");
-    if (m.case_4 != null && (!(cv.originalOperationKind === 9 && cv.terminalResult === 107))) return fail("request-specific-tail", "case_4");
-    if (m.case_5 != null && (!(cv.originalOperationKind === 13 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_5");
-    if (m.case_6 != null && (!(cv.originalOperationKind === 14 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_6");
-    if (m.case_7 != null && (!(cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_7");
-    if (m.otherwiseCase != null && ((cv.originalOperationKind === 5 && cv.terminalResult === 1) || (cv.originalOperationKind === 7 && cv.terminalResult === 1) || (cv.originalOperationKind === 9 && cv.terminalResult === 1) || (cv.originalOperationKind === 9 && cv.terminalResult === 107) || (cv.originalOperationKind === 13 && cv.terminalResult === 1) || (cv.originalOperationKind === 14 && cv.terminalResult === 1) || (cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "otherwiseCase");
+    if (m.case_1 != null && (!(cv.originalOperationKind === 6 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_1");
+    if (m.case_2 != null && (!(cv.originalOperationKind === 8 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_2");
+    if (m.case_3 != null && (!(cv.originalOperationKind === 10 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_3");
+    if (m.case_4 != null && (!(cv.originalOperationKind === 10 && cv.terminalResult === 107))) return fail("request-specific-tail", "case_4");
+    if (m.case_5 != null && (!(cv.originalOperationKind === 14 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_5");
+    if (m.case_6 != null && (!(cv.originalOperationKind === 15 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_6");
+    if (m.case_7 != null && (!(cv.originalOperationKind === 16 && cv.terminalResult === 1))) return fail("request-specific-tail", "case_7");
+    if (m.otherwiseCase != null && ((cv.originalOperationKind === 6 && cv.terminalResult === 1) || (cv.originalOperationKind === 8 && cv.terminalResult === 1) || (cv.originalOperationKind === 10 && cv.terminalResult === 1) || (cv.originalOperationKind === 10 && cv.terminalResult === 107) || (cv.originalOperationKind === 14 && cv.terminalResult === 1) || (cv.originalOperationKind === 15 && cv.terminalResult === 1) || (cv.originalOperationKind === 16 && cv.terminalResult === 1))) return fail("request-specific-tail", "otherwiseCase");
   }
   return null;
 }
@@ -2564,12 +2564,12 @@ function v_FrozenReplyRoute(m: Msg, c: ValidatorContext, cv?: { [name: string]: 
   { const n = (m.case_1 != null ? 1 : 0) + (m.case_2 != null ? 1 : 0) + (m.case_3 != null ? 1 : 0) + (m.case_4 != null ? 1 : 0) + (m.case_5 != null ? 1 : 0) + (m.otherwiseCase != null ? 1 : 0);
     if (n !== 1) return fail("frozen-reply-route", "selectedCase");
     if (cv?.originalOperationKind === undefined || !E_MeshOperationKind.has(cv.originalOperationKind)) return fail("frozen-reply-route", "originalOperationKind");
-    if (m.case_1 != null && (!(cv.originalOperationKind === 1))) return fail("frozen-reply-route", "case_1");
-    if (m.case_2 != null && (!(cv.originalOperationKind === 2))) return fail("frozen-reply-route", "case_2");
-    if (m.case_3 != null && (!(cv.originalOperationKind === 3))) return fail("frozen-reply-route", "case_3");
-    if (m.case_4 != null && (!(cv.originalOperationKind === 4))) return fail("frozen-reply-route", "case_4");
-    if (m.case_5 != null && (!(cv.originalOperationKind === 12))) return fail("frozen-reply-route", "case_5");
-    if (m.otherwiseCase != null && ((cv.originalOperationKind === 1) || (cv.originalOperationKind === 2) || (cv.originalOperationKind === 3) || (cv.originalOperationKind === 4) || (cv.originalOperationKind === 12))) return fail("frozen-reply-route", "otherwiseCase");
+    if (m.case_1 != null && (!(cv.originalOperationKind === 2))) return fail("frozen-reply-route", "case_1");
+    if (m.case_2 != null && (!(cv.originalOperationKind === 3))) return fail("frozen-reply-route", "case_2");
+    if (m.case_3 != null && (!(cv.originalOperationKind === 4))) return fail("frozen-reply-route", "case_3");
+    if (m.case_4 != null && (!(cv.originalOperationKind === 5))) return fail("frozen-reply-route", "case_4");
+    if (m.case_5 != null && (!(cv.originalOperationKind === 13))) return fail("frozen-reply-route", "case_5");
+    if (m.otherwiseCase != null && ((cv.originalOperationKind === 2) || (cv.originalOperationKind === 3) || (cv.originalOperationKind === 4) || (cv.originalOperationKind === 5) || (cv.originalOperationKind === 13))) return fail("frozen-reply-route", "otherwiseCase");
   }
   return null;
 }
@@ -2618,21 +2618,21 @@ function v_FrozenRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.body == null) return fail('required', "body");
   if (m.body != null) { const e = v_FrozenRecordBody(m.body, c); if (e !== null) return at(e, "body"); }
   if (m.body?.case_1 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_2 != null && !((m.operationKind === 1 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_2 != null && !((m.operationKind === 2 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_3 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_4 != null && !((m.operationKind === 2 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_4 != null && !((m.operationKind === 3 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_5 != null && !((m.operationKind == null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_6 != null && !((m.operationKind === 3 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_6 != null && !((m.operationKind === 4 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_7 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_9 != null && !((m.operationKind == null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_10 != null && !((m.operationKind === 4 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_10 != null && !((m.operationKind === 5 && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_12 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_13 != null && !((m.operationKind == null && m.operationId == null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_8 != null && !(((m.operationKind == null && m.operationId == null) || ((m.operationKind === 7 || m.operationKind === 8 || m.operationKind === 6) && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
+  if (m.body?.case_8 != null && !(((m.operationKind == null && m.operationId == null) || ((m.operationKind === 8 || m.operationKind === 9 || m.operationKind === 7) && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
   if (m.body?.case_11 != null && !((m.operationKind != null && m.operationId != null))) return fail("frozen-record-operation-shape", "operationId");
-  if (m.body?.case_14 != null && !(((m.body?.case_14?.operationKind === 2 && m.operationKind == null && m.operationId == null) || (m.body?.case_14?.operationKind === 3 && m.operationKind === 12 && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
-  if ((m.operationKind === 1 || m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 12) && !(m.replyRoute != null)) return fail("frozen-record-operation-shape", "replyRoute");
-  if (!((m.operationKind === 1 || m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 12)) && !(m.replyRoute == null)) return fail("frozen-record-operation-shape", "replyRoute");
+  if (m.body?.case_14 != null && !(((m.body?.case_14?.operationKind === 2 && m.operationKind == null && m.operationId == null) || (m.body?.case_14?.operationKind === 3 && m.operationKind === 13 && m.operationId != null)))) return fail("frozen-record-operation-shape", "operationId");
+  if ((m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 5 || m.operationKind === 13) && !(m.replyRoute != null)) return fail("frozen-record-operation-shape", "replyRoute");
+  if (!((m.operationKind === 2 || m.operationKind === 3 || m.operationKind === 4 || m.operationKind === 5 || m.operationKind === 13)) && !(m.replyRoute == null)) return fail("frozen-record-operation-shape", "replyRoute");
   if ((m.body?.case_8 != null || m.body?.case_11 != null || m.body?.case_12 != null || m.body?.case_13 != null) && !((m.source?.case_1 != null && m.metadata == null))) return fail("frozen-record-operation-shape", "source");
   if (m.body?.joinRelocationSavedWork != null && !((m.source?.case_1 != null && m.metadata == null && m.operationId == null && m.replyRoute == null && m.operationKind == null))) return fail("join-relocation-frozen-shape", "body.joinRelocationSavedWork");
   return null;
@@ -3025,7 +3025,7 @@ export const validators = {
   "ActorControlData.Case4": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case4(m, c ?? {}),
   "ActorControlData.Case5": (m: Msg, c: ValidatorContext = {}) => v_ActorControlData_Case5(m, c ?? {}),
   "RelocationControlData": (m: Msg, c: ValidatorContext = {}) => v_RelocationControlData(m, c ?? {}),
-  "RequestSpecificTail": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15; terminalResult: 1 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 110 | 111 | 112 | 113 | 114 } }) => v_RequestSpecificTail(m, c ?? {}, c?.contexts),
+  "RequestSpecificTail": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16; terminalResult: 1 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 110 | 111 | 112 | 113 | 114 } }) => v_RequestSpecificTail(m, c ?? {}, c?.contexts),
   "RequestSpecificTail.Case1": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case1(m, c ?? {}),
   "RequestSpecificTail.Case2": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case2(m, c ?? {}),
   "RequestSpecificTail.Case3": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case3(m, c ?? {}),
@@ -3057,7 +3057,7 @@ export const validators = {
   "FrozenSourceIdentity.Case2": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case2(m, c ?? {}),
   "FrozenSourceIdentity.Case3": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case3(m, c ?? {}),
   "FrozenSourceIdentity.Case4": (m: Msg, c: ValidatorContext = {}) => v_FrozenSourceIdentity_Case4(m, c ?? {}),
-  "FrozenReplyRoute": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 } }) => v_FrozenReplyRoute(m, c ?? {}, c?.contexts),
+  "FrozenReplyRoute": (m: Msg, c: ValidatorContext & { contexts: { originalOperationKind: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 } }) => v_FrozenReplyRoute(m, c ?? {}, c?.contexts),
   "FrozenReplyRoute.Case1": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case1(m, c ?? {}),
   "FrozenReplyRoute.Case2": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case2(m, c ?? {}),
   "FrozenReplyRoute.Case3": (m: Msg, c: ValidatorContext = {}) => v_FrozenReplyRoute_Case3(m, c ?? {}),

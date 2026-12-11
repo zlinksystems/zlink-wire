@@ -183,10 +183,10 @@ test('nested paths and enclosing-field oneof contexts (FrozenRecord.replyRoute m
   assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null, JSON.stringify(V.validators.FrozenRecord(s.obj, s.ctx)));
   s.obj.body = { case_2: { payloadDescriptor: s.obj.body.case_1.payloadDescriptor } };
   s.obj.operationId = { high: 1n, low: 0n };
-  s.obj.operationKind = 1;
+  s.obj.operationKind = 2;
   s.obj.replyRoute = { case_1: { replyRouteId: 1n } };
   assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null);
-  s.obj.operationKind = 2;
+  s.obj.operationKind = 3;
   const e = V.validators.FrozenRecord(s.obj, s.ctx);
   assert.equal(e?.rule, 'frozen-reply-route');
   assert.equal(e?.field, 'replyRoute.case_1');
@@ -279,15 +279,15 @@ test('fatal UTF-8 callback preserves replacement character and BOM from wire', (
 
 test('contextual oneofs require declared context even at standalone entry points', () => {
   const route = { case_1: { replyRouteId: 1n } };
-  for (const originalOperationKind of [undefined, 0, 999, 2]) {
+  for (const originalOperationKind of [undefined, 0, 999, 3]) {
     assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind } })?.rule, 'frozen-reply-route');
   }
   assert.equal(V.validators.FrozenReplyRoute(route)?.rule, 'frozen-reply-route');
-  assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind: 1 } }), null);
-  for (const originalOperationKind of [undefined, 999, 5]) {
+  assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind: 2 } }), null);
+  for (const originalOperationKind of [undefined, 999, 6]) {
     assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind, terminalResult: 1 } })?.rule, 'request-specific-tail');
   }
-  assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 1, terminalResult: 1 } }), null);
+  assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 2, terminalResult: 1 } }), null);
 });
 
 test('counts and sorting apply to the annotated repeated field under a different name', async () => {
@@ -350,7 +350,7 @@ const relocationGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-
 
 test('terminal pairs use exact failure codes and no-code results require absence', () => {
   const tail = { otherwiseCase: {} };
-  const ctx = { frameCount: 1, contexts: { originalOperationKind: 1 } };
+  const ctx = { frameCount: 1, contexts: { originalOperationKind: 2 } };
   for (const { result, failure, accept } of relocationGolden.terminalPairs) {
     const reply = { correlation: 1n, terminalResult: result, tail };
     if (failure !== null) reply.failureCode = failure;
@@ -358,7 +358,7 @@ test('terminal pairs use exact failure codes and no-code results require absence
     assert.equal(V.validators['FrozenRecordBody.Case11'](reply) === null, accept);
     assert.equal(V.validators.RelocationControlData({ ...sample('RelocationControlData').obj, ...reply }) === null, accept);
   }
-  assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 25, tail, payloadDescriptor },
+  assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 36, tail, payloadDescriptor },
     { ...ctx, frameCount: 2, payloadBytes: 0 })?.rule, 'terminal-failure-integrity');
   const failed = sample('RelocationFailed');
   assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 26 }, failed.ctx)?.rule, 'framework-error-code');

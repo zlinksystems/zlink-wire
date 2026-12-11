@@ -24,7 +24,7 @@
     },
     {
       "result": 1,
-      "failure": 1,
+      "failure": 2,
       "accept": false
     },
     {
@@ -39,17 +39,17 @@
     },
     {
       "result": 103,
-      "failure": 1,
+      "failure": 2,
       "accept": true
     },
     {
       "result": 107,
-      "failure": 1,
+      "failure": 2,
       "accept": false
     },
     {
       "result": 106,
-      "failure": 25,
+      "failure": 36,
       "accept": true
     }
   ]

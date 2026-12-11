@@ -9,6 +9,18 @@ import { repositoryRoot } from './paths.mjs';
 
 const source = fs.readFileSync(defaultPaths(repositoryRoot).protoFile, 'utf8');
 
+function assertEnumSourceNumbers(proto) {
+  for (const match of proto.matchAll(/^enum (\w+) \{([\s\S]*?)^}/gm)) {
+    const [, name, body] = match;
+    for (const line of body.split('\n')) {
+      const value = line.match(/^\s*(\w+)\s*=\s*(\d+)\s*;\s*\/\/ source (\d+)\s*$/);
+      if (value && Number(value[2]) !== Number(value[3]) + 1) {
+        throw new Error(`${name}.${value[1]} must equal source ${value[3]} + 1`);
+      }
+    }
+  }
+}
+
 function fixture(t, edit) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'service-wire-comments-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -77,9 +89,17 @@ test('first protobuf schema numbers fields densely and reserves only command IDs
   for (const name of ['RelocationPhase', 'MeshOperationKind', 'FrameworkErrorCode']) {
     const { values } = ir.enums.get(ir.package + '.' + name);
     assert.match(values[0].name, /_UNSPECIFIED$/);
-    assert.deepEqual(values.map((value) => value.number), values.map((_, index) => index), name);
   }
   for (const match of source.matchAll(/^message (\w+) \{[\s\S]*?^}|^enum (\w+) \{[\s\S]*?^}/gm)) {
     if (match[1] !== 'ServiceRecord') assert.doesNotMatch(match[0], /^\s*reserved\s/m, match[1] ?? match[2]);
   }
+});
+
+test('every annotated enum value is source + 1 and rejects a mismatch', () => {
+  assert.doesNotThrow(() => assertEnumSourceNumbers(source));
+  const invalid = source.replace(
+    'RELOCATION_PHASE_PREPARING = 2; // source 1',
+    'RELOCATION_PHASE_PREPARING = 1; // source 1',
+  );
+  assert.throws(() => assertEnumSourceNumbers(invalid), /RelocationPhase\.RELOCATION_PHASE_PREPARING must equal source 1 \+ 1/);
 });
