@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test *.test.mjs && node validate-service-wire-schema.mjs --self-test && node generate-service-wire-codecs.mjs --check && node verify-service-wire-decoder-fixtures.mjs"
+    "test": "node --test *.test.mjs && node validate-service-wire-schema.mjs --self-test && node generate-service-wire-codecs.mjs --check && node verify-service-wire-decoder-fixtures.mjs",
+    "validators": "node generate-service-wire-validators.mjs --lang ts --check && node --test service-wire-validators.test.mjs"
   },
   "dependencies": {
     "ajv": "8.17.1",

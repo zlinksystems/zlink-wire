@@ -1,0 +1,45 @@
+# eeb74de692 framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md:276-327
+reserved 7..15,32,35,41,45,56..255
+# ID command layer frame metadata
+1 hello infrastructure none —
+2 admit infrastructure none —
+3 reject infrastructure none —
+4 update infrastructure none —
+5 livenessProbe infrastructure none —
+6 livenessAck infrastructure none —
+16 nodeSend application required allowed
+17 nodeRequest application required allowed
+18 channelSend application required —
+19 channelRequest application required —
+20 reply infrastructure optional —
+21 spotSend application required —
+22 spotRequest application required —
+23 logicalMulticast application required allowed
+24 actorSend application required allowed
+25 actorRequest application required allowed
+26 actorLookup infrastructure none —
+27 actorDestroy infrastructure none —
+28 actorJoin infrastructure optional —
+29 actorLeft infrastructure none —
+30 relocationReady infrastructure none —
+31 relocationData infrastructure none —
+33 replyRelay infrastructure optional —
+34 relocationCutover infrastructure none —
+36 boundSessionSend application required —
+37 actorJoined infrastructure none —
+38 boundSessionBind infrastructure none —
+39 instanceSpot application required allowed
+40 relocationPrepare infrastructure none —
+42 sessionRelocationSeal infrastructure none —
+43 sessionRelocationSealed infrastructure none —
+44 sessionRelocationRoute infrastructure none —
+46 replyRelayAck infrastructure none —
+47 userSpotCreate infrastructure none —
+48 userSpotClose infrastructure none —
+49 actorCreate infrastructure none —
+50 messageFollow infrastructure none —
+51 boundSessionReplaced infrastructure none —
+52 relocationState infrastructure none —
+53 relocationFailed infrastructure none —
+54 boundSessionClose infrastructure none —
+55 instanceSpotFollow application required allowed

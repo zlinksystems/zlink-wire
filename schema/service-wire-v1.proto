@@ -1,0 +1,2409 @@
+syntax = "proto3";
+package zlink.framework.service.v1;
+
+option csharp_namespace = "Zlink.Framework.Runtime.Protocol.ServiceWireV1";
+
+// One ServiceRecord protobuf frame is the head of every service wire record.
+// The application payload, when a command carries one, is a separate frame of raw serializer bytes (no envelope).
+// Packet name and content type travel in the head: each payload-carrying command has a PayloadDescriptor field.
+// Field numbers: dense from 1 in declaration order in every message (0.38.0 is the first protobuf edition).
+// Exception: ServiceRecord field numbers are the command identities (command IDs) and are not renumbered.
+// Unknown fields are skipped. No map or extensions.
+
+// rules: ServiceRecord, payload-descriptor-frame, payload-frame-size
+// runtime: spot-authority-aggregate-integrity
+// runtime: location-relocation-storage-integrity
+// runtime: relocation-authority-phase-boundaries
+// runtime: complete-message-bound-integrity
+// runtime: owner-lease-timing-integrity
+// runtime: local-creation-publication-integrity
+// runtime: contract-amendment-limit-integrity
+// runtime: framework-json-v1-integrity
+message ServiceRecord {
+  reserved 7 to 15;
+  reserved 32;
+  reserved 35;
+  reserved 41;
+  reserved 45;
+  reserved 56 to 255;
+  oneof command {
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3339; rules: -
+    Hello hello = 1;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2906; rules: -
+    Admit admit = 2;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2872; rules: -
+    Reject reject = 3;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:668; rules: -
+    Update update = 4;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3411; rules: -
+    LivenessProbe liveness_probe = 5;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_receive.cpp:194; rules: -
+    LivenessAck liveness_ack = 6;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:477; rules: -
+    NodeSend node_send = 16;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:498; rules: -
+    NodeRequest node_request = 17;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:579; rules: -
+    ChannelSend channel_send = 18;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:537; rules: -
+    ChannelRequest channel_request = 19;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:3979; rules: -
+    Reply reply = 20;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1824; rules: -
+    SpotSend spot_send = 21;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1850; rules: -
+    SpotRequest spot_request = 22;
+    // oneof case — unresolved; rules: -
+    LogicalMulticast logical_multicast = 23;
+    // oneof case — unresolved; rules: -
+    ActorSend actor_send = 24;
+    // oneof case — unresolved; rules: -
+    ActorRequest actor_request = 25;
+    // oneof case — unresolved; rules: -
+    ActorLookup actor_lookup = 26;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1406; rules: -
+    ActorDestroy actor_destroy = 27;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2278; rules: -
+    ActorJoin actor_join = 28;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1078; rules: -
+    ActorLeft actor_left = 29;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1770; rules: -
+    RelocationReady relocation_ready = 30;
+    // oneof case — unresolved; rules: -
+    RelocationData relocation_data = 31;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1643; rules: -
+    ReplyRelay reply_relay = 33;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1802; rules: -
+    RelocationCutover relocation_cutover = 34;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1990; rules: -
+    BoundSessionSend bound_session_send = 36;
+    // oneof case — unresolved; rules: -
+    ActorJoined actor_joined = 37;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2026; rules: -
+    BoundSessionBind bound_session_bind = 38;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2374; rules: -
+    InstanceSpot instance_spot = 39;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1751; rules: -
+    RelocationPrepare relocation_prepare = 40;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1285; rules: -
+    SessionRelocationSeal session_relocation_seal = 42;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1333; rules: -
+    SessionRelocationSealed session_relocation_sealed = 43;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1271; rules: -
+    SessionRelocationRoute session_relocation_route = 44;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1720; rules: -
+    ReplyRelayAck reply_relay_ack = 46;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1951; rules: -
+    UserSpotCreate user_spot_create = 47;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2569; rules: -
+    UserSpotClose user_spot_close = 48;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2202; rules: -
+    ActorCreate actor_create = 49;
+    // oneof case — unresolved; rules: -
+    MessageFollow message_follow = 50;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2076; rules: -
+    BoundSessionReplaced bound_session_replaced = 51;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1795; rules: -
+    RelocationState relocation_state = 52;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:1523; rules: -
+    RelocationFailed relocation_failed = 53;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1240; rules: -
+    BoundSessionClose bound_session_close = 54;
+    // oneof case — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2361; rules: -
+    InstanceSpotFollow instance_spot_follow = 55;
+  }
+}
+
+// frame: forbidden
+// layer: infrastructure
+message Hello {
+  // wire_major is a validator/spec constant: the only accepted value is 2 (bytes changed without compatibility in 0.38.0).
+  // Capability string "framework-service-v15" is likewise a validator/spec constant checked at admission; it is not a field.
+  // small value — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:476; rules: wire-major
+  uint32 wire_major = 1;
+  // message — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3339; rules: required
+  ServiceAdmission admission = 2;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message Admit {
+  // message — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2906; rules: required
+  ServiceAdmission admission = 1;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// rules: admission-reject-integrity
+message Reject {
+  // enum — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:2872; rules: reject-reason
+  RejectReason reason = 1;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: service-admission-update-integrity
+message Update {
+  // message — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:668; rules: required
+  ServiceAdmission admission = 1;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message LivenessProbe {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/service_liveness_registry.cpp:207; rules: nonzero-u64
+  uint64 probe_id = 1;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message LivenessAck {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/service_liveness_registry.cpp:207; rules: nonzero-u64
+  uint64 probe_id = 1;
+}
+
+// frame: required
+// layer: application
+message NodeSend {
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 1;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 2;
+}
+
+// frame: required
+// layer: application
+message NodeRequest {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 2;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 3;
+}
+
+// frame: required
+// layer: application
+message ChannelSend {
+  // text — unresolved; rules: text8
+  string channel_name = 1;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 2;
+}
+
+// frame: required
+// layer: application
+message ChannelRequest {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // text — unresolved; rules: text8
+  string channel_name = 2;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 3;
+}
+
+// rules: terminal-failure-integrity, reply-existing-has-no-application-payload
+// frame: optional
+// layer: infrastructure
+message Reply {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // enum — unresolved; rules: request-terminal-result
+  RequestTerminalResult terminal_result = 2;
+  // enum — unresolved; rules: framework-error-code
+  optional FrameworkErrorCode failure_code = 3;
+  // message — unresolved; rules: required
+  RequestSpecificTail tail = 4;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 5;
+}
+
+// frame: required
+// layer: application
+message SpotSend {
+  // message — unresolved; rules: required
+  OperationId operation = 1;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:262; rules: required, hop-count-zero-based
+  optional uint32 message_follow_hop_count = 2;
+  // text — unresolved; rules: text8
+  string source_spot_id = 3;
+  // message — unresolved; rules: required
+  SpotRouteFence target_spot = 4;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 5;
+}
+
+// frame: required
+// layer: application
+message SpotRequest {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  OperationId operation = 2;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:262; rules: required, hop-count-zero-based
+  optional uint32 message_follow_hop_count = 3;
+  // text — unresolved; rules: text8
+  string source_spot_id = 4;
+  // message — unresolved; rules: required
+  SpotRouteFence target_spot = 5;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 6;
+}
+
+// frame: required
+// layer: application
+message LogicalMulticast {
+  // text — unresolved; rules: text8
+  string channel_name = 1;
+  // text — unresolved; rules: text8
+  string topic = 2;
+  // text — unresolved; rules: text8
+  string source_spot_id = 3;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 4;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 5;
+}
+
+// frame: required
+// layer: application
+message ActorSend {
+  // message — unresolved; rules: required
+  OperationId operation = 1;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:262; rules: required, hop-count-zero-based
+  optional uint32 message_follow_hop_count = 2;
+  // message — unresolved; rules: required
+  OptionalActorRef source_actor = 3;
+  // message — unresolved; rules: required
+  ActorRouteFence target_actor = 4;
+  // presence of this message replaces the former boundSession and sourceSpotId bools (all-or-none is structural).
+  // message — unresolved; rules: -
+  OptionalBoundSessionTail bound_session_tail = 5;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 6;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 7;
+}
+
+// frame: required
+// layer: application
+message ActorRequest {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  OperationId operation = 2;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:262; rules: required, hop-count-zero-based
+  optional uint32 message_follow_hop_count = 3;
+  // message — unresolved; rules: required
+  OptionalActorRef source_actor = 4;
+  // message — unresolved; rules: required
+  ActorRouteFence target_actor = 5;
+  // presence of this message replaces the former boundSession and sourceSpotId bools (all-or-none is structural).
+  // message — unresolved; rules: -
+  OptionalBoundSessionTail bound_session_tail = 6;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 7;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 8;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message ActorLookup {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // text — unresolved; rules: text8
+  string actor_id = 2;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message ActorDestroy {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 2;
+}
+
+// frame: optional
+// layer: infrastructure
+message ActorJoin {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 2;
+  // boolean — unresolved; rules: required
+  optional bool entry = 3;
+  // message — unresolved; rules: required
+  SpotRouteFence target_spot = 4;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 5;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: actor-retire-membership-integrity
+message ActorLeft {
+  // text — unresolved; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 2;
+  // text — unresolved; rules: text8
+  string previous_membership_spot_id = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 previous_membership_spot_object_generation = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 current_authority_owner_generation = 5;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: relocation-target-attempt-integrity
+// rules: relocation-target-sender
+message RelocationReady {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // message — unresolved; rules: required
+  RelocationTargetFence target = 4;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 5;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 6;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// rules: relocation-source-sender, relocation-data-excludes-join-attachment
+message RelocationData {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 4;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 5;
+  // message — unresolved; rules: required
+  FrozenRecord record = 6;
+}
+
+// frame: optional
+// layer: infrastructure
+// runtime: reply-relay-context-integrity
+// rules: terminal-failure-integrity, cold-activation-failure-only
+message ReplyRelay {
+  // message — unresolved; rules: required
+  OperationId operation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+  uint64 reply_route_id = 2;
+  // message — unresolved; rules: required
+  ReplyRelayContext context = 3;
+  // enum — unresolved; rules: request-terminal-result
+  RequestTerminalResult terminal_result = 4;
+  // enum — unresolved; rules: framework-error-code
+  optional FrameworkErrorCode failure_code = 5;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 6;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// rules: relocation-source-sender
+message RelocationCutover {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 4;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 5;
+  // count — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1217; rules: required, ordinal-or-zero
+  optional uint64 boundary_record_count = 6;
+  // hash — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1218; rules: required, u32
+  optional fixed32 boundary_checksum_crc32c = 7;
+}
+
+// frame: required
+// layer: application
+message BoundSessionSend {
+  // The unreliable-send flag is not a field: channel is present exactly when the send is unreliable (spec 07 §6, no bool copy of a fact that presence carries).
+  reserved 4;
+  reserved "unreliable";
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 expected_binding_generation = 2;
+  // small value — framework/languages/cpp/framework/src/runtime/channels/channel_host_service.cpp:895; present only for an unreliable send, absent for a reliable one
+  // small value — unresolved; rules: u8
+  optional uint32 channel = 3;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 5;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: actor-route-transition-integrity
+message ActorJoined {
+  // text — unresolved; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 2;
+  // message — unresolved; rules: required
+  OptionalSpotMembership previous_membership = 3;
+  // text — unresolved; rules: text8
+  string current_membership_spot_id = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 current_membership_spot_object_generation = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 current_authority_owner_generation = 6;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message BoundSessionBind {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 2;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 3;
+  // message — unresolved; rules: required
+  BoundSessionBindingTransition binding = 4;
+}
+
+// frame: required
+// layer: application
+// runtime: instance-placement-authority-fence
+// runtime: instance-operation-timeout-ownership
+// rules: ready-send-operation-id-zero, ready-request-operation-id-nonzero, cold-activation-operation-id-nonzero-for-send-and-request
+message InstanceSpot {
+  // message — unresolved; rules: required
+  InstanceRouteV1 route = 1;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 2;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 3;
+  // text — unresolved; rules: text8
+  optional string source_spot_id = 4;
+  // enum — unresolved; rules: instance-operation-kind
+  InstanceOperationKind operation_kind = 5;
+  // message — unresolved; rules: -
+  OperationId operation = 6;
+  // message — unresolved; rules: required
+  InstanceReplyRoute reply_route = 7;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 8;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 9;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: relocation-handoff-integrity
+// runtime: relocation-coordinator-authorization-integrity
+// rules: relocation-source-initiator
+message RelocationPrepare {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:292; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // message — unresolved; rules: required
+  RelocationTargetFence target = 4;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole initiator_role = 5;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 6;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 7;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 8;
+  // length — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:86; rules: required, relocation-logical-length
+  optional uint64 payload_total_length = 9;
+  // count — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:87; rules: required, relocation-chunk-count
+  optional uint32 payload_chunk_count = 10;
+  // hash — framework/languages/cpp/framework/src/runtime/protocol/service_wire_codec.cpp:1905; rules: required, u32
+  optional fixed32 payload_checksum_crc32c = 11;
+  // signed value — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:305; rules: required, application-version
+  optional sint64 application_version = 12;
+  // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+  uint64 deadline_unix_ms = 13;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: bound-session-relocation-barrier-integrity
+message SessionRelocationSeal {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 2;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 3;
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 4;
+  // bytes — unresolved; rules: rid
+  bytes session_owner_node_rid = 5;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 session_owner_node_generation = 6;
+  // text — unresolved; rules: text8
+  string session_owner_id = 7;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 session_owner_lease_generation = 8;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 9;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 binding_generation = 10;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 11;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 12;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message SessionRelocationSealed {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 2;
+  // message — unresolved; rules: required
+  ActorRouteFence actor = 3;
+  // bytes — unresolved; rules: rid
+  bytes session_owner_node_rid = 4;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 session_owner_node_generation = 5;
+  // text — unresolved; rules: text8
+  string session_owner_id = 6;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 session_owner_lease_generation = 7;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 8;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 binding_generation = 9;
+  // enum — unresolved; rules: session-seal-result
+  SessionSealResult seal_result = 10;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message SessionRelocationRoute {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 2;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 3;
+  // text — unresolved; rules: text8
+  string actor_id = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 5;
+  // bytes — unresolved; rules: rid
+  bytes session_owner_node_rid = 6;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 session_owner_node_generation = 7;
+  // text — unresolved; rules: text8
+  string session_owner_id = 8;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 session_owner_lease_generation = 9;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 10;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 binding_generation = 11;
+  // message — unresolved; rules: required
+  SessionRelocationRouteUpdate route = 12;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message ReplyRelayAck {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 2;
+  // message — unresolved; rules: required
+  OperationId operation = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+  uint64 reply_route_id = 4;
+  // message — unresolved; rules: required
+  RequestSourceFence request_source = 5;
+  // enum — unresolved; rules: reply-relay-ack-status
+  ReplyRelayAckStatus status = 6;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: user-spot-terminal-operation-integrity
+message UserSpotCreate {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  OperationId operation = 2;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 4;
+  // text — unresolved; rules: text8
+  string spot_id = 5;
+  // text — unresolved; rules: text8
+  string stable_type = 6;
+  // message — unresolved; rules: required
+  ObjectReservationFence reservation = 7;
+  // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+  uint64 deadline_unix_ms = 8;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message UserSpotClose {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  OperationId operation = 2;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 4;
+  // message — unresolved; rules: required
+  UserSpotCloseFenceV1 target = 5;
+  // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+  uint64 deadline_unix_ms = 6;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: actor-create-terminal-operation-integrity
+message ActorCreate {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // message — unresolved; rules: required
+  OperationId operation = 2;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 4;
+  // text — unresolved; rules: text8
+  string actor_id = 5;
+  // text — unresolved; rules: text8
+  string stable_type = 6;
+  // message — unresolved; rules: required
+  ObjectReservationFence reservation = 7;
+  // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+  uint64 deadline_unix_ms = 8;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message MessageFollow {
+  // message — unresolved; rules: required
+  MessageFollowRouteV1 route = 1;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// runtime: replacement-binding-installed-before-send
+// runtime: one-way-does-not-delay-bind-terminal
+// runtime: transport-source-matches-actor-authority-target
+// runtime: receiver-applies-only-to-exact-retired-binding
+// runtime: same-current-physical-session-is-idempotent-and-does-not-self-notify
+// runtime: receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch
+// runtime: callback-terminal-then-fixed-100ms-delay-then-framework-close
+// runtime: delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation
+// runtime: timer-revalidates-exact-retired-session-before-close
+// runtime: physical-close-cleans-other-bindings-without-removing-replacement
+// runtime: callback-notification-or-close-failure-does-not-rollback-replacement
+// runtime: replacement-notification-one-way-submit
+message BoundSessionReplaced {
+  // message — unresolved; rules: required
+  ActorRouteFence actor_authority = 1;
+  // message — unresolved; rules: required
+  RetiredBoundSessionRouteFence retired_session = 2;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// rules: relocation-source-sender
+message RelocationState {
+  // message — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:105; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:107; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // enum — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:108; rules: relocation-role
+  RelocationRole sender_role = 4;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:109; rules: required
+  RelocationObjectIdentity object = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:110; rules: required, u32
+  optional uint32 chunk_ordinal = 6;
+  // bytes — framework/languages/cpp/framework/src/runtime/stateful/relocation_transfer.hpp:114; rules: required, durable-blob
+  optional bytes chunk_data = 7;
+}
+
+// rules: relocation-target-sender
+// frame: forbidden
+// layer: infrastructure
+// runtime: reply-only-to-matching-relocationPrepare
+// runtime: target-cleans-partial-chunks-and-prepared-resources-before-send
+// runtime: source-restores-captured-payload-and-finishes-operation-failure
+message RelocationFailed {
+  // message — unresolved; rules: required
+  RelocationId relocation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+  uint64 target_attempt_generation = 2;
+  // message — unresolved; rules: required
+  RelocationCoordinatorFence coordinator = 3;
+  // message — unresolved; rules: required
+  RelocationTargetFence target = 4;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 5;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole sender_role = 6;
+  // enum — unresolved; rules: framework-error-code
+  FrameworkErrorCode failure_code = 7;
+}
+
+// frame: forbidden
+// layer: infrastructure
+message BoundSessionClose {
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
+  uint64 correlation = 1;
+  // text — unresolved; rules: text8
+  string actor_id = 2;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 3;
+  // message — unresolved; rules: required
+  RetiredBoundSessionRouteFence session = 4;
+}
+
+// frame: required
+// layer: application
+message InstanceSpotFollow {
+  reserved 1, 2;
+  reserved "operation_high", "operation_low";
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 3;
+  // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+  bytes source_node_rid = 4;
+  // text — unresolved; rules: text8
+  optional string source_spot_id = 5;
+  // count — framework/languages/cpp/framework/src/runtime/stateful/raw_stateful_dispatch.cpp:519; rules: required, hop-count
+  optional uint32 message_follow_hop_count = 6;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/raw_stateful_dispatch.cpp:526; rules: required
+  SpotRouteFence target_spot = 7;
+  // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
+  // message — framework/languages/cpp/framework/src/runtime/stateful/raw_stateful_dispatch.cpp:545; rules: -
+  MetadataFrame metadata = 8;
+  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 9;
+}
+
+// The payload itself is raw serializer bytes in its own frame (or, in a relocation record, after the record header).
+message PayloadDescriptor {
+  // text — unresolved; rules: packet-name
+  string packet_name = 1;
+  // text — unresolved; rules: content-type
+  string content_type = 2;
+}
+
+message MetadataEntry {
+  // text — unresolved; rules: text8
+  string key = 1;
+  // text — unresolved; rules: required, metadata-value
+  optional string value = 2;
+}
+
+// rules: metadata-frame
+message MetadataFrame {
+  // metadata-entry; source count and version bytes are replaced by repeated field boundaries.
+  // vector — unresolved; rules: metadata-frame-items-order, metadata-entry-total
+  repeated MetadataEntry items = 1;
+}
+
+enum RuntimeState {
+  RUNTIME_STATE_UNSPECIFIED = 0;
+  RUNTIME_STATE_PREPARING = 1; // source 0
+  RUNTIME_STATE_SERVING = 2; // source 1
+  RUNTIME_STATE_DRAINING = 3; // source 2
+  RUNTIME_STATE_STOPPED = 4; // source 3
+  RUNTIME_STATE_ERROR = 5; // source 4
+}
+
+enum StatefulObjectKind {
+  STATEFUL_OBJECT_KIND_UNSPECIFIED = 0;
+  STATEFUL_OBJECT_KIND_ACTOR = 2; // source 1
+  STATEFUL_OBJECT_KIND_USER_SPOT = 3; // source 2
+  STATEFUL_OBJECT_KIND_INSTANCE_SPOT = 4; // source 3
+}
+
+enum ObjectRole {
+  OBJECT_ROLE_UNSPECIFIED = 0;
+  OBJECT_ROLE_NONE = 1; // source 0
+  OBJECT_ROLE_CLIENT = 2; // source 1
+  OBJECT_ROLE_SERVER = 3; // source 2
+}
+
+enum RelocationPolicyKind {
+  RELOCATION_POLICY_KIND_UNSPECIFIED = 0;
+  RELOCATION_POLICY_KIND_DISABLED = 1; // source 0
+  RELOCATION_POLICY_KIND_RECREATE = 2; // source 1
+  RELOCATION_POLICY_KIND_SNAPSHOT = 3; // source 2
+}
+
+enum TimerOverrunPolicyKind {
+  TIMER_OVERRUN_POLICY_KIND_UNSPECIFIED = 0;
+  TIMER_OVERRUN_POLICY_KIND_SKIP_LATE_TICKS = 2; // source 1
+  TIMER_OVERRUN_POLICY_KIND_CATCH_UP_BOUNDED = 3; // source 2
+  TIMER_OVERRUN_POLICY_KIND_DELAY_NEXT_TICK = 4; // source 3
+}
+
+enum RelocationRole {
+  RELOCATION_ROLE_UNSPECIFIED = 0;
+  RELOCATION_ROLE_SOURCE = 2; // source 1
+  RELOCATION_ROLE_TARGET = 3; // source 2
+  RELOCATION_ROLE_COORDINATOR = 4; // source 3
+}
+
+// rules: actor-join-reply-tail
+message ActorJoinReplyTail {
+  message Case1 {
+    // text — unresolved; rules: text8
+    string spot_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 spot_object_generation = 2;
+    // counter — framework/languages/cpp/framework/src/runtime/spots/spot_route_internal_dispatcher.cpp:508; rules: nonzero-u64
+    uint64 membership_epoch = 3;
+    // length — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_join_admission.cpp:240; rules: required, relocation-chunk-limit
+    optional uint32 receive_chunk_limit_bytes = 4;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    OptionalSpotRef spot = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+enum ClientServerDirection {
+  CLIENT_SERVER_DIRECTION_UNSPECIFIED = 0;
+  CLIENT_SERVER_DIRECTION_CLIENT_TO_SERVER = 2; // source 1
+}
+
+enum RelocationPhase {
+  RELOCATION_PHASE_UNSPECIFIED = 0;
+  reserved 1;
+  reserved "RELOCATION_PHASE_NONE";
+  RELOCATION_PHASE_PREPARING = 2; // source 1
+  RELOCATION_PHASE_CAPTURED = 3; // source 2
+  RELOCATION_PHASE_PREPARED = 4; // source 3
+  RELOCATION_PHASE_COMMITTED = 5; // source 4
+  RELOCATION_PHASE_ACTIVATING = 6; // source 5
+  RELOCATION_PHASE_ACTIVATED = 7; // source 6
+  RELOCATION_PHASE_CLEANING = 8; // source 7
+  RELOCATION_PHASE_COMPLETED = 9; // source 8
+  RELOCATION_PHASE_ABORTED = 10; // source 9
+}
+
+enum SessionSealResult {
+  SESSION_SEAL_RESULT_UNSPECIFIED = 0;
+  SESSION_SEAL_RESULT_SEALED = 2; // source 1
+  SESSION_SEAL_RESULT_BINDING_ABSENT = 3; // source 2
+}
+
+enum ReplyRelayAckStatus {
+  REPLY_RELAY_ACK_STATUS_UNSPECIFIED = 0;
+  REPLY_RELAY_ACK_STATUS_TERMINAL_RECEIVED = 2; // source 1
+  REPLY_RELAY_ACK_STATUS_ALREADY_TERMINAL = 3; // source 2
+}
+
+enum MeshOperationKind {
+  MESH_OPERATION_KIND_UNSPECIFIED = 0;
+  reserved 1;
+  reserved "MESH_OPERATION_KIND_NONE";
+  MESH_OPERATION_KIND_NODE_REQUEST = 2; // source 1
+  MESH_OPERATION_KIND_CHANNEL_REQUEST = 3; // source 2
+  MESH_OPERATION_KIND_SPOT_REQUEST = 4; // source 3
+  MESH_OPERATION_KIND_ACTOR_REQUEST = 5; // source 4
+  MESH_OPERATION_KIND_ACTOR_LOOKUP = 6; // source 5
+  MESH_OPERATION_KIND_ACTOR_DESTROY = 7; // source 6
+  MESH_OPERATION_KIND_ACTOR_JOIN = 8; // source 7
+  MESH_OPERATION_KIND_ACTOR_LEAVE = 9; // source 8
+  MESH_OPERATION_KIND_STREAM_BIND = 10; // source 9
+  MESH_OPERATION_KIND_STREAM_UNBIND = 11; // source 10
+  MESH_OPERATION_KIND_STREAM_CLOSE = 12; // source 11
+  MESH_OPERATION_KIND_INSTANCE_SPOT_REQUEST = 13; // source 12
+  MESH_OPERATION_KIND_USER_SPOT_CREATE = 14; // source 13
+  MESH_OPERATION_KIND_USER_SPOT_CLOSE = 15; // source 14
+  MESH_OPERATION_KIND_ACTOR_CREATE = 16; // source 15
+}
+
+enum RequestTerminalResult {
+  REQUEST_TERMINAL_RESULT_UNSPECIFIED = 0;
+  REQUEST_TERMINAL_RESULT_OK = 1; // source 0
+  REQUEST_TERMINAL_RESULT_TIMED_OUT = 102; // source 101
+  REQUEST_TERMINAL_RESULT_NOT_FOUND = 103; // source 102
+  REQUEST_TERMINAL_RESULT_TERMINATED = 104; // source 103
+  REQUEST_TERMINAL_RESULT_PROTOCOL_ERROR = 105; // source 104
+  REQUEST_TERMINAL_RESULT_INTERNAL_ERROR = 106; // source 105
+  REQUEST_TERMINAL_RESULT_REJECTED = 107; // source 106
+  REQUEST_TERMINAL_RESULT_CONFLICT = 108; // source 107
+  REQUEST_TERMINAL_RESULT_BUSY = 109; // source 108
+  REQUEST_TERMINAL_RESULT_NOT_CONNECTED = 110; // source 109
+  REQUEST_TERMINAL_RESULT_INVALID_ARGUMENT = 111; // source 110
+  REQUEST_TERMINAL_RESULT_INVALID_STATE = 112; // source 111
+  REQUEST_TERMINAL_RESULT_NOT_SUPPORTED = 113; // source 112
+  REQUEST_TERMINAL_RESULT_BACKPRESSURED = 114; // source 113
+}
+
+enum FrameworkErrorCode {
+  FRAMEWORK_ERROR_CODE_UNSPECIFIED = 0;
+  reserved 1;
+  reserved "FRAMEWORK_ERROR_CODE_NONE";
+  FRAMEWORK_ERROR_CODE_ACTOR_ROUTE_NOT_FOUND = 2; // source 1
+  FRAMEWORK_ERROR_CODE_ACTOR_CREATE_FAILED = 3; // source 2
+  FRAMEWORK_ERROR_CODE_ACTOR_ALREADY_EXISTS = 4; // source 3
+  FRAMEWORK_ERROR_CODE_ACTOR_TYPE_MISMATCH = 5; // source 4
+  FRAMEWORK_ERROR_CODE_SPOT_CREATE_FAILED = 6; // source 5
+  FRAMEWORK_ERROR_CODE_SPOT_ROUTE_NOT_FOUND = 7; // source 6
+  FRAMEWORK_ERROR_CODE_SPOT_TYPE_MISMATCH = 8; // source 7
+  FRAMEWORK_ERROR_CODE_ACTOR_SESSION_NOT_BOUND = 9; // source 8
+  FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND = 10; // source 9
+  FRAMEWORK_ERROR_CODE_ROUTE_HANDLER_NOT_FOUND = 11; // source 10
+  FRAMEWORK_ERROR_CODE_ACTOR_DISPATCH_HANDLER_NOT_FOUND = 12; // source 11
+  FRAMEWORK_ERROR_CODE_PAYLOAD_DECODE_FAILED = 13; // source 12
+  FRAMEWORK_ERROR_CODE_ROUTE_NOT_CONNECTED = 14; // source 13
+  FRAMEWORK_ERROR_CODE_REQUEST_TARGET_NOT_FOUND = 15; // source 14
+  FRAMEWORK_ERROR_CODE_REQUEST_REJECTED = 16; // source 15
+  FRAMEWORK_ERROR_CODE_REQUEST_PROTOCOL_ERROR = 17; // source 16
+  FRAMEWORK_ERROR_CODE_REQUEST_FAILED = 18; // source 17
+  FRAMEWORK_ERROR_CODE_WORKER_QUEUE_FULL = 19; // source 18
+  FRAMEWORK_ERROR_CODE_WORKER_TIMED_OUT = 20; // source 19
+  FRAMEWORK_ERROR_CODE_WORKER_FAILED = 21; // source 20
+  FRAMEWORK_ERROR_CODE_ACTOR_LOCATION_STALE = 22; // source 21
+  FRAMEWORK_ERROR_CODE_ACTOR_CREATE_REJECTED = 23; // source 22
+  FRAMEWORK_ERROR_CODE_SPOT_GENERATION_STALE = 34; // source 33
+  FRAMEWORK_ERROR_CODE_SPOT_MOVING = 35; // source 34
+  FRAMEWORK_ERROR_CODE_RELOCATION_DATA_LOST = 36; // source 35
+}
+
+enum InstanceOperationKind {
+  INSTANCE_OPERATION_KIND_UNSPECIFIED = 0;
+  INSTANCE_OPERATION_KIND_SEND = 2; // source 1
+  INSTANCE_OPERATION_KIND_REQUEST = 3; // source 2
+}
+
+enum UserSpotCreateResult {
+  USER_SPOT_CREATE_RESULT_UNSPECIFIED = 0;
+  USER_SPOT_CREATE_RESULT_EXISTING = 2; // source 1
+  USER_SPOT_CREATE_RESULT_CREATED = 3; // source 2
+  USER_SPOT_CREATE_RESULT_REJECTED = 4; // source 3
+}
+
+enum RejectReason {
+  REJECT_REASON_UNSPECIFIED = 0;
+  REJECT_REASON_PROTOCOL_VERSION_UNSUPPORTED = 2; // source 1
+  REJECT_REASON_TOPOLOGY_MISMATCH = 3; // source 2
+  REJECT_REASON_IDENTITY_MISMATCH = 4; // source 3
+  REJECT_REASON_SECURITY_IDENTITY_MISMATCH = 5; // source 4
+  REJECT_REASON_CHANNEL_MISMATCH = 6; // source 5
+  REJECT_REASON_LIFECYCLE_GENERATION_STALE = 7; // source 6
+  REJECT_REASON_DESCRIPTOR_REVISION_STALE = 8; // source 7
+  REJECT_REASON_CAPABILITY_MISMATCH = 9; // source 8
+  REJECT_REASON_RUNTIME_NOT_SERVING = 10; // source 9
+  REJECT_REASON_DUPLICATE_CONNECTION = 11; // source 10
+  REJECT_REASON_INVALID_DESCRIPTOR = 12; // source 11
+  REJECT_REASON_RESOURCE_LIMIT = 13; // source 12
+}
+
+// rules: actor-create-terminal
+message ActorCreateTerminal {
+  message Case1 {
+    // text — unresolved; rules: text8
+    string actor_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 actor_object_generation = 2;
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string actor_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 actor_object_generation = 2;
+  }
+  message Case3 {
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+  }
+}
+
+// rules: creation-operation-terminal-v2, creation-terminal-shape, creation-operation-terminal-v2-encoded-size, payload-descriptor-inline, terminal-failure-integrity
+message CreationOperationTerminalV2 {
+  // enum — unresolved; rules: request-terminal-result
+  RequestTerminalResult terminal_result = 1;
+  // enum — unresolved; rules: framework-error-code
+  optional FrameworkErrorCode failure_code = 2;
+  // message — unresolved; rules: -
+  ActorCreateTerminal creation = 3;
+  // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 4;
+  // raw serializer bytes of the application payload, stored inline because this is a Store value, not a framed record.
+  // bytes — unresolved; rules: -
+  optional bytes payload = 5;
+}
+
+// rules: optional-spot-ref
+message OptionalSpotRef {
+  message Case1 {
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string spot_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 spot_object_generation = 2;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: optional-spot-membership
+message OptionalSpotMembership {
+  message Case1 {
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string membership_spot_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 membership_spot_object_generation = 2;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: bound-session-binding-transition
+message BoundSessionBindingTransition {
+  message Case1 {
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+    uint64 binding_generation = 1;
+  }
+  message Case2 {
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+    uint64 retired_binding_generation = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+message RetiredBoundSessionRouteFence {
+  // bytes — unresolved; rules: rid
+  bytes session_owner_node_rid = 1;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 session_owner_node_generation = 2;
+  // text — unresolved; rules: text8
+  string session_owner_id = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 session_owner_lease_generation = 4;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 retired_binding_generation = 6;
+}
+
+// rules: session-relocation-route-update
+message SessionRelocationRouteUpdate {
+  // rules: session-relocation-commit-generation
+  message Case1 {
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 previous_authority_owner_generation = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 target_authority_owner_generation = 2;
+    // bytes — unresolved; rules: rid
+    bytes target_node_rid = 3;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 target_node_generation = 4;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+    uint64 target_owner_lease_generation = 5;
+  }
+  message Case2 {
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 current_authority_owner_generation = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: instance-activation-recovery-v2, instance-activation-recovery-v2-encoded-size, payload-descriptor-inline, durable-instance-activation-recovery-v2
+// runtime: authority-operation-state-integrity
+message InstanceActivationRecoveryV2 {
+  // text — unresolved; rules: text8
+  string target_spot_id = 1;
+  // text — unresolved; rules: text8
+  string stable_type = 2;
+  // text — unresolved; rules: text8
+  string target_mesh_name = 3;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 4;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 5;
+  // text — unresolved; rules: text8
+  string target_descriptor_version = 6;
+  // bytes — unresolved; rules: rid
+  bytes source_node_rid = 7;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 8;
+  // text — unresolved; rules: text8
+  optional string source_spot_id = 9;
+  // enum — unresolved; rules: instance-operation-kind
+  InstanceOperationKind operation_kind = 10;
+  // message — unresolved; rules: required
+  OperationId operation = 11;
+  // message — unresolved; rules: required
+  InstanceReplyRoute reply_route = 12;
+  // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+  uint64 deadline_unix_ms = 13;
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 14;
+  // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+  // message — unresolved; rules: -
+  PayloadDescriptor payload_descriptor = 15;
+  // raw serializer bytes of the application payload, stored inline because this is a Store value, not a framed record.
+  // bytes — unresolved; rules: -
+  optional bytes payload = 16;
+}
+
+message ObjectReservationFence {
+  // text — unresolved; rules: text8
+  string reservation_id = 1;
+  // text — unresolved; rules: authority-store-version
+  string expected_store_version = 2;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 object_generation = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 authority_owner_generation = 4;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 5;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 6;
+  // text — unresolved; rules: text8
+  string target_owner_id = 7;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 target_owner_lease_generation = 8;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_host_user_spot.cpp:116; rules: nonzero-u32
+  uint32 pending_capacity_delta = 9;
+}
+
+// runtime: actor-route-authority-fence
+message ActorRouteFence {
+  // text — unresolved; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 2;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 expected_authority_owner_generation = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 expected_owner_lease_generation = 6;
+}
+
+message SpotRouteFence {
+  // text — unresolved; rules: text8
+  string spot_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 spot_object_generation = 2;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 expected_authority_owner_generation = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 expected_owner_lease_generation = 6;
+}
+
+message UserSpotCloseFenceV1 {
+  // text — unresolved; rules: text8
+  string spot_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 spot_object_generation = 2;
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 expected_authority_owner_generation = 5;
+  // text — unresolved; rules: authority-store-version
+  string expected_store_version = 6;
+}
+
+// rules: message-follow-route
+message MessageFollowRoute {
+  message Case1 {
+    // message — unresolved; rules: required
+    ActorRouteFence actor = 1;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    SpotRouteFence spot = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: message-follow-route-v1, message-follow-route-v1-encoded-size
+message MessageFollowRouteV1 {
+  // message — unresolved; rules: required
+  MessageFollowRoute source = 1;
+  // message — unresolved; rules: required
+  MessageFollowRoute target = 2;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:262; rules: required, hop-count
+  optional uint32 hop_count = 3;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:317; rules: required, u32
+  optional uint32 queued_messages = 4;
+  // length — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_sessions.cpp:319; rules: required, u32
+  optional uint32 queued_bytes = 5;
+  // message — unresolved; rules: required
+  OperationId original_operation = 6;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: required, u64
+  optional uint64 original_reply_route_id = 7;
+}
+
+// rules: relocation-object-identity
+message RelocationObjectIdentity {
+  message Case1 {
+    // text — unresolved; rules: text8
+    string actor_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 actor_object_generation = 2;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 expected_authority_owner_generation = 3;
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string spot_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 spot_object_generation = 2;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 expected_authority_owner_generation = 3;
+  }
+  message Case3 {
+    // text — unresolved; rules: text8
+    string instance_type = 1;
+    // text — unresolved; rules: text8
+    string spot_id = 2;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 object_generation = 3;
+  }
+  oneof selected_case {
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/relocation_envelope_codec.cpp:29; rules: -
+    Case1 case_1 = 1;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/relocation_envelope_codec.cpp:33; rules: -
+    Case2 case_2 = 2;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/relocation_envelope_codec.cpp:37; rules: -
+    Case3 case_3 = 3;
+  }
+}
+
+// rules: operation-id, not-both-zero
+// runtime: durable-operation-identity-integrity
+message OperationId {
+  // random prefix — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: required, u64
+  optional fixed64 high = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/public_host_runtime_messaging.cpp:965; rules: required, u64
+  optional uint64 low = 2;
+}
+
+
+message AuthorityGenerationFence {
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 object_generation = 1;
+  // text — unresolved; rules: text8
+  string owner_id = 2;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+  uint64 authority_owner_generation = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 lease_generation = 4;
+  // text — unresolved; rules: authority-store-version
+  string store_version = 5;
+}
+
+message RelocationCoordinatorFence {
+  // text — unresolved; rules: text8
+  string coordinator_owner_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 coordinator_lease_generation = 2;
+  // bytes — unresolved; rules: rid
+  bytes coordinator_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 coordinator_node_generation = 4;
+  // text — unresolved; rules: authority-store-version
+  string expected_authority_store_version = 5;
+}
+
+message RelocationTargetFence {
+  // bytes — unresolved; rules: rid
+  bytes target_node_rid = 1;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 2;
+  // text — unresolved; rules: text8
+  string target_owner_id = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 target_owner_lease_generation = 4;
+}
+
+message RequestSourceFence {
+  // text — unresolved; rules: text8
+  string source_owner_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 source_owner_lease_generation = 2;
+  // bytes — unresolved; rules: rid
+  bytes source_node_rid = 3;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 source_node_generation = 4;
+}
+
+// rules: relocation-id, not-both-zero
+message RelocationId {
+  // random identity — framework/languages/cpp/framework/src/runtime/utils/uuid.cpp:12; rules: required, u64
+  optional fixed64 high = 1;
+  // random identity — framework/languages/cpp/framework/src/runtime/utils/uuid.cpp:12; rules: required, u64
+  optional fixed64 low = 2;
+}
+
+message OptionalActorRef {
+  // text — unresolved; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stateful_object_runtime.cpp:195; rules: nonzero-u64
+  optional uint64 generation = 2;
+}
+
+message OptionalBoundSessionTail {
+  // bytes — unresolved; rules: rid
+  bytes source_session_rid = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 source_binding_generation = 2;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:470; rules: nonzero-u64
+  uint64 source_session_sequence = 3;
+}
+
+message ChannelEntry {
+  // text — unresolved; rules: text8
+  string channel_name = 1;
+  // count — framework/languages/cpp/framework/src/runtime/channels/channel_host_service.cpp:157; rules: required, weight
+  optional uint32 weight = 2;
+}
+
+// rules: channel-vector
+message ChannelVector {
+  // channel-entry; source count and version bytes are replaced by repeated field boundaries.
+  // vector — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:110; rules: channel-vector-items-order
+  repeated ChannelEntry items = 1;
+}
+
+// rules: sorted-text8-vector
+message SortedText8Vector {
+  // text8; source count and version bytes are replaced by repeated field boundaries.
+  // vector — unresolved; rules: text8-items, sorted-text8-vector-items-order, sorted-text8-vector-count
+  repeated string items = 1;
+}
+
+// rules: stateful-capability-snapshot-adapter
+message StatefulCapabilityEntry {
+  // enum — unresolved; rules: stateful-object-kind
+  StatefulObjectKind object_kind = 1;
+  // text — unresolved; rules: text8
+  string type = 2;
+  // enum — unresolved; rules: relocation-policy-kind
+  RelocationPolicyKind relocation_policy = 3;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:92; rules: object-capacity-limit
+  uint32 active_capacity_limit = 4;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:93; rules: required, object-pending-capacity-limit
+  optional uint32 pending_capacity_limit = 5;
+  // boolean — unresolved; rules: required
+  optional bool has_snapshot_adapter = 6;
+  // count — framework/languages/cpp/framework/src/runtime/dispatch/offload_executor.cpp:376; rules: required, ordinal-or-zero
+  optional uint64 available = 7;
+}
+
+// rules: stateful-capability-vector
+// runtime: stateful-capability-integrity
+message StatefulCapabilityVector {
+  // stateful-capability-entry; source count and version bytes are replaced by repeated field boundaries.
+  // vector — unresolved; rules: stateful-capability-vector-items-order, stateful-capability-vector-count
+  repeated StatefulCapabilityEntry items = 1;
+}
+
+// rules: descriptor-extension, descriptor-extension-encoded-size
+message DescriptorExtension {
+  // enum — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:135; rules: runtime-state
+  RuntimeState runtime_state = 1;
+  // signed value — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:84; rules: required, application-version
+  optional sint64 application_version = 2;
+  // message — unresolved; rules: required
+  SortedText8Vector spot_types = 3;
+  // message — unresolved; rules: required
+  StatefulCapabilityVector stateful_capabilities = 4;
+  // text — unresolved; rules: text8
+  optional string maintenance_wave = 5;
+  // message — unresolved; rules: required, contains-protocol-required-capability
+  SortedText8Vector protocol_capabilities = 6;
+  // enum — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:136; rules: object-role
+  ObjectRole object_role = 7;
+  // count — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1609; rules: required, weight
+  optional uint32 placement_weight = 8;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:92; rules: object-capacity-limit
+  uint32 active_capacity_limit = 9;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:93; rules: required, object-pending-capacity-limit
+  optional uint32 pending_capacity_limit = 10;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:94; rules: required, u32
+  optional uint32 active_capacity_used = 11;
+  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:95; rules: required, u32
+  optional uint32 pending_capacity_used = 12;
+}
+
+// runtime: route-mesh-message-size-integrity
+// rules: route-mesh-complete-message-size-absent
+message RouteMeshAdmission {
+  // text — unresolved; rules: text8
+  string mesh_name = 1;
+  // text — unresolved; rules: text8
+  string security_identity = 2;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 lifecycle_generation = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_host_descriptors.cpp:130; rules: nonzero-u64
+  uint64 descriptor_revision = 4;
+  // text — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:81; rules: endpoint
+  string advertised_endpoint = 5;
+  // message — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:110; rules: required
+  ChannelVector channels = 6;
+  // message — unresolved; rules: required
+  DescriptorExtension extension = 7;
+}
+
+// rules: client-server-admission
+message ClientServerAdmission {
+  message Case1 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+    // enum — unresolved; rules: client-server-direction, client-to-server
+    ClientServerDirection direction = 2;
+    // text — unresolved; rules: text8
+    string security_identity = 3;
+    // length — framework/languages/cpp/framework/src/runtime/client_server/client_server_location_runtime.cpp:1113; rules: complete-message-size
+    uint32 normalized_effective_max_message_bytes = 4;
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+    // enum — unresolved; rules: client-server-direction, client-to-server
+    ClientServerDirection direction = 2;
+    // bytes — unresolved; rules: rid
+    bytes server_rid = 3;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 lifecycle_generation = 4;
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_host_descriptors.cpp:130; rules: nonzero-u64
+    uint64 descriptor_revision = 5;
+    // count — framework/languages/cpp/framework/src/runtime/channels/channel_host_service.cpp:157; rules: required, weight
+    optional uint32 weight = 6;
+    // enum — unresolved; rules: runtime-state
+    RuntimeState runtime_state = 7;
+    // text — unresolved; rules: text8
+    string security_identity = 8;
+    // length — framework/languages/cpp/framework/src/runtime/client_server/client_server_location_runtime.cpp:1113; rules: complete-message-size
+    uint32 normalized_effective_max_message_bytes = 9;
+    // text — unresolved; rules: endpoint
+    string advertised_endpoint = 10;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: service-admission, service-admission-encoded-size
+// runtime: transport-admission-integrity
+message ServiceAdmission {
+  message Case1 {
+    // message — unresolved; rules: required
+    RouteMeshAdmission route_mesh = 1;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    ClientServerAdmission client_server = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: instance-reply-route
+message InstanceReplyRoute {
+  message Case1 {
+  }
+  message Case2 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  oneof selected_case {
+    // case: operationKind=INSTANCE_OPERATION_KIND_SEND
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // case: operationKind=INSTANCE_OPERATION_KIND_REQUEST
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: cold-activation-reply-context
+message ColdActivationReplyContext {
+  message Case1 {
+    // message — unresolved; rules: required
+    AuthorityGenerationFence authority = 1;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    AuthorityGenerationFence authority = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: reply-relay-context
+message ReplyRelayContext {
+  message Case1 {
+    // message — unresolved; rules: required
+    ColdActivationReplyContext cold_activation = 1;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    RelocationId relocation = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_relocation.cpp:300; rules: nonzero-u64
+    uint64 target_attempt_generation = 2;
+    // message — unresolved; rules: required
+    RelocationCoordinatorFence coordinator = 3;
+    // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+    uint64 participant_id = 4;
+    // counter — framework/languages/cpp/framework/src/runtime/actors/actor_client_manager.cpp:139; rules: nonzero-u64
+    uint64 sequence = 5;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: send-ready-destination
+message SendReadyDestination {
+  message Case1 {
+    // bytes — unresolved; rules: rid
+    bytes target_node_rid = 1;
+  }
+  message Case2 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+  }
+  message Case3 {
+    // message — unresolved; rules: required
+    SpotRouteFence target_spot = 1;
+  }
+  message Case4 {
+    // message — unresolved; rules: required
+    ActorRouteFence target_actor = 1;
+  }
+  message Case5 {
+    // message — unresolved; rules: required
+    ActorRouteFence target_actor = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+    uint64 binding_generation = 2;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+    // oneof case — unresolved; rules: -
+    Case4 case_4 = 4;
+    // oneof case — unresolved; rules: -
+    Case5 case_5 = 5;
+  }
+}
+
+message ActorMembershipSnapshot {
+  // text — unresolved; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 2;
+  // text — unresolved; rules: text8
+  string membership_spot_id = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+  uint64 membership_spot_object_generation = 4;
+}
+
+// rules: optional-actor-membership-snapshot
+message OptionalActorMembershipSnapshot {
+  message Case1 {
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot snapshot = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// rules: actor-control-data
+message ActorControlData {
+  message Case1 {
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot current = 1;
+  }
+  // rules: joined-actor-identity
+  message Case2 {
+    // message — unresolved; rules: required
+    OptionalActorMembershipSnapshot previous = 1;
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot current = 2;
+  }
+  // rules: left-actor-identity
+  message Case3 {
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot previous = 1;
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot current = 2;
+  }
+  message Case4 {
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot current = 1;
+  }
+  message Case5 {
+    // message — unresolved; rules: required
+    ActorMembershipSnapshot previous = 1;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+    // oneof case — unresolved; rules: -
+    Case4 case_4 = 4;
+    // oneof case — unresolved; rules: -
+    Case5 case_5 = 5;
+  }
+}
+
+// rules: terminal-failure-integrity
+message RelocationControlData {
+  // enum — unresolved; rules: relocation-phase
+  optional RelocationPhase phase = 1;
+  // enum — unresolved; rules: relocation-role
+  RelocationRole role = 2;
+  // message — unresolved; rules: required
+  RelocationId relocation = 3;
+  // message — unresolved; rules: required
+  RelocationObjectIdentity object = 4;
+  // enum — unresolved; rules: request-terminal-result
+  RequestTerminalResult terminal_result = 5;
+  // enum — unresolved; rules: framework-error-code
+  optional FrameworkErrorCode failure_code = 6;
+}
+
+// rules: request-specific-tail
+message RequestSpecificTail {
+  message Case1 {
+    // text — unresolved; rules: text8
+    string actor_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 actor_object_generation = 2;
+    // text — unresolved; rules: text8
+    string spot_id = 3;
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_actor_join.cpp:52; rules: nonzero-u64
+    uint64 spot_generation = 4;
+    // counter — framework/languages/cpp/framework/src/runtime/spots/spot_route_internal_dispatcher.cpp:508; rules: nonzero-u64
+    uint64 membership_epoch = 5;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 authority_owner_generation = 6;
+  }
+  message Case2 {
+    // message — unresolved; rules: required
+    ActorJoinReplyTail join = 1;
+  }
+  message Case3 {
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+    uint64 binding_generation = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
+    uint64 authority_owner_generation = 2;
+  }
+  message Case4 {
+    // text — unresolved; rules: nonempty-text16
+    string rejection_message = 1;
+  }
+  message Case5 {
+    // enum — unresolved; rules: user-spot-create-result
+    UserSpotCreateResult create_result = 1;
+    // text — unresolved; rules: text8
+    string spot_id = 2;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:656; rules: nonzero-u64
+    uint64 spot_object_generation = 3;
+  }
+  message Case6 {
+    // boolean — unresolved; rules: required
+    optional bool closed = 1;
+  }
+  message Case7 {
+    // message — unresolved; rules: required
+    ActorCreateTerminal creation = 1;
+  }
+  message OtherwiseCase {}
+  oneof selected_case {
+    // case: originalOperationKind=MESH_OPERATION_KIND_ACTOR_LOOKUP, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // case: originalOperationKind=MESH_OPERATION_KIND_ACTOR_JOIN, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // case: originalOperationKind=MESH_OPERATION_KIND_STREAM_BIND, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+    // case: originalOperationKind=MESH_OPERATION_KIND_STREAM_BIND, terminalResult=REQUEST_TERMINAL_RESULT_REJECTED
+    // oneof case — unresolved; rules: -
+    Case4 case_4 = 4;
+    // case: originalOperationKind=MESH_OPERATION_KIND_USER_SPOT_CREATE, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case5 case_5 = 5;
+    // case: originalOperationKind=MESH_OPERATION_KIND_USER_SPOT_CLOSE, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case6 case_6 = 6;
+    // case: originalOperationKind=MESH_OPERATION_KIND_ACTOR_CREATE, terminalResult=REQUEST_TERMINAL_RESULT_OK
+    // oneof case — unresolved; rules: -
+    Case7 case_7 = 7;
+    // case: otherwise
+    // oneof case — unresolved; rules: -
+    OtherwiseCase otherwise_case = 8;
+  }
+}
+
+// rules: join-relocation-saved-work
+message JoinRelocationSavedWork {
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:265; rules: required
+  RelocationId relocation = 1;
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:259; rules: required
+  RelocationId handoff_id = 2;
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:319; rules: required
+  OperationId operation = 3;
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:332; rules: required
+  PayloadDescriptor payload_descriptor = 4;
+}
+
+// Typed attachment for saved-work case 15. Request and reply retain their application bytes.
+message JoinRelocationSavedWorkPayload {
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:256; rules: required
+  JoinRelocationSavedWorkMetadata metadata = 1;
+  // bytes — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:339; rules: required
+  optional bytes request = 2;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:321; rules: content-type
+  optional string reply_content_type = 3;
+  // bytes — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:340; rules: -
+  bytes reply = 4;
+}
+
+// rules: join-relocation-saved-work-metadata
+message JoinRelocationSavedWorkMetadata {
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:257; rules: text8
+  string actor_id = 1;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:258; rules: text8
+  string actor_type = 2;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:273; rules: text8
+  string source_spot_id = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:277; rules: nonzero-u64
+  uint64 actor_generation = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:278; rules: nonzero-u64
+  uint64 actor_authority_owner_generation = 5;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:309; rules: nonzero-u64
+  uint64 expected_owner_lease_generation = 6;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:262; rules: content-type
+  string relocation_content_type = 7;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:270; rules: content-type
+  string request_content_type = 8;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:290; rules: join-reservation-token
+  string reservation_token = 9;
+  // count — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:291; rules: nonzero-u64
+  uint64 reserved_payload_bytes = 10;
+  // text — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:312; rules: text8
+  string target_spot_id = 11;
+  // bytes — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:313; rules: rid
+  bytes target_node_rid = 12;
+  // random token — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:316; rules: nonzero-u64
+  fixed64 target_node_generation = 13;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:317; rules: nonzero-u64
+  uint64 target_spot_generation = 14;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:318; rules: nonzero-u64
+  uint64 target_authority_owner_generation = 15;
+  // counter — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:298; rules: nonzero-u64
+  uint64 target_spot_authority_owner_generation = 16;
+  // message — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:300; rules: required
+  RelocationCoordinatorFence coordinator = 17;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:31; rules: nonzero-u64
+  fixed64 actor_node_generation = 18;
+}
+
+// rules: frozen-record-body
+message FrozenRecordBody {
+  message Case1 {
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 1;
+  }
+  message Case2 {
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 1;
+  }
+  message Case3 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  message Case4 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  message Case5 {
+    // message — unresolved; rules: required
+    SpotRouteFence target_spot = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  message Case6 {
+    // message — unresolved; rules: required
+    SpotRouteFence target_spot = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  message Case7 {
+    // text — unresolved; rules: text8
+    string channel_name = 1;
+    // text — unresolved; rules: text8
+    string topic = 2;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 3;
+  }
+  message Case8 {
+    // message — unresolved; rules: required
+    ActorControlData control = 1;
+  }
+  message Case9 {
+    // message — unresolved; rules: required
+    ActorRouteFence target_actor = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  message Case10 {
+    // message — unresolved; rules: required
+    ActorRouteFence target_actor = 1;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 2;
+  }
+  // rules: terminal-failure-integrity
+  message Case11 {
+    // enum — unresolved; rules: request-terminal-result
+    RequestTerminalResult terminal_result = 1;
+    // enum — unresolved; rules: framework-error-code
+    optional FrameworkErrorCode failure_code = 2;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: -
+    PayloadDescriptor payload_descriptor = 3;
+  }
+  message Case12 {
+    // message — unresolved; rules: required
+    SendReadyDestination destination = 1;
+  }
+  message Case13 {
+    // message — unresolved; rules: required
+    RelocationControlData control = 1;
+  }
+  message Case14 {
+    // message — unresolved; rules: required
+    InstanceRouteV1 route = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 source_node_generation = 2;
+    // enum — unresolved; rules: instance-operation-kind
+    InstanceOperationKind operation_kind = 3;
+    // payload-descriptor: packet name and content type (was application-payload-envelope-v1 packet_name/content_type); the payload bytes are raw, not in this message.
+    // message — unresolved; rules: required
+    PayloadDescriptor payload_descriptor = 4;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+    // oneof case — unresolved; rules: -
+    Case4 case_4 = 4;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:80; rules: -
+    Case5 case_5 = 5;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:80; rules: -
+    Case6 case_6 = 6;
+    // oneof case — unresolved; rules: -
+    Case7 case_7 = 7;
+    // oneof case — unresolved; rules: -
+    Case8 case_8 = 8;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:50; rules: -
+    Case9 case_9 = 9;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:50; rules: -
+    Case10 case_10 = 10;
+    // oneof case — unresolved; rules: -
+    Case11 case_11 = 11;
+    // oneof case — unresolved; rules: -
+    Case12 case_12 = 12;
+    // oneof case — unresolved; rules: -
+    Case13 case_13 = 13;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/public_host_runtime.cpp:1524; rules: -
+    Case14 case_14 = 14;
+    // oneof case — framework/languages/cpp/framework/src/runtime/protocol/actor_join_recovery_codec.cpp:235; rules: join-relocation-attachment
+    JoinRelocationSavedWork join_relocation_saved_work = 15;
+  }
+}
+
+// rules: frozen-source-identity
+message FrozenSourceIdentity {
+  message Case1 {
+    // bytes — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:125; rules: rid
+    bytes source_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 source_node_generation = 2;
+    // text — unresolved; rules: text8
+    string source_owner_id = 3;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+    uint64 source_owner_lease_generation = 4;
+  }
+  message Case2 {
+    // bytes — unresolved; rules: rid
+    bytes source_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 source_node_generation = 2;
+    // text — unresolved; rules: text8
+    string source_owner_id = 3;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+    uint64 source_owner_lease_generation = 4;
+    // text — unresolved; rules: text8
+    string source_spot_id = 5;
+  }
+  message Case3 {
+    // bytes — unresolved; rules: rid
+    bytes source_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 source_node_generation = 2;
+    // text — unresolved; rules: text8
+    string source_owner_id = 3;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+    uint64 source_owner_lease_generation = 4;
+    // text — unresolved; rules: text8
+    string source_actor_id = 5;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 source_actor_object_generation = 6;
+  }
+  message Case4 {
+    // bytes — unresolved; rules: rid
+    bytes source_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 source_node_generation = 2;
+    // text — unresolved; rules: text8
+    string source_owner_id = 3;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+    uint64 source_owner_lease_generation = 4;
+    // text — unresolved; rules: text8
+    string source_actor_id = 5;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 source_actor_object_generation = 6;
+    // bytes — unresolved; rules: rid
+    bytes source_session_rid = 7;
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+    uint64 source_binding_generation = 8;
+    // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:470; rules: nonzero-u64
+    uint64 source_session_sequence = 9;
+  }
+  oneof selected_case {
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:83; rules: -
+    Case1 case_1 = 1;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:83; rules: -
+    Case2 case_2 = 2;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:61; rules: -
+    Case3 case_3 = 3;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/accepted_actor_record.hpp:54; rules: -
+    Case4 case_4 = 4;
+  }
+}
+
+// rules: frozen-reply-route
+message FrozenReplyRoute {
+  message Case1 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  message Case2 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  message Case3 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  message Case4 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  message Case5 {
+    // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3150; rules: nonzero-u64
+    uint64 reply_route_id = 1;
+  }
+  message OtherwiseCase {}
+  oneof selected_case {
+    // case: originalOperationKind=MESH_OPERATION_KIND_NODE_REQUEST
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // case: originalOperationKind=MESH_OPERATION_KIND_CHANNEL_REQUEST
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+    // case: originalOperationKind=MESH_OPERATION_KIND_SPOT_REQUEST
+    // oneof case — unresolved; rules: -
+    Case3 case_3 = 3;
+    // case: originalOperationKind=MESH_OPERATION_KIND_ACTOR_REQUEST
+    // oneof case — unresolved; rules: -
+    Case4 case_4 = 4;
+    // case: originalOperationKind=MESH_OPERATION_KIND_INSTANCE_SPOT_REQUEST
+    // oneof case — unresolved; rules: -
+    Case5 case_5 = 5;
+    // case: otherwise
+    // oneof case — unresolved; rules: -
+    OtherwiseCase otherwise_case = 6;
+  }
+}
+
+// runtime: frozen-record-integrity
+// rules: frozen-record-operation-shape, join-relocation-frozen-shape
+message FrozenRecord {
+  reserved 1;
+  reserved "record_kind";
+  // message — framework/languages/cpp/framework/src/runtime/stateful/public_host_runtime.cpp:1525; rules: required
+  FrozenSourceIdentity source = 2;
+  // message — unresolved; rules: -
+  MetadataFrame metadata = 3;
+  // message — unresolved; rules: -
+  OperationId operation_id = 4;
+  // enum — framework/languages/cpp/framework/src/runtime/stateful/public_host_runtime.cpp:1533; rules: mesh-operation-kind
+  optional MeshOperationKind operation_kind = 5;
+  // message — unresolved; rules: -
+  FrozenReplyRoute reply_route = 6;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/public_host_runtime.cpp:1551; rules: required
+  FrozenRecordBody body = 7;
+}
+
+// rules: instance-route-v1
+message InstanceRouteV1 {
+  // rules: ready-target-does-not-contain-deadline
+  message Case1 {
+    // bytes — unresolved; rules: rid
+    bytes target_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 target_node_generation = 2;
+    // text — unresolved; rules: text8
+    string target_spot_id = 3;
+    // message — unresolved; rules: required
+    AuthorityGenerationFence authority = 4;
+    // boolean — unresolved; rules: required
+    optional bool instance_intent = 5;
+  }
+  // rules: cold-activation-target-does-not-contain-authority-generation-fence
+  message Case2 {
+    // bytes — unresolved; rules: rid
+    bytes target_node_rid = 1;
+    // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+    fixed64 target_node_generation = 2;
+    // text — unresolved; rules: text8
+    string target_spot_id = 3;
+    // text — unresolved; rules: text8
+    string target_mesh_name = 4;
+    // text — unresolved; rules: text8
+    string stable_type = 5;
+    // text — unresolved; rules: text8
+    string target_descriptor_version = 6;
+    // timestamp — framework/languages/cpp/framework/src/runtime/host/app_instance_spot.cpp:395; rules: nonzero-u64
+    uint64 deadline_unix_ms = 7;
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — unresolved; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// runtime: relocation-saved-work-integrity
+message SavedWorkEntry {
+  // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+  uint64 participant_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/raw_stateful_dispatch.cpp:353; rules: nonzero-u64
+  uint64 order = 2;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1627; rules: required
+  FrozenRecord record = 3;
+}
+
+message RelocationChunkEntryV1 {
+  // ordinal — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:132; rules: required, u32
+  optional uint32 order = 1;
+  // text — unresolved; rules: relocation-reference
+  string reference = 2;
+  // length — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:133; rules: nonzero-u64
+  uint64 length = 3;
+  // hash — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:141; rules: required, u32
+  optional fixed32 checksum_crc32c = 4;
+}
+
+// rules: relocation-chunk-vector-v1
+message RelocationChunkVectorV1 {
+  // relocation-chunk-entry-v1; source count and version bytes are replaced by repeated field boundaries.
+  // vector — unresolved; rules: relocation-chunk-vector-v1-items-order, relocation-chunk-vector-v1-count
+  repeated RelocationChunkEntryV1 items = 1;
+}
+
+// rules: durable-relocation-manifest-v2
+message RelocationManifestV2 {
+  // No message carries a version field (spec 07 §2); the envelope formatVersion identifies the format.
+  reserved 1;
+  reserved "logical_format_version";
+  // length — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:116; rules: required, relocation-logical-length
+  optional uint64 total_length = 2;
+  // hash — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:171; rules: required, u32
+  optional fixed32 total_checksum_crc32c = 3;
+  // bytes — unresolved; rules: sha256-bytes
+  bytes inventory_digest_sha256 = 4;
+  // message — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:123; rules: required
+  RelocationChunkVectorV1 chunks = 5;
+}
+
+// rules: durable-relocation-data-chunk-v2
+message RelocationDataChunkV2 {
+  // ordinal — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:132; rules: required, u32
+  optional uint32 order = 1;
+  // bytes — framework/languages/dotnet/src/Zlink.Framework/Runtime/Locations/ZLinkRelocationTreeStore.cs:140; rules: required, durable-blob
+  optional bytes data = 2;
+}
+
+// rules: relocation-application-state
+message RelocationApplicationState {
+  message Case1 {
+  }
+  message Case2 {
+    // presence of state: the state bytes are raw payload bytes after the RelocationRecordHeader (payload_length may be 0 for an empty state).
+  }
+  oneof selected_case {
+    // oneof case — unresolved; rules: -
+    Case1 case_1 = 1;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1603; rules: -
+    Case2 case_2 = 2;
+  }
+}
+
+// runtime: relocation-application-state-integrity
+message RelocationParticipantApplicationState {
+  // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+  uint64 participant_id = 1;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1603; rules: required
+  RelocationApplicationState application_state = 2;
+}
+
+message RelocationTimerRegistration {
+  // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+  uint64 participant_id = 1;
+  // text — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1634; rules: text8
+  string name = 2;
+  // text — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1649; rules: text8
+  string handler_type = 3;
+  // length — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1652; rules: nonzero-u64
+  uint64 period_milliseconds = 4;
+  // enum — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1656; rules: timer-overrun-policy-kind
+  TimerOverrunPolicyKind overrun_policy = 5;
+  // count — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1659; rules: nonzero-u64
+  uint64 max_catch_up_ticks = 6;
+  // boolean — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1661; rules: required
+  optional bool stop_on_unhandled_exception = 7;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1664; rules: required, ordinal-or-zero
+  optional uint64 last_completed_delivery_index = 8;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1664; rules: required, ordinal-or-zero
+  optional uint64 last_completed_scheduled_index = 9;
+  // timestamp — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1674; rules: required, u64
+  optional uint64 next_scheduled_at_unix_milliseconds = 10;
+}
+
+message RelocationPendingTimerTick {
+  // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+  uint64 participant_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/raw_stateful_dispatch.cpp:353; rules: nonzero-u64
+  uint64 order = 2;
+  // text — unresolved; rules: text8
+  string timer_name = 3;
+  // counter — framework/languages/cpp/framework/src/runtime/timers/timer_runtime.cpp:378; rules: nonzero-u64
+  uint64 delivery_index = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/timers/timer_runtime.cpp:359; rules: nonzero-u64
+  uint64 scheduled_index = 5;
+  // timestamp — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1684; rules: required, u64
+  optional uint64 scheduled_at_unix_milliseconds = 6;
+  // count — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1684; rules: required, ordinal-or-zero
+  optional uint64 skipped_ticks = 7;
+}
+
+message RelocationSessionBinding {
+  // ordinal — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1590; rules: nonzero-u64
+  uint64 participant_id = 1;
+  // bytes — unresolved; rules: rid
+  bytes session_owner_node_rid = 2;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 session_owner_node_generation = 3;
+  // text — unresolved; rules: text8
+  string session_owner_id = 4;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
+  uint64 session_owner_lease_generation = 5;
+  // bytes — unresolved; rules: rid
+  bytes session_rid = 6;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 binding_generation = 7;
+}
+
+// Relocation logical stream record.
+// Stream layout, repeated until the stream ends:
+//   [varint length][RelocationRecordHeader (length bytes)][payload_length raw bytes]
+// The varint is the protobuf base-128 length of the header. The header is bounded by relocationRecordHeaderBytes.
+// payload_length raw bytes follow the header unframed (no length prefix of their own); they are 0 when the record has no raw payload.
+// The stream is cut into transfer chunks at any byte boundary; a record may span chunks. The receiver parses one header at a time and
+// buffers one record payload at a time (per-record buffer). CRC-32C is computed over all stream bytes, headers and payloads, and verified once.
+// Record order is fixed by this schema (spec 07 §11): the single root record comes first, then the record kinds in the declaration order of the
+// `record` oneof below: application_state, saved_work, timer_registration, pending_timer_tick, session_binding. The validator checks that order,
+// the single root, and the ordering and uniqueness of each participant's records.
+// The record kind is the oneof case; the frame is classified by receive kind/channel, with no per-record magic.
+// rules: relocation-record-header, relocation-stream-record-order, relocation-stream-envelope-size, relocation-record-header-size, relocation-saved-work-payload-length-matches-descriptor, relocation-stream-participant-order-unique, saved-work-order-domain, relocation-stream-crc32c, relocation-record-incomplete
+message RelocationRecordHeader {
+  // Number of raw payload bytes that follow this header. Meaning per record kind:
+  //   application_state case_2: the application state bytes (case_1: must be 0)
+  //   saved_work: the frozen record application payload when its body has a payload_descriptor (otherwise 0)
+  //   root, timer_registration, pending_timer_tick, session_binding: must be 0
+  // length — unresolved; rules: record-payload-length
+  uint64 payload_length = 1;
+  oneof record {
+    // First record: relocation identity and application version (the former RelocationEnvelopeV1 root fields).
+    // oneof case — unresolved; rules: -
+    RelocationStreamRoot root = 2;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1603; rules: relocation-participant-application-state-stream-order
+    RelocationParticipantApplicationState application_state = 3;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1627; rules: saved-work-stream-order
+    SavedWorkEntry saved_work = 4;
+    // oneof case — unresolved; rules: relocation-timer-registration-stream-order
+    RelocationTimerRegistration timer_registration = 5;
+    // oneof case — unresolved; rules: relocation-pending-timer-tick-stream-order
+    RelocationPendingTimerTick pending_timer_tick = 6;
+    // oneof case — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1591; rules: relocation-session-binding-stream-order
+    RelocationSessionBinding session_binding = 7;
+  }
+}
+
+message RelocationStreamRoot {
+  // message — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1572; rules: required
+  RelocationId relocation = 1;
+  // message — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1573; rules: required
+  RelocationObjectIdentity object = 2;
+  // signed value — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1578; rules: required, application-version
+  optional sint64 application_version = 3;
+}
+

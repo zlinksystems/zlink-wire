@@ -1,6 +1,8 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { lowerSchema } from "./service-wire-lowering.mjs";
+import { emitters } from "./generate-service-wire-validators.mjs";
+import { repositoryRoot } from "./paths.mjs";
 
 const manifestIr = lowerSchema(JSON.parse(readFileSync(
   new URL("../schema/service-wire-v1.schema.json", import.meta.url), "utf8",
@@ -65,6 +67,12 @@ export const serviceWireOutputManifest = Object.freeze({
     }),
   ]),
   generators: Object.freeze([
+    Object.freeze({
+      id: "validators",
+      tool: "gen/generate-service-wire-validators.mjs",
+      standaloneArgs: Object.freeze(["--lang", "ts"]),
+      outputs: Object.freeze([path.relative(repositoryRoot, emitters.ts.file)]),
+    }),
     Object.freeze({
       id: "cpp",
       tool: "gen/render-service-wire-cpp.mjs",

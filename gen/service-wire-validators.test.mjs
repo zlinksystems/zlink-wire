@@ -1,0 +1,608 @@
+// Self-test of the generator: builds the IR, emits the TypeScript validator, imports it, then derives valid samples and
+// one violating mutation per rule from the IR itself and runs them through the emitted code.
+//   node --test gen/service-wire-validators.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { loadIr, defaultPaths } from './service-wire-ir.mjs';
+import { emitTypeScript } from './emit-typescript.mjs';
+import { repositoryRoot } from './paths.mjs';
+import { encodeFixture, protobufFixture, verifyZljrV2 } from './zljr-v2-fixture.mjs';
+
+const ir = loadIr(defaultPaths(repositoryRoot));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-validator-test-'));
+const file = path.join(tmp, 'validator.generated.ts');
+fs.writeFileSync(file, emitTypeScript(ir));
+const V = await import(pathToFileURL(file).href);
+test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+const js = (n) => n.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+const INT64 = new Set(['uint64', 'int64', 'sint64', 'fixed64', 'sfixed64']);
+const big = (f) => f.kind === 'scalar' && INT64.has(f.type);
+const num = (f, n) => (big(f) ? BigInt(n) : Number(n));
+const I64 = [-(2n ** 63n), 2n ** 63n - 1n], I32 = [-(2n ** 31n), 2n ** 31n - 1n];
+const RANGE = { uint32: [0n, 0xffffffffn], fixed32: [0n, 0xffffffffn], uint64: [0n, 2n ** 64n - 1n], fixed64: [0n, 2n ** 64n - 1n], int64: I64, sint64: I64, sfixed64: I64, int32: I32, sint32: I32, sfixed32: I32 };
+
+// ---- sample builder: a valid object (and context) for a message ----------------------------------------
+function validValue(f) {
+  const r = f.rule;
+  if (f.type === 'string') return 'a'.repeat(Math.max(Number(r?.minBytes ?? 0), 1));
+  if (f.type === 'bytes') return new Uint8Array(Math.max(Number(r?.minBytes ?? 0), 1));
+  if (f.type === 'bool') return false;
+  const lo = r?.min !== undefined ? BigInt(r.min) : 0n;
+  return num(f, lo === 0n && r?.ruleName?.startsWith('nonzero') ? 1n : lo);
+}
+
+function sample(name, cvOut = {}) {
+  const m = ir.messages.get(name);
+  const obj = {};
+  const ctx = {};
+  for (const f of m.fields) {
+    if (f.oneof) continue;
+    const key = js(f.name);
+    if (f.kind === 'message') {
+      if (f.required) {
+        const s = sample(f.typeMessage, cvOut);
+        obj[key] = s.obj; Object.assign(ctx, s.ctx);
+        for (const o of ir.messages.get(f.typeMessage).oneofs) for (const cx of o.contexts) {
+          const first = o.members[0];
+          const v = cx.caseValues[first]?.[0];
+          if (v !== undefined) { if (cx.source.enclosingField) obj[js(cx.source.enclosingField)] = v; else (ctx.contexts ??= {})[cx.name] = v; }
+        }
+      }
+    } else if (f.closedEnum && !f.optional) obj[key] = f.closedEnum.values.find((v) => v.number !== 0).number;
+    else if (f.const !== undefined) obj[key] = f.const;
+    else if (f.required || (f.rule && !f.optional)) obj[key] = validValue(f);
+    if (f.constraints.some((c) => c.kind === 'contains-protocol-required-capability')) obj[key] = { items: [V.CONSTANTS.requiredCapability] };
+  }
+  for (const o of m.oneofs) {
+    const first = o.members[0];
+    const f = m.fields.find((x) => x.name === first);
+    obj[js(first)] = f.kind === 'message' ? (() => { const s = sample(f.typeMessage, cvOut); Object.assign(ctx, s.ctx); return s.obj; })() : validValue(f);
+  }
+  const command = ir.commands.find((c) => c.message === m.name);
+  if (command) ctx.frameCount = 1;
+  if (m.payload?.kind === 'frame' && m.payload.frame === 'required') {
+    obj[js(m.payload.descriptor)] = sample('PayloadDescriptor').obj;
+    Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
+  }
+  if (name === 'MetadataFrame') obj.items = [sample('MetadataEntry').obj];
+  if (name === 'RelocationFailed') obj.failureCode = 2;
+  if (m.checks.some((check) => check.rule === 'relocation-target-sender')) obj.senderRole = 3;
+  if (name === 'SessionRelocationRouteUpdate.Case1') obj.targetAuthorityOwnerGeneration = 2n;
+  if (name === 'ReplyRelay') obj.context = { case_2: sample('ReplyRelayContext.Case2').obj };
+  if (name === 'JoinRelocationSavedWork') obj.payloadDescriptor = {
+    packetName: '__zlink.actor.routed_join.recovery', contentType: 'application/x-zlink-actor-routed-join-recovery-v2',
+  };
+  if (name === 'JoinRelocationSavedWorkMetadata') obj.relocationContentType = 'application/vnd.zlink.actor-relocation.snapshot';
+  for (const c of m.constraints) if (c.kind === 'terminal-success-shape') for (const r of c.requires) if (r.present) { const f = m.fields.find((x) => x.name === r.present); obj[js(r.present)] = sample(f.typeMessage).obj; }
+  for (const c of m.constraints) if (c.kind === 'not-both-zero') { const f = m.fields.find((x) => x.type !== 'string' && x.type !== 'bytes' && x.kind === 'scalar'); obj[js(f.name)] = num(f, 1); }
+  return { obj, ctx };
+}
+
+let ran = 0;
+const expectFail = (msg, obj, ctx, rule, field, what) => {
+  const e = V.validators[msg](obj, ctx);
+  assert.ok(e, `${msg}: ${what} must be rejected`);
+  assert.equal(e.rule, rule, `${msg}: ${what} rule`);
+  assert.equal(e.field, field, `${msg}: ${what} field`);
+  ran++;
+};
+
+test('every message has a valid sample the emitted validator accepts', () => {
+  let n = 0;
+  for (const m of ir.messages.values()) {
+    const { obj, ctx } = sample(m.name);
+    // union members that need a parent enclosing-field context are validated through the parent below
+    if (m.oneofs.some((o) => o.contexts.length)) continue;
+    assert.equal(V.validators[m.name](obj, ctx), null, `${m.name} sample rejected: ${JSON.stringify(V.validators[m.name](obj, ctx))}`);
+    n++;
+  }
+  assert.equal(n, 181, `validated ${n} messages`);
+});
+
+test('field rules reject their violations (per rule, derived from the IR)', () => {
+  for (const m of ir.messages.values()) {
+    if (m.oneofs.some((o) => o.contexts.length)) continue;
+    for (const f of m.fields) {
+      if (f.oneof) continue;
+      const key = js(f.name);
+      const mut = (value) => { const s = sample(m.name); if (value === undefined) delete s.obj[key]; else s.obj[key] = value; return s; };
+      if (f.required) { const s = mut(undefined); expectFail(m.name, s.obj, s.ctx, 'required', key, `${f.name} missing`); }
+      const r = f.rule;
+      if (r && f.kind === 'scalar' && !f.repeated && f.const === undefined) {
+        if (f.type === 'string') {
+          if (r.minBytes !== undefined && Number(r.minBytes) > 0) { const s = mut(''); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} empty`); }
+          if (r.maxBytes !== undefined && Number(r.maxBytes) < 200000) { const s = mut('a'.repeat(Number(r.maxBytes) + 1)); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} too long`); }
+          if (r.noNul) { const s = mut('a\u0000'); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} NUL`); }
+          if (r.maxBytes !== undefined && Number(r.maxBytes) > 1) { const s = mut('é'.repeat(Math.floor(Number(r.maxBytes) / 2) + 1)); if (Number(r.maxBytes) < 200000) expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} multibyte too long`); }
+        } else if (f.type === 'bytes') {
+          if (r.minBytes !== undefined && Number(r.minBytes) > 0) { const s = mut(new Uint8Array(Number(r.minBytes) - 1)); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} short bytes`); }
+          if (r.maxBytes !== undefined && Number(r.maxBytes) < 200000) { const s = mut(new Uint8Array(Number(r.maxBytes) + 1)); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} long bytes`); }
+        } else {
+          const [tmin, tmax] = RANGE[f.type] ?? [null, null];
+          if (r.min !== undefined && (tmin === null || BigInt(r.min) > tmin)) { const s = mut(num(f, BigInt(r.min) - 1n)); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} below min`); }
+          if (r.max !== undefined && (tmax === null || BigInt(r.max) < tmax)) { const s = mut(num(f, BigInt(r.max) + 1n)); expectFail(m.name, s.obj, s.ctx, r.ruleName, key, `${f.name} above max`); }
+        }
+      }
+      if (f.closedEnum && f.const === undefined) {
+        for (const bad of [0, 987654]) { const s = mut(bad); expectFail(m.name, s.obj, s.ctx, f.closedEnum.ruleName, key, `${f.name} enum ${bad}`); }
+      }
+      if (f.const !== undefined) { const s = mut(num(f, 12345)); expectFail(m.name, s.obj, s.ctx, f.ruleNames.const, key, `${f.name} constant`); }
+    }
+    for (const o of m.oneofs) {
+      const key = js(o.name);
+      if (o.required) { const s = sample(m.name); for (const mem of o.members) delete s.obj[js(mem)]; expectFail(m.name, s.obj, s.ctx, o.ruleName ?? o.name, key, 'oneof empty'); }
+      if (o.members.length > 1) {
+        const s = sample(m.name);
+        for (const mem of o.members.slice(0, 2)) { const f = m.fields.find((x) => x.name === mem); s.obj[js(mem)] = f.kind === 'message' ? sample(f.typeMessage).obj : validValue(f); }
+        expectFail(m.name, s.obj, s.ctx, o.ruleName ?? o.name, key, 'oneof two members');
+      }
+    }
+    if (m.payload?.kind === 'frame') {
+      const s = sample(m.name); s.ctx.frameCount = m.payload.frame === 'required' ? 1 : 2;
+      s.ctx.payloadBytes = 0;
+      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-frame', js(m.payload.descriptor), 'frame/descriptor mismatch');
+    }
+    if (m.payload?.kind === 'inline') {
+      const s = sample(m.name); s.obj[js(m.payload.bytes)] = new Uint8Array(1);
+      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-inline', js(m.payload.bytes), 'inline payload without descriptor');
+    }
+    if (m.constraints.some((c) => c.kind === 'not-both-zero')) {
+      const s = sample(m.name); for (const f of m.fields) s.obj[js(f.name)] = num(f, 0);
+      expectFail(m.name, s.obj, s.ctx, 'not-both-zero', '', 'both zero');
+    }
+  }
+  assert.ok(ran > 600, `ran ${ran} negative cases`);
+});
+
+test('message constraints: sorted/unique vectors, max items, terminal shape', () => {
+  const v = V.validators;
+  assert.equal(v.SortedText8Vector({ items: ['a', 'b'] }), null);
+  assert.equal(v.SortedText8Vector({ items: ['b', 'a'] }).rule, 'sorted-text8-vector-items-order');
+  assert.equal(v.SortedText8Vector({ items: ['a', 'a'] }).rule, 'sorted-text8-vector-items-order');
+  assert.equal(v.SortedText8Vector({ items: ['é', 'z'] }).rule, 'sorted-text8-vector-items-order'); // UTF-8 byte order: z (7a) < é (c3 a9)
+  assert.equal(v.SortedText8Vector({ items: ['z', 'é'] }), null);
+  assert.equal(v.SortedText8Vector({ items: Array.from({ length: 1025 }, (_, i) => String(i).padStart(5, '0')) }).rule, 'sorted-text8-vector-count');
+  assert.equal(v.SortedText8Vector({ items: [''] }).rule, 'text8-items');
+  assert.equal(v.MetadataFrame({ items: [{ key: 'k', value: 'a' }, { key: 'k', value: 'b' }] }).rule, 'metadata-frame-items-order');
+  assert.equal(v.MetadataFrame({ items: [{ key: 'k', value: 'a' }, { key: 'j', value: 'b' }] }), null);
+  const base = sample('CreationOperationTerminalV2').obj;
+  assert.equal(v.CreationOperationTerminalV2(base), null);
+  assert.equal(v.CreationOperationTerminalV2({ ...base, creation: undefined }).rule, 'creation-terminal-shape');
+  ran += 9;
+});
+
+test('nested paths and enclosing-field oneof contexts (FrozenRecord.replyRoute must match operationKind)', () => {
+  const sr = V.validateServiceRecord({ channelSend: { channelName: '', payloadDescriptor: sample('PayloadDescriptor').obj } }, { frameCount: 2, payloadBytes: 0 });
+  assert.deepEqual(sr, { rule: 'text8', field: 'channelSend.channelName' });
+  const fr = ir.messages.get('FrozenRecord');
+  const s = sample('FrozenRecord');
+  assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null, JSON.stringify(V.validators.FrozenRecord(s.obj, s.ctx)));
+  s.obj.body = { case_2: { payloadDescriptor: s.obj.body.case_1.payloadDescriptor } };
+  s.obj.operationId = { high: 1n, low: 0n };
+  s.obj.operationKind = 2;
+  s.obj.replyRoute = { case_1: { replyRouteId: 1n } };
+  assert.equal(V.validators.FrozenRecord(s.obj, s.ctx), null);
+  s.obj.operationKind = 3;
+  const e = V.validators.FrozenRecord(s.obj, s.ctx);
+  assert.equal(e?.rule, 'frozen-reply-route');
+  assert.equal(e?.field, 'replyRoute.case_1');
+  assert.ok(fr);
+  ran += 2;
+});
+
+test('durable envelope seal/open and CRC-32C vector', () => {
+  assert.equal(V.crc32c(new TextEncoder().encode('123456789')), 0xe3069283);
+  const body = new Uint8Array([1, 2, 3, 4, 5]);
+  for (const d of Object.keys(V.DURABLE)) {
+    const sealed = V.sealDurable(d, body);
+    assert.deepEqual(Array.from(V.openDurable(d, sealed).body), [1, 2, 3, 4, 5]);
+    const bad = sealed.slice(); bad[bad.length - 1] ^= 1;
+    assert.equal(V.openDurable(d, bad).field, 'crc32c');
+    const badMagic = sealed.slice(); badMagic[0] ^= 1;
+    assert.equal(V.openDurable(d, badMagic).field, 'magic');
+  }
+  assert.equal(Object.keys(V.DURABLE).length, 3);
+  ran += 6;
+});
+
+test('command table: 42 commands, payload frame kinds match the proto', () => {
+  const c = Object.values(V.COMMANDS);
+  assert.equal(c.length, 42);
+  for (const x of c) assert.equal(ir.messages.get(x.message).fields.some((f) => f.name === 'payload_descriptor'), x.payloadFrame !== 'forbidden');
+  assert.equal(V.CONSTANTS.wireMajor, 2);
+  assert.equal(V.BOUNDS.relocationRecordHeaderBytes, 16384);
+  assert.equal(V.BOUNDS.relocationEnvelopeBytes, 268435456);
+  assert.equal(V.BOUNDS.relocationParticipantStateBytes, 67108864);
+  console.log(`negative cases executed: ${ran}`);
+  assert.equal(V.validators.Hello({ wireMajor: 1, admission: sample('ServiceAdmission').obj }).rule, 'wire-major');
+});
+
+const boundaryGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-validator-boundaries-v1.json', import.meta.url)));
+const payloadDescriptor = { packetName: 'p', contentType: 'application/octet-stream' };
+
+test('frame context is required on service and command entry points', () => {
+  const nodeSend = { payloadDescriptor };
+  for (const count of [undefined, 0, 1, 3]) {
+    assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: count })?.rule, 'payload-descriptor-frame');
+    assert.equal(V.validators.NodeSend(nodeSend, { frameCount: count })?.rule, 'payload-descriptor-frame');
+  }
+  assert.equal(V.validateServiceRecord({ nodeSend })?.rule, 'payload-descriptor-frame');
+  assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: 2, payloadBytes: 0 }), null);
+  assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: 2 })?.rule, 'payload-frame-size');
+  assert.equal(V.validators.LivenessProbe({ probeId: 1n }, { frameCount: 1 }), null);
+  assert.equal(V.validators.LivenessProbe({ probeId: 1n }, { frameCount: 2, payloadBytes: 0 })?.rule, 'payload-descriptor-frame');
+  assert.equal(V.validateServiceRecord({ livenessProbe: { probeId: 1n } }, { frameCount: 2, payloadBytes: 0 })?.rule, 'payload-descriptor-frame');
+  const join = sample('ActorJoin').obj;
+  for (const count of [1, 2]) for (const present of [false, true]) {
+    const result = V.validators.ActorJoin({ ...join, payloadDescriptor: present ? payloadDescriptor : undefined }, { frameCount: count, payloadBytes: 0 });
+    assert.equal(result?.rule ?? null, present === (count === 2) ? null : 'payload-descriptor-frame');
+  }
+  for (const [payloadBytes, maxPayloadBytes, rule] of [
+    [4294966774, undefined, null],
+    [4294966775, undefined, 'payload-frame-size'],
+    [128, 128, null],
+    [129, 128, 'payload-frame-size'],
+  ]) assert.equal(V.validators.NodeSend(nodeSend, { frameCount: 2, payloadBytes, maxPayloadBytes })?.rule ?? null, rule);
+});
+
+test('metadata matches the field 13 wire size, rejects empty and measures UTF-8 bytes', async () => {
+  const { execFileSync } = await import('node:child_process');
+  assert.equal(V.validators.MetadataFrame({ items: [] })?.rule, 'metadata-entry-total');
+  const proto = path.join(repositoryRoot, 'schema/channel-header-v1.proto');
+  const packageName = /^package ([^;]+);/m.exec(fs.readFileSync(proto, 'utf8'))[1];
+  for (const vector of boundaryGolden.metadata) {
+    const entry = { key: vector.key, value: vector.unit.repeat(vector.repeat) };
+    const wire = execFileSync(process.env.PROTOC || 'protoc', [
+      '-I', path.dirname(proto), '--encode=' + packageName + '.ChannelHeader', proto,
+    ], { input: `metadata { key: ${JSON.stringify(entry.key)} value: ${JSON.stringify(entry.value)} }` });
+    assert.equal(wire.length, vector.encodedBytes);
+    assert.equal(V.validators.MetadataFrame({ items: [entry] })?.rule ?? null, vector.error);
+  }
+  assert.equal(V.validators.MetadataFrame({ items: Array.from({ length: 6 }, (_, i) => ({ key: 'k' + i, value: 'é'.repeat(100) })) })?.rule, 'metadata-entry-total');
+});
+
+test('fatal UTF-8 callback preserves replacement character and BOM from wire', () => {
+  for (const vector of boundaryGolden.wireUtf8) {
+    const bytes = Buffer.from(vector.hex, 'hex');
+    assert.equal(bytes[0], 10);
+    assert.equal(bytes[1], bytes.length - 2);
+    if (vector.value === null) assert.throws(() => V.decodeProtobufUtf8(bytes.subarray(2)), TypeError);
+    else assert.equal(V.decodeProtobufUtf8(bytes.subarray(2)), vector.value);
+  }
+  for (const key of ['\ud800', '\udc00']) assert.equal(V.validators.MetadataEntry({ key, value: '' })?.rule, 'text8');
+  assert.equal(V.validators.MetadataEntry({ key: '�', value: '' }), null);
+});
+
+test('contextual oneofs require declared context even at standalone entry points', () => {
+  const route = { case_1: { replyRouteId: 1n } };
+  for (const originalOperationKind of [undefined, 0, 999, 3]) {
+    assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind } })?.rule, 'frozen-reply-route');
+  }
+  assert.equal(V.validators.FrozenReplyRoute(route)?.rule, 'frozen-reply-route');
+  assert.equal(V.validators.FrozenReplyRoute(route, { contexts: { originalOperationKind: 2 } }), null);
+  for (const originalOperationKind of [undefined, 999, 6]) {
+    assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind, terminalResult: 1 } })?.rule, 'request-specific-tail');
+  }
+  assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 2, terminalResult: 1 } }), null);
+});
+
+test('counts and sorting apply to the annotated repeated field under a different name', async () => {
+  const vectorIr = loadIr(defaultPaths(repositoryRoot));
+  const vector = vectorIr.messages.get('SortedText8Vector');
+  vector.fields[0].name = 'entries';
+  vector.fields[0].maxItems = 2;
+  const target = path.join(tmp, 'renamed-vector.ts');
+  fs.writeFileSync(target, emitTypeScript(vectorIr));
+  const { validators } = await import(pathToFileURL(target));
+  assert.equal(validators.SortedText8Vector({ entries: ['a', 'b'] }), null);
+  assert.deepEqual(validators.SortedText8Vector({ entries: ['a', 'b', 'c'] }), { rule: 'sorted-text8-vector-count', field: 'entries' });
+  assert.deepEqual(validators.SortedText8Vector({ entries: ['b', 'a'] }), { rule: 'sorted-text8-vector-items-order', field: 'entries[1]' });
+});
+
+test('advertisement, chunk command and durable chunk use the same chunk size', () => {
+  const limit = 67108864;
+  assert.equal(V.BOUNDS.relocationChunkBytes, limit);
+  const advertised = sample('ActorJoinReplyTail.Case1').obj;
+  assert.equal(V.validators['ActorJoinReplyTail.Case1']({ ...advertised, receiveChunkLimitBytes: limit }), null);
+  assert.equal(V.validators['ActorJoinReplyTail.Case1']({ ...advertised, receiveChunkLimitBytes: limit + 1 })?.rule, 'relocation-chunk-limit');
+  for (const [msg, field] of [['RelocationState', 'chunkData'], ['RelocationDataChunkV2', 'data']]) {
+    const { obj, ctx } = sample(msg);
+    assert.equal(V.validators[msg]({ ...obj, [field]: new Uint8Array(limit) }, ctx), null);
+    assert.equal(V.validators[msg]({ ...obj, [field]: new Uint8Array(limit + 1) }, ctx)?.rule, 'durable-blob');
+  }
+  assert.equal((emitTypeScript(ir).match(/\b67108864\b/g) ?? []).length, 2, 'only the chunk and independent participant-state bounds have this value');
+});
+
+test('durable header rejects independently mutated version, flags and body length', async () => {
+  const checks = {
+    formatVersion: "if (bytes[4] !== d.formatVersion) return e('formatVersion');",
+    flags: "if (v.getUint16(5) !== d.flags) return e('flags');",
+    bodyLength: "if (bytes.length !== DURABLE_OVERHEAD + n) return e('bodyLength');",
+  };
+  for (const [field, check] of Object.entries(checks)) {
+    const target = path.join(tmp, `durable-without-${field}.ts`);
+    const rendered = emitTypeScript(ir);
+    assert.ok(rendered.includes(check));
+    fs.writeFileSync(target, rendered.replace(check, ''));
+    const mutant = await import(pathToFileURL(target));
+    for (const [message, format] of Object.entries(V.DURABLE)) {
+      const bytes = V.sealDurable(message, Uint8Array.of(1));
+      const view = new DataView(bytes.buffer);
+      if (field === 'formatVersion') bytes[4] = 1;
+      if (field === 'flags') view.setUint16(5, 1);
+      if (field === 'bodyLength') view.setUint32(7, 0);
+      view.setUint32(bytes.length - 4, V.crc32c(bytes.subarray(0, -4)));
+      assert.equal(V.openDurable(message, bytes).field, field);
+      assert.throws(() => assert.equal(mutant.openDurable(message, bytes).field, field), assert.AssertionError);
+      assert.throws(() => V.sealDurable(message, new Uint8Array(format.maxEnvelopeBytes - 14)), RangeError);
+    }
+  }
+});
+
+const relocationGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-relocation-stream-v2.json', import.meta.url)));
+
+test('terminal pairs use exact failure codes and no-code results require absence', () => {
+  const tail = { otherwiseCase: {} };
+  const ctx = { frameCount: 1, contexts: { originalOperationKind: 2 } };
+  for (const { result, failure, accept } of relocationGolden.terminalPairs) {
+    const reply = { correlation: 1n, terminalResult: result, tail };
+    if (failure !== null) reply.failureCode = failure;
+    assert.equal(V.validators.Reply(reply, ctx) === null, accept, JSON.stringify({ result, failure }));
+    assert.equal(V.validators['FrozenRecordBody.Case11'](reply) === null, accept);
+    assert.equal(V.validators.RelocationControlData({ ...sample('RelocationControlData').obj, ...reply }) === null, accept);
+  }
+  assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 36, tail, payloadDescriptor },
+    { ...ctx, frameCount: 2, payloadBytes: 0 })?.rule, 'terminal-failure-integrity');
+  const failed = sample('RelocationFailed');
+  assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 1 }, failed.ctx)?.rule, 'framework-error-code');
+  assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 0 }, failed.ctx)?.rule, 'framework-error-code');
+  const relay = sample('ReplyRelay');
+  assert.equal(V.validators.ReplyRelay({ ...relay.obj, context: sample('ReplyRelayContext').obj }, relay.ctx)?.rule, 'cold-activation-failure-only');
+});
+
+test('InstanceSpot operation is absent on Ready send and present on other paths', () => {
+  const { obj, ctx } = sample('InstanceSpot');
+  const send = { operationKind: 2, replyRoute: { case_1: {} } };
+  const request = { operationKind: 3, replyRoute: { case_2: { replyRouteId: 1n } } };
+  const operation = { high: 1n, low: 0n };
+  const cold = { ...obj, route: { case_2: sample('InstanceRouteV1.Case2').obj } };
+  assert.equal(V.validators.InstanceSpot({ ...obj, ...send }, ctx), null);
+  assert.equal(V.validators.InstanceSpot({ ...obj, ...send, operation }, ctx)?.rule, 'ready-send-operation-id-zero');
+  assert.equal(V.validators.InstanceSpot({ ...obj, ...send, operation: { high: 0n, low: 0n } }, ctx)?.rule, 'not-both-zero');
+  assert.equal(V.validators.InstanceSpot({ ...obj, ...request }, ctx)?.rule, 'ready-request-operation-id-nonzero');
+  assert.equal(V.validators.InstanceSpot({ ...obj, ...request, operation }, ctx), null);
+  for (const inputs of [send, request]) {
+    assert.equal(V.validators.InstanceSpot({ ...cold, ...inputs }, ctx)?.rule, 'cold-activation-operation-id-nonzero-for-send-and-request');
+    assert.equal(V.validators.InstanceSpot({ ...cold, ...inputs, operation }, ctx), null);
+  }
+});
+
+test('relocation record headers validate shape and payload bounds', () => {
+  const v = V.validators.RelocationRecordHeader;
+  const app = (body) => ({ participantId: 1n, applicationState: body });
+  assert.equal(v({ applicationState: app({ case_1: {} }), payloadLength: 0n }), null);
+  assert.equal(v({ applicationState: app({ case_1: {} }), payloadLength: 1n })?.rule, 'record-payload-length');
+  for (const payloadLength of [0n, 67108864n]) assert.equal(v({ applicationState: app({ case_2: {} }), payloadLength }), null);
+  assert.equal(v({ applicationState: app({ case_2: {} }), payloadLength: 67108865n })?.rule, 'record-payload-length');
+  const savedWork = sample('SavedWorkEntry').obj;
+  assert.equal(v({ savedWork, payloadLength: 1n }), null);
+  assert.equal(v({ savedWork, payloadLength: 0n })?.rule, 'relocation-saved-work-payload-length-matches-descriptor');
+  savedWork.record.body = { case_12: sample('FrozenRecordBody.Case12').obj };
+  assert.equal(v({ savedWork, payloadLength: 0n }), null);
+  assert.equal(v({ savedWork, payloadLength: 1n })?.rule, 'relocation-saved-work-payload-length-matches-descriptor');
+});
+
+test('relocation stream produces the same records, CRC result and errors at every byte split', () => {
+  const root = { root: { relocation: { high: 1n, low: 2n }, object: { case_1: {
+    actorId: 'a', actorObjectGeneration: 1n, expectedAuthorityOwnerGeneration: 2n,
+  } }, applicationVersion: 0n } };
+  const app = { payloadLength: 3n, applicationState: { participantId: 1n, applicationState: { case_2: {} } } };
+  const headers = new Map(relocationGolden.records.map(({ headerHex }, i) => [headerHex, [root, app][i]]));
+  const bytes = Buffer.from(relocationGolden.streamHex, 'hex');
+  assert.equal(V.crc32c(bytes), relocationGolden.crc32c);
+  for (const corrupt of [false, true]) {
+    const wire = Buffer.from(bytes);
+    if (corrupt) wire[wire.length - 1] ^= 1;
+    for (let split = 0; split <= wire.length; split++) {
+      const records = [];
+      const stream = V.createRelocationStreamValidator({
+        declaredBytes: wire.length,
+        expectedCrc32c: relocationGolden.crc32c,
+        parseHeader: (data) => headers.get(Buffer.from(data).toString('hex')),
+        onRecord: (body, payload) => records.push([body, Buffer.from(payload).toString('hex')]),
+      });
+      assert.equal(stream.push(wire.subarray(0, split)), null);
+      assert.equal(stream.push(wire.subarray(split)), null);
+      assert.equal(stream.finish()?.rule ?? null, corrupt ? 'relocation-stream-crc32c' : null);
+      assert.deepEqual(records, [[root, ''], [app, corrupt ? '6100fe' : '6100ff']]);
+    }
+  }
+});
+
+test('stream checks order, cross-vector order and framing before consuming payload bytes', () => {
+  const root = { root: sample('RelocationStreamRoot').obj };
+  const saved = { savedWork: sample('SavedWorkEntry').obj, payloadLength: 1n };
+  const tick = { pendingTimerTick: sample('RelocationPendingTimerTick').obj };
+  const app = { applicationState: { participantId: 1n, applicationState: { case_1: {} } } };
+  const records = [root, saved, tick, app];
+  const run = (ids) => {
+    const bytes = Uint8Array.from(ids.flatMap((id) => id === 1 ? [1, id, 42] : [1, id]));
+    const stream = V.createRelocationStreamValidator({ declaredBytes: bytes.length, expectedCrc32c: V.crc32c(bytes), parseHeader: (b) => records[b[0]] });
+    return stream.push(bytes) ?? stream.finish();
+  };
+  assert.equal(run([0, 3, 1]), null);
+  for (const ids of [[3], [0, 0], [0, 2, 3]]) assert.equal(run(ids)?.rule, 'relocation-stream-record-order');
+  assert.equal(run([0, 3, 3])?.rule, 'relocation-stream-participant-order-unique');
+  assert.equal(run([0, 1, 2])?.rule, 'saved-work-order-domain');
+  assert.equal(run([])?.field, 'root');
+  const stream = (declaredBytes) => V.createRelocationStreamValidator({ declaredBytes, expectedCrc32c: 0, parseHeader: () => root });
+  assert.equal(stream(268435457).finish()?.rule, 'relocation-stream-envelope-size');
+  assert.equal(stream(268435456).push(Uint8Array.of(129, 128, 1))?.rule, 'relocation-record-header-size');
+  assert.equal(stream(16387).push(Uint8Array.of(128, 128, 1)), null);
+  assert.equal(stream(4096).push(Uint8Array.of(128, 128, 1))?.rule, 'relocation-stream-envelope-size');
+  assert.equal(stream(1).push(Uint8Array.of(1))?.rule, 'relocation-stream-envelope-size');
+  const partial = stream(1);
+  assert.equal(partial.push(Uint8Array.of(128)), null);
+  assert.equal(partial.finish()?.rule, 'relocation-record-incomplete');
+});
+
+test('44 runtime rules export literal tuples, each with a normative owner in the IR', () => {
+  assert.equal(Object.keys(V.RUNTIME_RULES).length, 44);
+  assert.equal(ir.runtimeRules.length, 44);
+  for (const { name, owner, tuple } of ir.runtimeRules) {
+    assert.match(owner, /^framework\/doc\/.*\.en\.md:\d+$/);
+    assert.deepEqual(V.RUNTIME_RULES[name], tuple);
+  }
+  assert.deepEqual(V.RUNTIME_RULES['callback-terminal-then-fixed-100ms-delay-then-framework-close'], [51, 'boundSessionReplaced', 100]);
+  assert.deepEqual(V.RUNTIME_RULES['complete-message-bound-integrity'], ['ServiceRecord', 0, 4294967295]);
+  assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'terminal-failure-integrity'), false);
+  assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'failed-send-admission-retries-asynchronously-by-exact-retired-identity'), false);
+});
+
+test('ZLJR case 15 round-trips the pinned v1 recovery fields through header and attachment', () => {
+  const { golden, dto, attachment, header, payload } = verifyZljrV2();
+  const parse = { JoinRelocationSavedWorkPayload: (bytes) => {
+    assert.deepEqual(Buffer.from(bytes), payload);
+    return { message: attachment, metadataEncodedBytes: golden.metadataBytes };
+  } };
+  assert.deepEqual(V.validateRelocationRecordPayload(dto, payload, parse), { attachment });
+  const wrongActorGeneration = { ...attachment, metadata: {
+    ...attachment.metadata, actorNodeGeneration: attachment.metadata.actorNodeGeneration + 1n,
+  } };
+  const wrongPayload = encodeFixture('JoinRelocationSavedWorkPayload', wrongActorGeneration);
+  const wrongMetadataBytes = encodeFixture('JoinRelocationSavedWorkMetadata', wrongActorGeneration.metadata).length;
+  assert.deepEqual(V.validateRelocationRecordPayload({ ...dto, payloadLength: BigInt(wrongPayload.length) }, wrongPayload, {
+    JoinRelocationSavedWorkPayload: () => ({ message: wrongActorGeneration, metadataEncodedBytes: wrongMetadataBytes }),
+  }), { rule: 'join-relocation-attachment', field: 'source' });
+  assert.equal(V.validateRelocationRecordPayload(dto, payload).field, 'parser');
+  assert.equal(V.validateRelocationRecordPayload(dto, payload.subarray(1), parse).field, 'payloadLength');
+  const { record } = dto.savedWork;
+  const relocationData = { ...sample('RelocationData').obj, record };
+  assert.equal(V.validators.RelocationData(relocationData, { frameCount: 1 })?.rule, 'relocation-data-excludes-join-attachment');
+  const mismatch = structuredClone(dto);
+  mismatch.savedWork.record.source.case_1.sourceOwnerLeaseGeneration++;
+  assert.equal(V.validateRelocationRecordPayload(mismatch, payload, parse).field, 'source');
+  mismatch.savedWork.record.source.case_1.sourceOwnerLeaseGeneration--;
+  mismatch.savedWork.record.source.case_1.sourceOwnerId += '-other';
+  assert.equal(V.validateRelocationRecordPayload(mismatch, payload, parse).field, 'source');
+
+  const source = { case_2: sample('FrozenSourceIdentity.Case2').obj };
+  for (const changed of [
+    { ...record, source },
+    { ...record, metadata: sample('MetadataFrame').obj },
+    { ...record, operationId: { high: 1n, low: 0n } },
+  ]) assert.equal(V.validators.FrozenRecord(changed)?.rule, 'join-relocation-frozen-shape');
+  const badDescriptor = structuredClone(dto);
+  badDescriptor.savedWork.record.body.joinRelocationSavedWork.payloadDescriptor.contentType = 'application/json';
+  assert.equal(V.validators.RelocationRecordHeader(badDescriptor)?.rule, 'join-relocation-saved-work');
+  const duplicateBody = { ...record.body, case_1: { payloadDescriptor } };
+  assert.equal(V.validators.FrozenRecord({ ...record, body: duplicateBody })?.rule, 'frozen-record-body');
+
+  const root = { root: sample('RelocationStreamRoot').obj };
+  const rootWire = encodeFixture('RelocationRecordHeader', root);
+  const withLength = (bytes) => Buffer.concat([Buffer.from([bytes.length & 127 | (bytes.length > 127 ? 128 : 0),
+    ...(bytes.length > 127 ? [bytes.length >> 7] : [])]), bytes]);
+  const bytes = Buffer.concat([withLength(rootWire), withLength(header), payload]);
+  for (let split = 0; split <= bytes.length; split++) {
+    const seen = [];
+    const stream = V.createRelocationStreamValidator({
+      declaredBytes: bytes.length, expectedCrc32c: V.crc32c(bytes), attachmentParsers: parse,
+      parseHeader: (wire) => Buffer.from(wire).equals(rootWire) ? root : dto,
+      onRecord: (_header, _payload, decoded) => seen.push(decoded),
+    });
+    assert.equal(stream.push(bytes.subarray(0, split)), null);
+    assert.equal(stream.push(bytes.subarray(split)), null);
+    assert.equal(stream.finish(), null);
+    assert.deepEqual(seen, [undefined, attachment]);
+  }
+});
+
+test('ZLJR preserves empty bytes and large requests while rejecting malformed or oversize metadata', () => {
+  const { golden, dto, attachment } = verifyZljrV2();
+  const wireFor = (message) => encodeFixture('JoinRelocationSavedWorkPayload', message);
+  const headerFor = (payload) => ({ ...dto, payloadLength: BigInt(payload.length) });
+  const options = (message, metadataEncodedBytes) => ({
+    JoinRelocationSavedWorkPayload: () => ({ message, metadataEncodedBytes }),
+  });
+  const validProof = { ...attachment.metadata, reservationToken: 'r'.repeat(golden.headerOverflowProof.reservationTokenBytes) };
+  const metadataBytes = encodeFixture('JoinRelocationSavedWorkMetadata', validProof).length;
+  assert.equal(metadataBytes, golden.headerOverflowProof.typedMetadataBytes);
+  assert.ok(metadataBytes > golden.headerOverflowProof.headerLimit);
+  assert.ok(golden.headerOverflowProof.headerLimit - golden.headerOverflowProof.applicationMetadataLimit < metadataBytes);
+  for (const message of [
+    { ...attachment, request: Buffer.from(golden.vectors.emptyRequestHex, 'hex'), reply: Buffer.from(golden.vectors.emptyReplyHex, 'hex') },
+    { ...attachment, request: Buffer.alloc(golden.vectors.largeRequestBytes, 0xa5) },
+    { ...attachment, metadata: validProof, replyContentType: undefined },
+  ]) {
+    if (message.replyContentType === undefined) delete message.replyContentType;
+    const bytes = wireFor(message);
+    const header = headerFor(bytes);
+    const metaBytes = encodeFixture('JoinRelocationSavedWorkMetadata', message.metadata).length;
+    assert.ok(encodeFixture('RelocationRecordHeader', header).length <= 16384);
+    const recoded = protobufFixture('encode', 'JoinRelocationSavedWorkPayload', protobufFixture('decode', 'JoinRelocationSavedWorkPayload', bytes));
+    assert.deepEqual(recoded, bytes);
+    assert.deepEqual(V.validateRelocationRecordPayload(header, bytes, options(message, metaBytes)), { attachment: message });
+  }
+  const missing = { ...attachment };
+  delete missing.request;
+  const absent = wireFor(missing);
+  assert.deepEqual(V.validateRelocationRecordPayload(headerFor(absent), absent, options(missing, golden.metadataBytes)),
+    { rule: 'required', field: 'attachment.request' });
+  const malformed = Buffer.from(golden.vectors.malformedAttachmentHex, 'hex');
+  assert.deepEqual(V.validateRelocationRecordPayload(headerFor(malformed), malformed, {
+    JoinRelocationSavedWorkPayload: (bytes) => {
+      protobufFixture('decode', 'JoinRelocationSavedWorkPayload', bytes);
+      return { message: attachment, metadataEncodedBytes: golden.metadataBytes };
+    },
+  }), { rule: 'join-relocation-attachment', field: 'payload' });
+  const measuredOverhead = metadataBytes - validProof.reservationToken.length;
+  for (const [size, error] of [[262144, null], [262145, 'metadataEncodedBytes']]) {
+    const metadata = { ...validProof, reservationToken: 'r'.repeat(size - measuredOverhead) };
+    const measured = encodeFixture('JoinRelocationSavedWorkMetadata', metadata).length;
+    assert.equal(measured, size);
+    const message = { ...attachment, metadata };
+    const bytes = wireFor(message);
+    assert.equal(V.validateRelocationRecordPayload(headerFor(bytes), bytes, options(message, measured)).field ?? null, error);
+  }
+});
+
+test('a full relocation chunk fits the durable envelope with a multi-byte order', () => {
+  const dataLength = V.BOUNDS.relocationChunkBytes;
+  const order = 0xffffffff;
+  assert.equal(V.validators.RelocationDataChunkV2({ data: new Uint8Array(dataLength), order }), null);
+  // Field 1 is a five-byte order varint, field 2 a four-byte length varint.
+  const prefix = Buffer.of(8, 0xff, 0xff, 0xff, 0xff, 0x0f, 18, 0x80, 0x80, 0x80, 0x20);
+  const body = Buffer.alloc(prefix.length + dataLength);
+  prefix.copy(body);
+  const sealed = V.sealDurable('RelocationDataChunkV2', body);
+  const opened = V.openDurable('RelocationDataChunkV2', sealed);
+  assert.ok('body' in opened);
+  assert.equal(body.equals(opened.body), true);
+});
+
+test('source and maintenance text distinguish omitted fields from empty strings', () => {
+  for (const [message, field] of [
+    ['InstanceSpot', 'sourceSpotId'], ['InstanceSpotFollow', 'sourceSpotId'], ['DescriptorExtension', 'maintenanceWave'],
+  ]) {
+    const { obj, ctx } = sample(message);
+    assert.equal(V.validators[message](obj, ctx), null);
+    assert.equal(V.validators[message]({ ...obj, [field]: '' }, ctx)?.rule, 'text8');
+  }
+  assert.equal(V.validators.OptionalActorRef({ actorId: '' })?.rule, 'text8');
+  assert.equal(V.validators.OptionalActorRef({})?.rule, 'text8');
+});
+
+test('optional enum fields reject explicitly encoded absence sentinels', () => {
+  for (const [message, field, rule] of [
+    ['RelocationControlData', 'phase', 'relocation-phase'], ['FrozenRecord', 'operationKind', 'mesh-operation-kind'],
+  ]) {
+    const { obj, ctx } = sample(message);
+    assert.equal(V.validators[message](obj, ctx), null);
+    for (const value of [0, 1]) assert.equal(V.validators[message]({ ...obj, [field]: value }, ctx)?.rule, rule);
+  }
+});

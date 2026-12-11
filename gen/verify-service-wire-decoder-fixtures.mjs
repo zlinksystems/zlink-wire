@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { verifyZljrV2 } from "./zljr-v2-fixture.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -652,3 +653,6 @@ console.log(
     + `storeRecord=${storeRecordFixture.keyDerivation.length}keys/${storeRecordFixture.valueVectors.genericOpaqueRecord.length}values `
     + `actorJoinReply=${actorJoinReplyFixture.canonical.length}/${actorJoinReplyFixture.malformed.length}`,
 );
+
+const zljr = verifyZljrV2();
+console.log(`ZLJR v2 case 15 round-trip verified: header=${zljr.header.length} attachment=${zljr.payload.length}`);
