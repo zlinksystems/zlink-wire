@@ -197,6 +197,7 @@ public final class RelocationStreamValidator {
     }
 
     private ValidationError completeRecord(byte[] bytes, int offset) {
+        payloadBytes = null;
         ValidationError result = parseAttachment(current, bytes, offset, payloadLength, context, consumer);
         if (result != null) return result;
         previous = current;
@@ -254,12 +255,7 @@ public final class RelocationStreamValidator {
                 int count = Math.min(payloadLength - payloadOffset, end - offset);
                 if (count == 0) continue;
                 int needed = payloadOffset + count;
-                if (payloadBytes == null) {
-                    payloadBytes = new byte[Math.min(payloadLength, Math.max(256, needed))];
-                } else if (needed > payloadBytes.length) {
-                    int capacity = Math.min(payloadLength, Math.max(payloadBytes.length * 2, needed));
-                    payloadBytes = Arrays.copyOf(payloadBytes, capacity);
-                }
+                if (payloadBytes == null) payloadBytes = new byte[payloadLength];
                 System.arraycopy(bytes, offset, payloadBytes, payloadOffset, count);
                 offset += count;
                 consumed += count;
@@ -271,6 +267,7 @@ public final class RelocationStreamValidator {
             }
         }
         if (accepted != length) {
+            payloadBytes = null;
             String rule = stage == Stage.PREFIX && prefixBytes == 0 && lastRank >= 0
                 ? "relocation-stream-trailing-bytes" : "relocation-stream-envelope-size";
             return error = fail(rule, "receivedBytes");
@@ -280,7 +277,10 @@ public final class RelocationStreamValidator {
 
     public ValidationError finish() {
         if (error != null || finished) return error;
-        if (stage != Stage.PREFIX || prefixBytes != 0) return error = fail("relocation-record-incomplete", "record");
+        if (stage != Stage.PREFIX || prefixBytes != 0) {
+            payloadBytes = null;
+            return error = fail("relocation-record-incomplete", "record");
+        }
         if (received != declaredBytes) return error = fail("relocation-stream-envelope-size", "receivedBytes");
         if (lastRank < 0) return error = fail("relocation-stream-record-order", "root");
         if (Integer.toUnsignedLong(~crcState) != expectedCrc32c) return error = fail("relocation-stream-crc32c", "crc32c");

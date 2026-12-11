@@ -30,6 +30,7 @@ public final class ServiceWireValidator {
 
     public static final class BOUNDS {
         private BOUNDS() {}
+        public static final long maxSafeContextInteger = 9007199254740991L;
         public static final long joinRelocationMetadataBytes = 262144L;
         public static final long applicationPayloadAbsoluteBytes = 4294966774L;
         public static final long signed64Max = 9223372036854775807L;
@@ -144,7 +145,6 @@ public final class ServiceWireValidator {
         long length = utf8Length(text);
         return length < min || length > max;
     }
-
 
     // UTF-8 byte order follows code point order for the validated strings.
     static int compareUtf8(String a, String b) {
@@ -481,7 +481,7 @@ public final class ServiceWireValidator {
         long bytes = c.payloadBytes();
         long max = c.maxPayloadBytes();
         if (count == 2 && (bytes < 0 || bytes > BOUNDS.applicationPayloadAbsoluteBytes
-            || (c.hasMaxPayloadBytes() && (max < 0 || max > 9007199254740991L || bytes > max)))) {
+            || (c.hasMaxPayloadBytes() && (max < 0 || max > BOUNDS.maxSafeContextInteger || bytes > max)))) {
             return fail("payload-frame-size", "payloadBytes");
         }
         return null;
@@ -3363,35 +3363,35 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.RequestSpecificTail m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.hasCase1()) {
-            ValidationError error = validate(m.getCase1(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase1(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_1");
         }
         if (m.hasCase2()) {
-            ValidationError error = validate(m.getCase2(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase2(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_2");
         }
         if (m.hasCase3()) {
-            ValidationError error = validate(m.getCase3(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase3(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_3");
         }
         if (m.hasCase4()) {
-            ValidationError error = validate(m.getCase4(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase4(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_4");
         }
         if (m.hasCase5()) {
-            ValidationError error = validate(m.getCase5(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase5(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_5");
         }
         if (m.hasCase6()) {
-            ValidationError error = validate(m.getCase6(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase6(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_6");
         }
         if (m.hasCase7()) {
-            ValidationError error = validate(m.getCase7(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase7(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_7");
         }
         if (m.hasOtherwiseCase()) {
-            ValidationError error = validate(m.getOtherwiseCase(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getOtherwiseCase(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "otherwiseCase");
         }
         if (m.getSelectedCaseCase() == ServiceWireV1.RequestSpecificTail.SelectedCaseCase.SELECTEDCASE_NOT_SET) return fail("request-specific-tail", "selectedCase");
@@ -4078,27 +4078,27 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.FrozenReplyRoute m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.hasCase1()) {
-            ValidationError error = validate(m.getCase1(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase1(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_1");
         }
         if (m.hasCase2()) {
-            ValidationError error = validate(m.getCase2(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase2(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_2");
         }
         if (m.hasCase3()) {
-            ValidationError error = validate(m.getCase3(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase3(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_3");
         }
         if (m.hasCase4()) {
-            ValidationError error = validate(m.getCase4(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase4(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_4");
         }
         if (m.hasCase5()) {
-            ValidationError error = validate(m.getCase5(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getCase5(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "case_5");
         }
         if (m.hasOtherwiseCase()) {
-            ValidationError error = validate(m.getOtherwiseCase(), c, originalOperationKind, terminalResult);
+            ValidationError error = validate(m.getOtherwiseCase(), c, c.originalOperationKind(), c.terminalResult());
             if (error != null) return at(error, "otherwiseCase");
         }
         if (m.getSelectedCaseCase() == ServiceWireV1.FrozenReplyRoute.SelectedCaseCase.SELECTEDCASE_NOT_SET) return fail("frozen-reply-route", "selectedCase");

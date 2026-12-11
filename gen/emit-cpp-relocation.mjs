@@ -71,7 +71,7 @@ struct RelocationStreamOptions {
     std::pmr::memory_resource* scratch = std::pmr::get_default_resource();
 };
 
-// Fixed header storage, plus reusable storage for split payloads and saved-work order keys.
+// Fixed header storage, per-record split payload storage and reusable order keys.
 // The protobuf parser owns the memory used by parsed messages.
 class RelocationStreamValidator {
 public:
@@ -165,6 +165,9 @@ ValidationResult RelocationStreamValidator::accept_header() {
 }
 
 ValidationResult RelocationStreamValidator::complete_record(ByteView payload_bytes) {
+    // Keep borrowed bytes valid through the callback while detaching the record's scratch.
+    std::pmr::vector<std::byte> scratch(options_.scratch);
+    scratch.swap(payload_bytes_);
     RelocationAttachment attachment;
     if (auto error = parse_attachment(current_, payload_bytes, attachment, options_.validation)) return error;
     current_.Swap(&previous_);
@@ -173,7 +176,6 @@ ValidationResult RelocationStreamValidator::complete_record(ByteView payload_byt
     prefix_bytes_ = 0;
     offset_ = 0;
     if (options_.onRecord) options_.onRecord(options_.userData, previous_, payload_bytes, attachment);
-    payload_bytes_.clear();
     return std::nullopt;
 }
 
@@ -213,23 +215,26 @@ ValidationResult RelocationStreamValidator::push(ByteView chunk) {
             if (auto error = accept_header()) return error_ = error;
         }
 
-        if (payload_bytes_.empty() && chunk.size() >= payload_length_) {
+        if (offset_ == 0 && chunk.size() >= payload_length_) {
             const auto bytes = chunk.first(payload_length_);
             chunk = chunk.subspan(payload_length_);
             consumed_ += bytes.size();
             if (auto error = complete_record(bytes)) return error_ = error;
         } else {
-            const auto count = std::min(payload_length_ - payload_bytes_.size(), chunk.size());
+            const auto count = std::min(payload_length_ - offset_, chunk.size());
             if (count == 0) continue;
-            payload_bytes_.insert(payload_bytes_.end(), chunk.begin(), chunk.begin() + count);
+            if (offset_ == 0) payload_bytes_.resize(payload_length_);
+            std::memcpy(payload_bytes_.data() + offset_, chunk.data(), count);
             chunk = chunk.subspan(count);
             consumed_ += count;
-            if (payload_bytes_.size() == payload_length_) {
+            offset_ += count;
+            if (offset_ == payload_length_) {
                 if (auto error = complete_record(payload_bytes_)) return error_ = error;
             }
         }
     }
     if (extra_bytes) {
+        std::pmr::vector<std::byte>(options_.scratch).swap(payload_bytes_);
         const auto rule = stage_ == Stage::prefix && prefix_bytes_ == 0 && last_rank_ >= 0
             ? ${q(trailing)} : ${q(size.rule)};
         return error_ = fail(rule, "receivedBytes");
@@ -239,7 +244,10 @@ ValidationResult RelocationStreamValidator::push(ByteView chunk) {
 
 ValidationResult RelocationStreamValidator::finish() {
     if (error_ || finished_) return error_;
-    if (stage_ != Stage::prefix || prefix_bytes_ != 0) return error_ = fail(${q(incomplete)}, "record");
+    if (stage_ != Stage::prefix || prefix_bytes_ != 0) {
+        std::pmr::vector<std::byte>(options_.scratch).swap(payload_bytes_);
+        return error_ = fail(${q(incomplete)}, "record");
+    }
     if (received_ != options_.declaredBytes) return error_ = fail(${q(size.rule)}, "receivedBytes");
     if (last_rank_ < 0) return error_ = fail(${q(order)}, "root");
     if ((crc_ ^ 0xffffffffU) != options_.expectedCrc32c) return error_ = fail(${q(crc)}, "crc32c");

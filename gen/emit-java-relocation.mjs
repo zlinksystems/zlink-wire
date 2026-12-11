@@ -208,6 +208,7 @@ ${compareCases.join('\n')}
     }
 
     private ValidationError completeRecord(byte[] bytes, int offset) {
+        payloadBytes = null;
         ValidationError result = parseAttachment(current, bytes, offset, payloadLength, context, consumer);
         if (result != null) return result;
         previous = current;
@@ -265,12 +266,7 @@ ${compareCases.join('\n')}
                 int count = Math.min(payloadLength - payloadOffset, end - offset);
                 if (count == 0) continue;
                 int needed = payloadOffset + count;
-                if (payloadBytes == null) {
-                    payloadBytes = new byte[Math.min(payloadLength, Math.max(256, needed))];
-                } else if (needed > payloadBytes.length) {
-                    int capacity = Math.min(payloadLength, Math.max(payloadBytes.length * 2, needed));
-                    payloadBytes = Arrays.copyOf(payloadBytes, capacity);
-                }
+                if (payloadBytes == null) payloadBytes = new byte[payloadLength];
                 System.arraycopy(bytes, offset, payloadBytes, payloadOffset, count);
                 offset += count;
                 consumed += count;
@@ -282,6 +278,7 @@ ${compareCases.join('\n')}
             }
         }
         if (accepted != length) {
+            payloadBytes = null;
             String rule = stage == Stage.PREFIX && prefixBytes == 0 && lastRank >= 0
                 ? ${q(trailing)} : ${q(size.rule)};
             return error = fail(rule, "receivedBytes");
@@ -291,7 +288,10 @@ ${compareCases.join('\n')}
 
     public ValidationError finish() {
         if (error != null || finished) return error;
-        if (stage != Stage.PREFIX || prefixBytes != 0) return error = fail(${q(incomplete)}, "record");
+        if (stage != Stage.PREFIX || prefixBytes != 0) {
+            payloadBytes = null;
+            return error = fail(${q(incomplete)}, "record");
+        }
         if (received != declaredBytes) return error = fail(${q(size.rule)}, "receivedBytes");
         if (lastRank < 0) return error = fail(${q(order)}, "root");
         if (Integer.toUnsignedLong(~crcState) != expectedCrc32c) return error = fail(${q(crc)}, "crc32c");

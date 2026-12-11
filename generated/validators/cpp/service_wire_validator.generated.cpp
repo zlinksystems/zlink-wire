@@ -383,9 +383,8 @@ ValidationResult payload_frame_error(const ValidatorContext& c, FramePolicy poli
         || (c.frameCount == 2 && policy == FramePolicy::forbidden)
         || (c.frameCount == 1 && policy == FramePolicy::required)
         || ((c.frameCount == 2) != has_descriptor)) return fail("payload-descriptor-frame", field);
-    constexpr std::uint64_t max_safe_integer = 9007199254740991;
     if (c.frameCount == 2 && (!c.payloadBytes || *c.payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
-        || (c.maxPayloadBytes && (*c.maxPayloadBytes > max_safe_integer || *c.payloadBytes > *c.maxPayloadBytes))))
+        || (c.maxPayloadBytes && (*c.maxPayloadBytes > BOUNDS.maxSafeContextInteger || *c.payloadBytes > *c.maxPayloadBytes))))
         return fail("payload-frame-size", "payloadBytes");
     return std::nullopt;
 }
@@ -439,6 +438,9 @@ void FieldPath::prepend(std::string_view field, int index) {
     if (dot) bytes_[added - 1] = '.';
     size_ += added;
 }
+
+static ValidationResult validate(const pb::RequestSpecificTail&, const ValidatorContext&, const ValidatorContext&);
+static ValidationResult validate(const pb::FrozenReplyRoute&, const ValidatorContext&, const ValidatorContext&);
 
 ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.has_hello()) {
@@ -667,7 +669,7 @@ ValidationResult validate([[maybe_unused]] const pb::Reply& m, [[maybe_unused]] 
     if (m.has_tail()) {
         auto nested = c;
         nested.terminalResult = static_cast<std::int32_t>(m.terminal_result());
-        if (auto error = validate(m.tail(), nested)) return at(*error, "tail");
+        if (auto error = validate(m.tail(), c, nested)) return at(*error, "tail");
     }
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
@@ -2104,7 +2106,11 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationControlData& m, [
     return std::nullopt;
 }
 
-ValidationResult validate([[maybe_unused]] const pb::RequestSpecificTail& m, [[maybe_unused]] const ValidatorContext& c) {
+ValidationResult validate(const pb::RequestSpecificTail& m, const ValidatorContext& c) {
+    return validate(m, c, c);
+}
+
+static ValidationResult validate([[maybe_unused]] const pb::RequestSpecificTail& m, [[maybe_unused]] const ValidatorContext& c, const ValidatorContext& local) {
     if (m.has_case_1()) {
         if (auto error = validate(m.case_1(), c)) return at(*error, "case_1");
     }
@@ -2130,16 +2136,16 @@ ValidationResult validate([[maybe_unused]] const pb::RequestSpecificTail& m, [[m
         if (auto error = validate(m.otherwise_case(), c)) return at(*error, "otherwiseCase");
     }
     if (m.selected_case_case() == pb::RequestSpecificTail::SELECTED_CASE_NOT_SET) return fail("request-specific-tail", "selectedCase");
-    if (!c.originalOperationKind || (*c.originalOperationKind != 2 && *c.originalOperationKind != 3 && *c.originalOperationKind != 4 && *c.originalOperationKind != 5 && *c.originalOperationKind != 6 && *c.originalOperationKind != 7 && *c.originalOperationKind != 8 && *c.originalOperationKind != 9 && *c.originalOperationKind != 10 && *c.originalOperationKind != 11 && *c.originalOperationKind != 12 && *c.originalOperationKind != 13 && *c.originalOperationKind != 14 && *c.originalOperationKind != 15 && *c.originalOperationKind != 16)) return fail("request-specific-tail", "originalOperationKind");
-    if (!c.terminalResult || (*c.terminalResult != 1 && *c.terminalResult != 102 && *c.terminalResult != 103 && *c.terminalResult != 104 && *c.terminalResult != 105 && *c.terminalResult != 106 && *c.terminalResult != 107 && *c.terminalResult != 108 && *c.terminalResult != 109 && *c.terminalResult != 110 && *c.terminalResult != 111 && *c.terminalResult != 112 && *c.terminalResult != 113 && *c.terminalResult != 114)) return fail("request-specific-tail", "terminalResult");
-    if (m.has_case_1() && !(*c.originalOperationKind == 6 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_1");
-    if (m.has_case_2() && !(*c.originalOperationKind == 8 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_2");
-    if (m.has_case_3() && !(*c.originalOperationKind == 10 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_3");
-    if (m.has_case_4() && !(*c.originalOperationKind == 10 && *c.terminalResult == 107)) return fail("request-specific-tail", "case_4");
-    if (m.has_case_5() && !(*c.originalOperationKind == 14 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_5");
-    if (m.has_case_6() && !(*c.originalOperationKind == 15 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_6");
-    if (m.has_case_7() && !(*c.originalOperationKind == 16 && *c.terminalResult == 1)) return fail("request-specific-tail", "case_7");
-    if (m.has_otherwise_case() && ((*c.originalOperationKind == 6 && *c.terminalResult == 1) || (*c.originalOperationKind == 8 && *c.terminalResult == 1) || (*c.originalOperationKind == 10 && *c.terminalResult == 1) || (*c.originalOperationKind == 10 && *c.terminalResult == 107) || (*c.originalOperationKind == 14 && *c.terminalResult == 1) || (*c.originalOperationKind == 15 && *c.terminalResult == 1) || (*c.originalOperationKind == 16 && *c.terminalResult == 1))) return fail("request-specific-tail", "otherwiseCase");
+    if (!local.originalOperationKind || (*local.originalOperationKind != 2 && *local.originalOperationKind != 3 && *local.originalOperationKind != 4 && *local.originalOperationKind != 5 && *local.originalOperationKind != 6 && *local.originalOperationKind != 7 && *local.originalOperationKind != 8 && *local.originalOperationKind != 9 && *local.originalOperationKind != 10 && *local.originalOperationKind != 11 && *local.originalOperationKind != 12 && *local.originalOperationKind != 13 && *local.originalOperationKind != 14 && *local.originalOperationKind != 15 && *local.originalOperationKind != 16)) return fail("request-specific-tail", "originalOperationKind");
+    if (!local.terminalResult || (*local.terminalResult != 1 && *local.terminalResult != 102 && *local.terminalResult != 103 && *local.terminalResult != 104 && *local.terminalResult != 105 && *local.terminalResult != 106 && *local.terminalResult != 107 && *local.terminalResult != 108 && *local.terminalResult != 109 && *local.terminalResult != 110 && *local.terminalResult != 111 && *local.terminalResult != 112 && *local.terminalResult != 113 && *local.terminalResult != 114)) return fail("request-specific-tail", "terminalResult");
+    if (m.has_case_1() && !(*local.originalOperationKind == 6 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_1");
+    if (m.has_case_2() && !(*local.originalOperationKind == 8 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_2");
+    if (m.has_case_3() && !(*local.originalOperationKind == 10 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_3");
+    if (m.has_case_4() && !(*local.originalOperationKind == 10 && *local.terminalResult == 107)) return fail("request-specific-tail", "case_4");
+    if (m.has_case_5() && !(*local.originalOperationKind == 14 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_5");
+    if (m.has_case_6() && !(*local.originalOperationKind == 15 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_6");
+    if (m.has_case_7() && !(*local.originalOperationKind == 16 && *local.terminalResult == 1)) return fail("request-specific-tail", "case_7");
+    if (m.has_otherwise_case() && ((*local.originalOperationKind == 6 && *local.terminalResult == 1) || (*local.originalOperationKind == 8 && *local.terminalResult == 1) || (*local.originalOperationKind == 10 && *local.terminalResult == 1) || (*local.originalOperationKind == 10 && *local.terminalResult == 107) || (*local.originalOperationKind == 14 && *local.terminalResult == 1) || (*local.originalOperationKind == 15 && *local.terminalResult == 1) || (*local.originalOperationKind == 16 && *local.terminalResult == 1))) return fail("request-specific-tail", "otherwiseCase");
     return std::nullopt;
 }
 
@@ -2509,7 +2515,11 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case4
     return std::nullopt;
 }
 
-ValidationResult validate([[maybe_unused]] const pb::FrozenReplyRoute& m, [[maybe_unused]] const ValidatorContext& c) {
+ValidationResult validate(const pb::FrozenReplyRoute& m, const ValidatorContext& c) {
+    return validate(m, c, c);
+}
+
+static ValidationResult validate([[maybe_unused]] const pb::FrozenReplyRoute& m, [[maybe_unused]] const ValidatorContext& c, const ValidatorContext& local) {
     if (m.has_case_1()) {
         if (auto error = validate(m.case_1(), c)) return at(*error, "case_1");
     }
@@ -2529,13 +2539,13 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenReplyRoute& m, [[mayb
         if (auto error = validate(m.otherwise_case(), c)) return at(*error, "otherwiseCase");
     }
     if (m.selected_case_case() == pb::FrozenReplyRoute::SELECTED_CASE_NOT_SET) return fail("frozen-reply-route", "selectedCase");
-    if (!c.originalOperationKind || (*c.originalOperationKind != 2 && *c.originalOperationKind != 3 && *c.originalOperationKind != 4 && *c.originalOperationKind != 5 && *c.originalOperationKind != 6 && *c.originalOperationKind != 7 && *c.originalOperationKind != 8 && *c.originalOperationKind != 9 && *c.originalOperationKind != 10 && *c.originalOperationKind != 11 && *c.originalOperationKind != 12 && *c.originalOperationKind != 13 && *c.originalOperationKind != 14 && *c.originalOperationKind != 15 && *c.originalOperationKind != 16)) return fail("frozen-reply-route", "originalOperationKind");
-    if (m.has_case_1() && !(*c.originalOperationKind == 2)) return fail("frozen-reply-route", "case_1");
-    if (m.has_case_2() && !(*c.originalOperationKind == 3)) return fail("frozen-reply-route", "case_2");
-    if (m.has_case_3() && !(*c.originalOperationKind == 4)) return fail("frozen-reply-route", "case_3");
-    if (m.has_case_4() && !(*c.originalOperationKind == 5)) return fail("frozen-reply-route", "case_4");
-    if (m.has_case_5() && !(*c.originalOperationKind == 13)) return fail("frozen-reply-route", "case_5");
-    if (m.has_otherwise_case() && ((*c.originalOperationKind == 2) || (*c.originalOperationKind == 3) || (*c.originalOperationKind == 4) || (*c.originalOperationKind == 5) || (*c.originalOperationKind == 13))) return fail("frozen-reply-route", "otherwiseCase");
+    if (!local.originalOperationKind || (*local.originalOperationKind != 2 && *local.originalOperationKind != 3 && *local.originalOperationKind != 4 && *local.originalOperationKind != 5 && *local.originalOperationKind != 6 && *local.originalOperationKind != 7 && *local.originalOperationKind != 8 && *local.originalOperationKind != 9 && *local.originalOperationKind != 10 && *local.originalOperationKind != 11 && *local.originalOperationKind != 12 && *local.originalOperationKind != 13 && *local.originalOperationKind != 14 && *local.originalOperationKind != 15 && *local.originalOperationKind != 16)) return fail("frozen-reply-route", "originalOperationKind");
+    if (m.has_case_1() && !(*local.originalOperationKind == 2)) return fail("frozen-reply-route", "case_1");
+    if (m.has_case_2() && !(*local.originalOperationKind == 3)) return fail("frozen-reply-route", "case_2");
+    if (m.has_case_3() && !(*local.originalOperationKind == 4)) return fail("frozen-reply-route", "case_3");
+    if (m.has_case_4() && !(*local.originalOperationKind == 5)) return fail("frozen-reply-route", "case_4");
+    if (m.has_case_5() && !(*local.originalOperationKind == 13)) return fail("frozen-reply-route", "case_5");
+    if (m.has_otherwise_case() && ((*local.originalOperationKind == 2) || (*local.originalOperationKind == 3) || (*local.originalOperationKind == 4) || (*local.originalOperationKind == 5) || (*local.originalOperationKind == 13))) return fail("frozen-reply-route", "otherwiseCase");
     return std::nullopt;
 }
 
@@ -2583,7 +2593,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenRecord& m, [[maybe_un
     if (m.has_reply_route()) {
         auto nested = c;
         nested.originalOperationKind = m.has_operation_kind() ? std::optional{static_cast<std::int32_t>(m.operation_kind())} : std::nullopt;
-        if (auto error = validate(m.reply_route(), nested)) return at(*error, "replyRoute");
+        if (auto error = validate(m.reply_route(), c, nested)) return at(*error, "replyRoute");
     }
     if (!m.has_body()) return fail("required", "body");
     if (m.has_body()) {
@@ -2927,6 +2937,9 @@ ValidationResult RelocationStreamValidator::accept_header() {
 }
 
 ValidationResult RelocationStreamValidator::complete_record(ByteView payload_bytes) {
+    // Keep borrowed bytes valid through the callback while detaching the record's scratch.
+    std::pmr::vector<std::byte> scratch(options_.scratch);
+    scratch.swap(payload_bytes_);
     RelocationAttachment attachment;
     if (auto error = parse_attachment(current_, payload_bytes, attachment, options_.validation)) return error;
     current_.Swap(&previous_);
@@ -2935,7 +2948,6 @@ ValidationResult RelocationStreamValidator::complete_record(ByteView payload_byt
     prefix_bytes_ = 0;
     offset_ = 0;
     if (options_.onRecord) options_.onRecord(options_.userData, previous_, payload_bytes, attachment);
-    payload_bytes_.clear();
     return std::nullopt;
 }
 
@@ -2975,23 +2987,26 @@ ValidationResult RelocationStreamValidator::push(ByteView chunk) {
             if (auto error = accept_header()) return error_ = error;
         }
 
-        if (payload_bytes_.empty() && chunk.size() >= payload_length_) {
+        if (offset_ == 0 && chunk.size() >= payload_length_) {
             const auto bytes = chunk.first(payload_length_);
             chunk = chunk.subspan(payload_length_);
             consumed_ += bytes.size();
             if (auto error = complete_record(bytes)) return error_ = error;
         } else {
-            const auto count = std::min(payload_length_ - payload_bytes_.size(), chunk.size());
+            const auto count = std::min(payload_length_ - offset_, chunk.size());
             if (count == 0) continue;
-            payload_bytes_.insert(payload_bytes_.end(), chunk.begin(), chunk.begin() + count);
+            if (offset_ == 0) payload_bytes_.resize(payload_length_);
+            std::memcpy(payload_bytes_.data() + offset_, chunk.data(), count);
             chunk = chunk.subspan(count);
             consumed_ += count;
-            if (payload_bytes_.size() == payload_length_) {
+            offset_ += count;
+            if (offset_ == payload_length_) {
                 if (auto error = complete_record(payload_bytes_)) return error_ = error;
             }
         }
     }
     if (extra_bytes) {
+        std::pmr::vector<std::byte>(options_.scratch).swap(payload_bytes_);
         const auto rule = stage_ == Stage::prefix && prefix_bytes_ == 0 && last_rank_ >= 0
             ? "relocation-stream-trailing-bytes" : "relocation-stream-envelope-size";
         return error_ = fail(rule, "receivedBytes");
@@ -3001,7 +3016,10 @@ ValidationResult RelocationStreamValidator::push(ByteView chunk) {
 
 ValidationResult RelocationStreamValidator::finish() {
     if (error_ || finished_) return error_;
-    if (stage_ != Stage::prefix || prefix_bytes_ != 0) return error_ = fail("relocation-record-incomplete", "record");
+    if (stage_ != Stage::prefix || prefix_bytes_ != 0) {
+        std::pmr::vector<std::byte>(options_.scratch).swap(payload_bytes_);
+        return error_ = fail("relocation-record-incomplete", "record");
+    }
     if (received_ != options_.declaredBytes) return error_ = fail("relocation-stream-envelope-size", "receivedBytes");
     if (last_rank_ < 0) return error_ = fail("relocation-stream-record-order", "root");
     if ((crc_ ^ 0xffffffffU) != options_.expectedCrc32c) return error_ = fail("relocation-stream-crc32c", "crc32c");

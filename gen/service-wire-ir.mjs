@@ -4,9 +4,9 @@
 //   ir.package, ir.constants {name: number|string}, ir.bounds {name: number|bigint}
 //   ir.messages: Map<shortName, Msg>        shortName = dotted nested path, e.g. "ActorJoinReplyTail.Case1"
 //   Msg = { name, fullName, topLevel, fields: [Field], oneofs: [Oneof], maxEncodedBytes,
-//           constraints: [..], payload: {kind:'frame'|'inline', frame?, descriptor, bytes?} | null, ruleName }
+//           constraints: [..], frame: {policy, paths, field} | undefined, payload: {kind:'frame'|'inline', frame?, descriptor, bytes?} | null, ruleName }
 //   Field = { name, number, kind:'scalar'|'enum'|'message', type, repeated, optional, oneof, typeMessage?, typeEnum?,
-//             rule: Limits|null, required, closedEnum: {ruleName, values:[{name,number}]}|null,
+//             rule: Limits|null, required, closedEnum: {ruleName, allowed:[number]}|null,
 //             const, itemRule: Limits|null, constraints }
 //   Limits = { ruleName, kind, min, max, minBytes, maxBytes, noNul, utf8 }     numbers are number or bigint
 //   Oneof = { name, members: [fieldName], required, ruleName, contexts: [{name, source, enumName, caseValues:{member: [enumNumber]}}] }
@@ -22,6 +22,8 @@ const toNum = (v) => {
   if (typeof v === 'string' && /^-?\d+$/.test(v)) { const b = BigInt(v); return b >= -(2n ** 53n) + 1n && b <= 2n ** 53n - 1n ? Number(b) : b; }
   throw new Error(`not a numeric value: ${JSON.stringify(v)}`);
 };
+const collectionKeys = (constraint) => constraint.fields ?? (constraint.field ? [constraint.field] : []);
+const tagSize = (number) => Math.ceil(Math.log2(number * 8 + 3) / 7);
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 // enum value whose name, minus the shared ENUM_PREFIX_, equals the source name (nodeSend -> NODE_SEND)
 const enumByName = (values, name) => {
@@ -83,6 +85,7 @@ export function loadIr({ protoFile }) {
   ir.frameSizeRule = serviceRules.frameSizeRule;
   ir.durableEnvelopeOverhead = durableEnvelopeOverhead;
   resolve(framePayloadLimit, 'framePayloadLimit');
+  resolve({ $bound: 'maxSafeContextInteger' }, 'payload frame context');
   for (const [k, v] of Object.entries(rules.bounds)) ir.bounds[k] = toNum(v);
 
   for (const [name, d] of msgs) {
@@ -100,7 +103,7 @@ export function loadIr({ protoFile }) {
     for (const f of d.fields) {
       const key = `${name}.${f.name}`;
       const fr = rules.fields[key] ?? {};
-      const fld = { name: f.name, number: f.number, kind: f.kind, type: f.type, repeated: f.repeated, optional: f.optional, oneof: f.oneof,
+      const fld = { name: f.name, number: f.number, tagSize: tagSize(f.number), kind: f.kind, type: f.type, repeated: f.repeated, optional: f.optional, oneof: f.oneof,
         typeMessage: f.kind === 'message' ? shortOf(f.type) : null, typeEnum: f.kind === 'enum' ? f.type : null,
         rule: null, required: !!fr.required, closedEnum: null, const: undefined, itemRule: null,
         constraints: fr.constraints ?? [], ruleNames: fr.ruleNames ?? {},
@@ -114,6 +117,9 @@ export function loadIr({ protoFile }) {
         fld.itemRule = limits(fr.itemRule, null, `${key}[*]`);
         fld.itemRule.ruleName = fr.ruleNames.itemRule;
       }
+      if (f.type === 'bytes' && [fld.rule, fld.itemRule].some((rule) => rule?.utf8 || rule?.noNul)) {
+        throw locationError(f, key, 'bytes fields cannot use utf8 or noNul rules');
+      }
       if (fr.const !== undefined) {
         if (f.kind === 'enum' && typeof fr.const === 'string') {
           const hit = enumByName(enumValues(f.type) ?? [], fr.const);
@@ -122,7 +128,10 @@ export function loadIr({ protoFile }) {
       }
       if (fr.closedEnum) {
         if (f.kind !== 'enum') throw locationError(f, key, 'closed enum on non-enum field');
-        else fld.closedEnum = { ruleName: fr.closedEnum, values: enumValues(f.type) };
+        fld.closedEnum = {
+          ruleName: fr.closedEnum,
+          allowed: enumValues(f.type).map(({ number }) => number).filter((number) => number !== 0),
+        };
       }
       if (fld.required && (f.repeated || !(f.kind === 'message' || f.optional || f.oneof))) throw locationError(f, key, 'required on a field without presence');
       if (fld.rule?.kind) {
@@ -139,14 +148,21 @@ export function loadIr({ protoFile }) {
       };
       for (const c of fld.constraints) {
         if (c.kind === 'unique' || c.kind === 'sorted') {
-          for (const part of c.fields ?? (c.field ? [c.field] : [])) requireItemField(part);
+          for (const part of collectionKeys(c)) requireItemField(part);
         }
       }
       if (fld.metadataTotal) {
         requireItemField(fld.metadataTotal.key, 'string');
         requireItemField(fld.metadataTotal.value, 'string');
         resolve(fld.metadataTotal.max, key);
+        fld.metadataTotal = { ...fld.metadataTotal, tagSize: tagSize(fld.metadataTotal.entryTag) };
       }
+      const collectionId = (c) => JSON.stringify([c.ruleName, collectionKeys(c)]);
+      const sorted = new Set(fld.constraints.filter((c) => c.kind === 'sorted').map(collectionId));
+      const unique = new Set(fld.constraints.filter((c) => c.kind === 'unique').map(collectionId));
+      fld.constraints = fld.constraints
+        .filter((c) => c.kind !== 'unique' || !sorted.has(collectionId(c)))
+        .map((c) => ({ ...c, keys: collectionKeys(c), strict: c.kind === 'sorted' && unique.has(collectionId(c)) }));
       if (fld.payloadLengthByCase) for (const value of Object.values(fld.payloadLengthByCase)) {
         if (value !== 0) resolve(value.max, key);
       }
@@ -251,6 +267,18 @@ export function loadIr({ protoFile }) {
 
   for (const m of ir.messages.values()) {
     const mr = rules.messages[m.name];
+    m.constraints = m.constraints.map((constraint) => {
+      if (constraint.kind !== 'not-both-zero') return constraint;
+      const fields = m.fields.filter((f) => f.kind === 'scalar' && !['string', 'bytes', 'bool'].includes(f.type));
+      return { ...constraint, fields: fields.map(({ name }) => name) };
+    });
+    m.hasEnclosingContext = m.oneofs.some((o) => o.contexts.some((cx) => cx.source.enclosingField));
+    for (const f of m.fields) {
+      if (!f.typeMessage) continue;
+      const child = ir.messages.get(f.typeMessage);
+      f.childContexts = new Map(child.oneofs.flatMap((o) => o.contexts)
+        .map(({ name, source }) => [name, source.enclosingField]));
+    }
     const fieldChecks = m.fields.flatMap((f) => rules.fields[`${m.name}.${f.name}`]?.checks ?? []);
     m.checks = [...m.checks, ...fieldChecks].map((check) => {
       getPath(m, check.field);
@@ -265,12 +293,17 @@ export function loadIr({ protoFile }) {
       const pairing = Object.fromEntries(Object.entries(t.pairing).map(([code, terminal]) =>
         [enumNumber(m, failure, code), enumNumber(m, result, terminal)]));
       const noCode = t.codeFree.map((terminal) => enumNumber(m, result, terminal));
-      const uncovered = result.closedEnum.values.filter(({ number }) =>
-        number !== 0 && !noCode.includes(number) && !Object.values(pairing).includes(number));
-      if (uncovered.length || Object.keys(pairing).length !== failure.closedEnum.values.length - 1) {
+      const uncovered = result.closedEnum.allowed.filter((number) =>
+        !noCode.includes(number) && !Object.values(pairing).includes(number));
+      if (uncovered.length || Object.keys(pairing).length !== failure.closedEnum.allowed.length) {
         throw locationError(msgs.get(m.name), m.name, 'terminal mapping must cover the declared results and failure codes');
       }
-      m.terminal = { ruleName: mr.ruleNames.terminal, result: t.result, failure: t.failure, payload, success: enumNumber(m, result, t.success), noCode, pairing };
+      const pairedResults = new Map();
+      for (const [code, terminal] of Object.entries(pairing)) {
+        if (!pairedResults.has(terminal)) pairedResults.set(terminal, []);
+        pairedResults.get(terminal).push(Number(code));
+      }
+      m.terminal = { ruleName: mr.ruleNames.terminal, result: t.result, failure: t.failure, payload, success: enumNumber(m, result, t.success), noCode, pairing, pairedResults };
     }
     for (const f of m.fields) {
       for (const constraint of f.constraints) {
@@ -307,7 +340,7 @@ export function loadIr({ protoFile }) {
             throw locationError(msgs.get(type.name), type.name, `attachment fence types differ for ${left} and ${right}`);
           }
         }
-        return { ...attachment, path: body + '.' + field.name, record, metadataBound };
+        return { ...attachment, path: body + '.' + field.name, record, metadataBound, metadataType: metaType };
       });
       m.stream = {
         branches, order: mr.streamOrder, unique: mr.streamUnique, orderDomain: mr.streamOrderDomain,
@@ -331,16 +364,33 @@ export function loadIr({ protoFile }) {
     if (!msgs.has(d.message)) bad(`durable ${d.name}: unknown message ${d.message}`);
     ir.durable.push({ ...d, maxEnvelopeBytes: resolve(d.maxEnvelopeBytes, `durable ${d.name}`) });
   }
-  // payload descriptor consistency
+  const policyByMessage = new Map(ir.commands.map(({ message, payloadFrame }) => [message, payloadFrame]));
+  // Resolve frame descriptor presence and the reported field once for every emitter.
   for (const m of ir.messages.values()) {
-    if (m.payload?.body) {
-      m.payload.descriptorPaths = payloadDescriptorPaths(m, m.payload.body, 'payload_descriptor');
-      if (!m.payload.descriptorPaths.length) bad(`${m.name}: frozen payload descriptor field missing`);
+    const { body, descriptor } = m.payload ?? {};
+    let paths = descriptor ? [descriptor] : [];
+    if (body) {
+      paths = payloadDescriptorPaths(m, body, 'payload_descriptor');
+      if (!paths.length) bad(`${m.name}: frozen payload descriptor field missing`);
     } else if (m.payload && !m.fields.some((f) => f.name === m.payload.descriptor)) {
       bad(`${m.name}: payload descriptor field missing`);
     }
+    const policy = policyByMessage.get(m.name);
+    if (policy) m.frame = { policy, paths, field: descriptor ?? body ?? 'frameCount' };
     for (const c of m.constraints) if (c.field && !m.fields.some((f) => f.name === c.field) && !(c.kind === 'unique' || c.kind === 'sorted')) bad(`${m.name}: constraint field ${c.field}`);
   }
+  const sized = new Set();
+  function includeSize(m) {
+    if (sized.has(m)) return;
+    sized.add(m);
+    for (const f of m.fields) if (f.typeMessage) includeSize(ir.messages.get(f.typeMessage));
+  }
+  for (const m of ir.messages.values()) if (m.encodedSizeRule) includeSize(m);
+  for (const m of ir.messages.values()) for (const attachment of m.stream?.payload.attachments ?? []) {
+    includeSize(ir.messages.get(attachment.metadataType));
+  }
+  ir.sizedMessages = [...sized];
+
   for (const bound of Object.keys(rules.bounds)) {
     if (!usedBounds.has(bound)) bad(`unused bound ${bound}`);
   }

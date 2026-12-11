@@ -88,7 +88,8 @@ function payloadFrameError(c: ValidatorContext, policy: 'forbidden' | 'optional'
   if (frameCount === 2) {
     if (payloadBytes === undefined || !Number.isSafeInteger(payloadBytes) || payloadBytes < 0
         || payloadBytes > BOUNDS.${ir.framePayloadLimit}
-        || (maxPayloadBytes !== undefined && (!Number.isSafeInteger(maxPayloadBytes) || maxPayloadBytes < 0 || payloadBytes > maxPayloadBytes))) {
+        || (maxPayloadBytes !== undefined && (!Number.isInteger(maxPayloadBytes) || maxPayloadBytes < 0
+            || maxPayloadBytes > BOUNDS.maxSafeContextInteger || payloadBytes > maxPayloadBytes))) {
       return fail(${S(ir.frameSizeRule)}, 'payloadBytes');
     }
   }
@@ -131,7 +132,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
   const enumSets = new Map();
   for (const m of ir.messages.values()) for (const f of m.fields) if (f.closedEnum) {
     const id = 'E_' + f.typeEnum.split('.').pop();
-    if (!enumSets.has(id)) enumSets.set(id, f.closedEnum.values.filter((v) => v.number !== 0).map((v) => v.number));
+    if (!enumSets.has(id)) enumSets.set(id, f.closedEnum.allowed);
   }
   for (const m of ir.messages.values()) for (const o of m.oneofs) for (const c of o.contexts) {
     enumSets.set('E_' + c.enumType.split('.').pop(), c.values);
@@ -140,7 +141,6 @@ function keyString(parts: any[], c: ValidatorContext): string {
   w('');
 
   const isBig = (f) => f.kind === 'scalar' && INT64.has(f.type);
-  const policyByMessage = new Map(ir.commands.map((command) => [command.message, command.payloadFrame]));
   const boundLit = (name, n, big) => name ? (big ? `BigInt(BOUNDS.${name})` : `BOUNDS.${name}`) : lit(n, big);
   const limitRef = (rule, part, big) => boundLit(rule.boundRefs?.[part], rule[part], big);
 
@@ -174,7 +174,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
     return lines;
   };
 
-  const emitMessage = (m) => {
+  const emitMessage = (m, terminalResults) => {
     const L = [];
     const p = (s) => L.push('  ' + s);
     L.push(`function ${fn(m.name)}(m: Msg, c: ValidatorContext${m.oneofs.some((o) => o.contexts.length) ? ', cv?: { [name: string]: number | undefined }' : ''}): ValidationError | null {`);
@@ -186,13 +186,12 @@ function keyString(parts: any[], c: ValidatorContext): string {
       if (f.const !== undefined) p(`if ((${a} ?? ${isBig(f) ? '0n' : '0'}) !== ${lit(f.const, isBig(f))}) return fail(${S(f.ruleNames.const)}, ${path});`);
       if (f.closedEnum && f.const === undefined) p(`if (${f.optional ? a + ' != null && ' : ''}!E_${f.typeEnum.split('.').pop()}.has(${a} ?? 0)) return fail(${S(f.closedEnum.ruleName)}, ${path});`);
       if (f.kind === 'message') {
-        const sub = ir.messages.get(f.typeMessage);
-        const ctxVals = sub.oneofs.flatMap((o) => o.contexts).map((cx) => cx.source.enclosingField ? `${cx.name}: m.${js(cx.source.enclosingField)}` : `${cx.name}: c.contexts?.${cx.name}`);
-        const extra = ctxVals.length ? `, { ${[...new Set(ctxVals)].join(', ')} }` : '';
+        const ctxVals = [...f.childContexts].map(([name, parent]) => parent ? `${name}: m.${js(parent)}` : `${name}: c.contexts?.${name}`);
+        const extra = ctxVals.length ? `, { ${ctxVals.join(', ')} }` : '';
         if (f.repeated) {
-          p(`if (${a} != null) for (let i = 0; i < ${a}.length; i++) { const e = ${fn(sub.name)}(${a}[i], c${extra}); if (e !== null) return at(e, ${S(js(f.name))} + '[' + i + ']'); }`);
+          p(`if (${a} != null) for (let i = 0; i < ${a}.length; i++) { const e = ${fn(f.typeMessage)}(${a}[i], c${extra}); if (e !== null) return at(e, ${S(js(f.name))} + '[' + i + ']'); }`);
         } else {
-          p(`if (${a} != null) { const e = ${fn(sub.name)}(${a}, c${extra}); if (e !== null) return at(e, ${path}); }`);
+          p(`if (${a} != null) { const e = ${fn(f.typeMessage)}(${a}, c${extra}); if (e !== null) return at(e, ${path}); }`);
         }
       } else if (f.repeated) {
         if (f.itemRule) {
@@ -245,27 +244,25 @@ function keyString(parts: any[], c: ValidatorContext): string {
       p(`if (${access(record)} != null && (${access(length)} ?? 0n) > 0n && !(${withDescriptor})) return fail(${S(rule)}, ${S(js(length))});`);
     }
     if (m.terminal) {
-      const { result, failure, payload, success, noCode, pairing } = m.terminal;
+      const { result, failure, payload, success, noCode } = m.terminal;
       const value = `m.${js(result)}`;
       const code = `m.${js(failure)}`;
       const rule = m.terminal.ruleName;
       const codeAbsent = noCode.map((n) => `${value} === ${n}`).join(' || ');
       p(`if (${codeAbsent}) {`);
       p(`  if (${code} != null) return fail(${S(rule)}, ${S(js(failure))});`);
-      p(`} else if ((TERMINAL_RESULTS as Record<number, number>)[${code} ?? 0] !== ${value}) return fail(${S(rule)}, ${S(js(failure))});`);
+      p(`} else if ((${terminalResults} as Record<number, number>)[${code} ?? 0] !== ${value}) return fail(${S(rule)}, ${S(js(failure))});`);
       if (payload) p(`if (${value} !== ${success} && m.${js(payload)} != null) return fail(${S(rule)}, ${S(js(payload))});`);
     }
     for (const { rule, when, must, field } of m.checks) {
       p(`if (${when ? condition(when) + ' && ' : ''}!(${condition(must)})) return fail(${S(rule)}, ${S(field.split('.').map(js).join('.'))});`);
     }
     // payload descriptor rules
-    const policy = policyByMessage.get(m.name);
-    if (policy) {
-      const descriptor = m.payload?.descriptor;
-      const paths = m.payload?.descriptorPaths ?? (descriptor ? [descriptor] : []);
+    if (m.frame) {
+      const { policy, paths, field } = m.frame;
       const present = paths.map((path) => `${access(path)} != null`).join(' || ') || 'false';
-      const field = descriptor ? js(descriptor) : m.payload?.body?.split('.').map(js).join('.') ?? 'frameCount';
-      p(`{ const e = payloadFrameError(c, ${S(policy)}, ${present}, ${S(field)}); if (e) return e; }`);
+      const path = field.split('.').map(js).join('.');
+      p(`{ const e = payloadFrameError(c, ${S(policy)}, ${present}, ${S(path)}); if (e) return e; }`);
     } else if (m.payload?.kind === 'inline') {
       const d = `m.${js(m.payload.descriptor)}`, b = `m.${js(m.payload.bytes)}`;
       p(`if ((${d} != null) !== (${b} != null)) return fail('${m.payload.name}', ${S(js(m.payload.bytes))});`);
@@ -273,8 +270,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
     // message-level constraints
     for (const cst of m.constraints) {
       if (cst.kind === 'not-both-zero') {
-        const nums = m.fields.filter((f) => f.kind === 'scalar' && f.type !== 'string' && f.type !== 'bytes' && f.type !== 'bool');
-        p(`if (${nums.map((f) => `(m.${js(f.name)} ?? 0) == 0`).join(' && ')}) return fail('${cst.ruleName}', '');`);
+        p(`if (${cst.fields.map((name) => `(m.${js(name)} ?? 0) == 0`).join(' && ')}) return fail('${cst.ruleName}', '');`);
       } else if (cst.kind.endsWith('-shape') || cst.kind === 'existing-has-no-application-payload') {
         p(...[condCode(m, cst)]);
       } else throw new Error(`${m.name}: unsupported constraint ${cst.kind}`);
@@ -283,14 +279,9 @@ function keyString(parts: any[], c: ValidatorContext): string {
       const name = js(f.name);
       const a = `m.${name}`;
       const field = S(name);
-      const sorted = f.constraints.filter((c) => c.kind === 'sorted');
-      const unique = f.constraints.filter((c) => c.kind === 'unique');
-      const keys = (c) => c.fields ?? (c.field ? [c.field] : []);
-      const sameKeys = (a, b) => S(keys(a)) === S(keys(b));
       if (f.maxItems !== null) p(`if ((${a}?.length ?? 0) > ${f.maxItems}) return fail(${S(f.ruleNames.maxItems)}, ${field});`);
       if (f.metadataTotal) {
-        const { key, value, entryTag, max } = f.metadataTotal;
-        const tagSize = Math.ceil(Math.log2(entryTag * 8 + 3) / 7);
+        const { key, value, tagSize, max } = f.metadataTotal;
         p(`if (!${a}?.length) return fail(${S(f.ruleNames.metadataTotal)}, ${field});`);
         p(`{ let total = 0;
     for (const item of ${a}) {
@@ -303,7 +294,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
   }`);
       }
       for (const cst of f.constraints) {
-        const parts = keys(cst);
+        const parts = cst.keys;
         const itemKey = (item, part) => part === undefined ? item : `${item}.${js(part)}`;
         const components = parts.length ? parts : [undefined];
         const comparisons = components.map((part) =>
@@ -312,13 +303,11 @@ function keyString(parts: any[], c: ValidatorContext): string {
         if (cst.kind === 'contains-protocol-required-capability') {
           p(`if (${a} != null && !(${a}.${js(cst.itemField)} ?? []).includes(CONSTANTS.requiredCapability)) return fail(${rule}, ${field});`);
         } else if (cst.kind === 'sorted') {
-          const strict = unique.some((other) => sameKeys(cst, other) && other.ruleName === cst.ruleName);
           p(`if (${a} != null) for (let i = 1; i < ${a}.length; i++) {
     const previous = ${a}[i - 1], current = ${a}[i];
-    if ((${comparisons.join(' || ')}) ${strict ? '>=' : '>'} 0) return fail(${rule}, ${field} + '[' + i + ']');
+    if ((${comparisons.join(' || ')}) ${cst.strict ? '>=' : '>'} 0) return fail(${rule}, ${field} + '[' + i + ']');
   }`);
         } else if (cst.kind === 'unique') {
-          if (sorted.some((other) => sameKeys(cst, other) && other.ruleName === cst.ruleName)) continue;
           p(`if (${a} != null) for (let i = 1; i < ${a}.length; i++) {
     const current = ${a}[i];
     for (let j = 0; j < i; j++) {
@@ -380,15 +369,22 @@ function keyString(parts: any[], c: ValidatorContext): string {
 
   w('// -- message validators -------------------------------------------------------------------------');
   const order = [...ir.messages.values()];
-  const terminal = order.find((m) => m.terminal)?.terminal;
-  if (terminal) w('const TERMINAL_RESULTS = ' + S(terminal.pairing) + ' as const;');
-  for (const m of order) { w(emitMessage(m)); w(''); }
+  const terminalTables = new Map();
+  for (const m of order) if (m.terminal) {
+    const pairing = S(m.terminal.pairing);
+    if (!terminalTables.has(pairing)) {
+      const name = terminalTables.size ? 'TERMINAL_RESULTS_' + terminalTables.size : 'TERMINAL_RESULTS';
+      terminalTables.set(pairing, name);
+      w(`const ${name} = ${pairing} as const;`);
+    }
+  }
+  for (const m of order) { w(emitMessage(m, m.terminal && terminalTables.get(S(m.terminal.pairing)))); w(''); }
 
   w('// -- entry points -------------------------------------------------------------------------------');
   w('export const validators = {');
   for (const m of order) {
     const contexts = m.oneofs.flatMap((o) => o.contexts);
-    const isService = m.name === 'ServiceRecord' || policyByMessage.has(m.name);
+    const isService = m.name === 'ServiceRecord' || m.frame;
     const type = contexts.length
       ? `ValidatorContext & { contexts: { ${contexts.map((c) => `${c.name}: ${c.values.join(' | ')}`).join('; ')} } }`
       : isService ? 'ServiceValidatorContext' : 'ValidatorContext';

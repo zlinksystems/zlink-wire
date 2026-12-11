@@ -97,16 +97,16 @@ ${branchCases.join('\n')}
   let record: Msg;
 
   function completeRecord() {
-    const parsed = parseRelocationAttachment(record, buffer, attachmentParsers, validation);
-    if ('rule' in parsed) return parsed;
     const header = record;
     const payload = buffer;
+    buffer = EMPTY;
+    const parsed = parseRelocationAttachment(header, payload, attachmentParsers, validation);
+    if ('rule' in parsed) return parsed;
     record = undefined;
     stage = 'prefix';
     headerLength = 0;
     prefixBytes = 0;
     offset = 0;
-    buffer = EMPTY;
     onRecord?.(header, payload, parsed.attachment);
     return null;
   }
@@ -179,6 +179,7 @@ ${branchCases.join('\n')}
       if (error) return error;
     }
     if (hasExtraBytes) {
+      buffer = EMPTY;
       return error = stage === 'prefix' && prefixBytes === 0 && lastRank >= 0
         ? fail(${JSON.stringify(trailing)}, 'receivedBytes') : fail(sizeRule, 'receivedBytes');
     }
@@ -187,7 +188,10 @@ ${branchCases.join('\n')}
 
   function finish(): ValidationError | null {
     if (error || finished) return error;
-    if (stage !== 'prefix' || prefixBytes !== 0) return error = fail(${JSON.stringify(incomplete)}, 'record');
+    if (stage !== 'prefix' || prefixBytes !== 0) {
+      buffer = EMPTY;
+      return error = fail(${JSON.stringify(incomplete)}, 'record');
+    }
     if (received !== declaredBytes) return error = fail(sizeRule, 'receivedBytes');
     if (lastRank < 0) return error = fail(orderRule, 'root');
     if (((crc ^ 0xffffffff) >>> 0) !== expectedCrc32c) return error = fail(${JSON.stringify(crcRule)}, 'crc32c');

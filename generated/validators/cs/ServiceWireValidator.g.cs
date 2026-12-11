@@ -47,6 +47,7 @@ public static class ServiceWireValidator
 
     public static class BOUNDS
     {
+        public const long maxSafeContextInteger = 9007199254740991L;
         public const int joinRelocationMetadataBytes = 262144;
         public const uint applicationPayloadAbsoluteBytes = 4294966774U;
         public const long signed64Max = 9223372036854775807L;
@@ -518,9 +519,8 @@ public static class ServiceWireValidator
             || (c.FrameCount == 1 && policy == FramePolicy.Required)
             || ((c.FrameCount == 2) != hasDescriptor))
             return new ValidationError("payload-descriptor-frame", field);
-        const long maxSafeInteger = 9007199254740991;
         if (c.FrameCount == 2 && (c.PayloadBytes is null or < 0 || c.PayloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
-            || (c.MaxPayloadBytes is long max && (max < 0 || max > maxSafeInteger || c.PayloadBytes > max))))
+            || (c.MaxPayloadBytes is long max && (max < 0 || max > BOUNDS.maxSafeContextInteger || c.PayloadBytes > max))))
             return new ValidationError("payload-frame-size", "payloadBytes");
         return null;
     }
@@ -928,7 +928,7 @@ public static class ServiceWireValidator
             {
                 TerminalResult = (int)m.TerminalResult,
             };
-            if (Validate(m.Tail, nested) is { } error)
+            if (Validate(m.Tail, c, nested) is { } error)
                 return At(error, "tail");
         }
         if (m.PayloadDescriptor != null)
@@ -3031,7 +3031,9 @@ public static class ServiceWireValidator
         return null;
     }
 
-    public static ValidationError? Validate(Pb.RequestSpecificTail m, ValidatorContext c = default)
+    public static ValidationError? Validate(Pb.RequestSpecificTail m, ValidatorContext c = default) => Validate(m, c, c);
+
+    private static ValidationError? Validate(Pb.RequestSpecificTail m, ValidatorContext c, ValidatorContext local)
     {
         if (m.Case1 != null)
         {
@@ -3074,16 +3076,16 @@ public static class ServiceWireValidator
                 return At(error, "otherwiseCase");
         }
         if (m.SelectedCaseCase == Pb.RequestSpecificTail.SelectedCaseOneofCase.None) return new ValidationError("request-specific-tail", "selectedCase");
-        if (c.OriginalOperationKind is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16)) return new ValidationError("request-specific-tail", "originalOperationKind");
-        if (c.TerminalResult is not (1 or 102 or 103 or 104 or 105 or 106 or 107 or 108 or 109 or 110 or 111 or 112 or 113 or 114)) return new ValidationError("request-specific-tail", "terminalResult");
-        if (m.Case1 != null && !((c.OriginalOperationKind is 6) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_1");
-        if (m.Case2 != null && !((c.OriginalOperationKind is 8) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_2");
-        if (m.Case3 != null && !((c.OriginalOperationKind is 10) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_3");
-        if (m.Case4 != null && !((c.OriginalOperationKind is 10) && (c.TerminalResult is 107))) return new ValidationError("request-specific-tail", "case_4");
-        if (m.Case5 != null && !((c.OriginalOperationKind is 14) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_5");
-        if (m.Case6 != null && !((c.OriginalOperationKind is 15) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_6");
-        if (m.Case7 != null && !((c.OriginalOperationKind is 16) && (c.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_7");
-        if (m.OtherwiseCase != null && (((c.OriginalOperationKind is 6) && (c.TerminalResult is 1)) || ((c.OriginalOperationKind is 8) && (c.TerminalResult is 1)) || ((c.OriginalOperationKind is 10) && (c.TerminalResult is 1)) || ((c.OriginalOperationKind is 10) && (c.TerminalResult is 107)) || ((c.OriginalOperationKind is 14) && (c.TerminalResult is 1)) || ((c.OriginalOperationKind is 15) && (c.TerminalResult is 1)) || ((c.OriginalOperationKind is 16) && (c.TerminalResult is 1)))) return new ValidationError("request-specific-tail", "otherwiseCase");
+        if (local.OriginalOperationKind is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16)) return new ValidationError("request-specific-tail", "originalOperationKind");
+        if (local.TerminalResult is not (1 or 102 or 103 or 104 or 105 or 106 or 107 or 108 or 109 or 110 or 111 or 112 or 113 or 114)) return new ValidationError("request-specific-tail", "terminalResult");
+        if (m.Case1 != null && !((local.OriginalOperationKind is 6) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_1");
+        if (m.Case2 != null && !((local.OriginalOperationKind is 8) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_2");
+        if (m.Case3 != null && !((local.OriginalOperationKind is 10) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_3");
+        if (m.Case4 != null && !((local.OriginalOperationKind is 10) && (local.TerminalResult is 107))) return new ValidationError("request-specific-tail", "case_4");
+        if (m.Case5 != null && !((local.OriginalOperationKind is 14) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_5");
+        if (m.Case6 != null && !((local.OriginalOperationKind is 15) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_6");
+        if (m.Case7 != null && !((local.OriginalOperationKind is 16) && (local.TerminalResult is 1))) return new ValidationError("request-specific-tail", "case_7");
+        if (m.OtherwiseCase != null && (((local.OriginalOperationKind is 6) && (local.TerminalResult is 1)) || ((local.OriginalOperationKind is 8) && (local.TerminalResult is 1)) || ((local.OriginalOperationKind is 10) && (local.TerminalResult is 1)) || ((local.OriginalOperationKind is 10) && (local.TerminalResult is 107)) || ((local.OriginalOperationKind is 14) && (local.TerminalResult is 1)) || ((local.OriginalOperationKind is 15) && (local.TerminalResult is 1)) || ((local.OriginalOperationKind is 16) && (local.TerminalResult is 1)))) return new ValidationError("request-specific-tail", "otherwiseCase");
         return null;
     }
 
@@ -3649,7 +3651,9 @@ public static class ServiceWireValidator
         return null;
     }
 
-    public static ValidationError? Validate(Pb.FrozenReplyRoute m, ValidatorContext c = default)
+    public static ValidationError? Validate(Pb.FrozenReplyRoute m, ValidatorContext c = default) => Validate(m, c, c);
+
+    private static ValidationError? Validate(Pb.FrozenReplyRoute m, ValidatorContext c, ValidatorContext local)
     {
         if (m.Case1 != null)
         {
@@ -3682,13 +3686,13 @@ public static class ServiceWireValidator
                 return At(error, "otherwiseCase");
         }
         if (m.SelectedCaseCase == Pb.FrozenReplyRoute.SelectedCaseOneofCase.None) return new ValidationError("frozen-reply-route", "selectedCase");
-        if (c.OriginalOperationKind is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16)) return new ValidationError("frozen-reply-route", "originalOperationKind");
-        if (m.Case1 != null && !((c.OriginalOperationKind is 2))) return new ValidationError("frozen-reply-route", "case_1");
-        if (m.Case2 != null && !((c.OriginalOperationKind is 3))) return new ValidationError("frozen-reply-route", "case_2");
-        if (m.Case3 != null && !((c.OriginalOperationKind is 4))) return new ValidationError("frozen-reply-route", "case_3");
-        if (m.Case4 != null && !((c.OriginalOperationKind is 5))) return new ValidationError("frozen-reply-route", "case_4");
-        if (m.Case5 != null && !((c.OriginalOperationKind is 13))) return new ValidationError("frozen-reply-route", "case_5");
-        if (m.OtherwiseCase != null && (((c.OriginalOperationKind is 2)) || ((c.OriginalOperationKind is 3)) || ((c.OriginalOperationKind is 4)) || ((c.OriginalOperationKind is 5)) || ((c.OriginalOperationKind is 13)))) return new ValidationError("frozen-reply-route", "otherwiseCase");
+        if (local.OriginalOperationKind is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16)) return new ValidationError("frozen-reply-route", "originalOperationKind");
+        if (m.Case1 != null && !((local.OriginalOperationKind is 2))) return new ValidationError("frozen-reply-route", "case_1");
+        if (m.Case2 != null && !((local.OriginalOperationKind is 3))) return new ValidationError("frozen-reply-route", "case_2");
+        if (m.Case3 != null && !((local.OriginalOperationKind is 4))) return new ValidationError("frozen-reply-route", "case_3");
+        if (m.Case4 != null && !((local.OriginalOperationKind is 5))) return new ValidationError("frozen-reply-route", "case_4");
+        if (m.Case5 != null && !((local.OriginalOperationKind is 13))) return new ValidationError("frozen-reply-route", "case_5");
+        if (m.OtherwiseCase != null && (((local.OriginalOperationKind is 2)) || ((local.OriginalOperationKind is 3)) || ((local.OriginalOperationKind is 4)) || ((local.OriginalOperationKind is 5)) || ((local.OriginalOperationKind is 13)))) return new ValidationError("frozen-reply-route", "otherwiseCase");
         return null;
     }
 
@@ -3752,7 +3756,7 @@ public static class ServiceWireValidator
             {
                 OriginalOperationKind = m.HasOperationKind ? (int)m.OperationKind : null,
             };
-            if (Validate(m.ReplyRoute, nested) is { } error)
+            if (Validate(m.ReplyRoute, c, nested) is { } error)
                 return At(error, "replyRoute");
         }
         if (!(m.Body != null)) return new ValidationError("required", "body");
@@ -4222,6 +4226,9 @@ public static class ServiceWireValidator
                     _previousSessionBindingKey = key;
                     break;
                 }
+                default:
+                    if (rank == _lastRank) return new("relocation-stream-participant-order-unique", "record");
+                    break;
             }
             if (rank > 4) _savedOrders?.Clear();
             _lastRank = rank;
@@ -4235,15 +4242,24 @@ public static class ServiceWireValidator
 
         private ValidationError? CompleteRecord(ReadOnlySpan<byte> bytes)
         {
-            var current = _current!;
-            if (ParseAttachment(current, bytes, _context, out var attachment) is { } error) return error;
-            _current = null;
-            _stage = Stage.Prefix;
-            _headerLength = 0;
-            _prefixBytes = 0;
-            _offset = 0;
-            _onRecord?.Invoke(current, bytes, attachment);
-            return null;
+            var scratch = _payloadBytes;
+            _payloadBytes = null;
+            try
+            {
+                var current = _current!;
+                if (ParseAttachment(current, bytes, _context, out var attachment) is { } error) return error;
+                _current = null;
+                _stage = Stage.Prefix;
+                _headerLength = 0;
+                _prefixBytes = 0;
+                _offset = 0;
+                _onRecord?.Invoke(current, bytes, attachment);
+                return null;
+            }
+            finally
+            {
+                if (scratch is not null) ArrayPool<byte>.Shared.Return(scratch);
+            }
         }
 
         public ValidationError? Push(ReadOnlySpan<byte> chunk)
@@ -4291,6 +4307,7 @@ public static class ServiceWireValidator
 
             if (extraBytes)
             {
+                ReleasePayload();
                 var rule = _stage == Stage.Prefix && _prefixBytes == 0 && _lastRank >= 0 ? "relocation-stream-trailing-bytes" : "relocation-stream-envelope-size";
                 return _error = new(rule, "receivedBytes");
             }
@@ -4298,7 +4315,7 @@ public static class ServiceWireValidator
             return null;
         }
 
-        // Borrow contiguous input. Grow pooled scratch only as split bytes actually arrive.
+        // Borrow contiguous input. Rent the validated length once when the part is split.
         private ReadOnlySpan<byte> TakeRecordPart(ref ReadOnlySpan<byte> chunk, ref byte[]? scratch, int length)
         {
             var count = Math.Min(length - _offset, chunk.Length);
@@ -4312,19 +4329,9 @@ public static class ServiceWireValidator
             }
 
             if (count == 0) return default;
-            var needed = _offset + count;
-            if (scratch is null || scratch.Length < needed)
-            {
-                var next = ArrayPool<byte>.Shared.Rent(needed);
-                if (scratch is not null)
-                {
-                    scratch.AsSpan(0, _offset).CopyTo(next);
-                    ArrayPool<byte>.Shared.Return(scratch);
-                }
-                scratch = next;
-            }
+            scratch ??= ArrayPool<byte>.Shared.Rent(_stage == Stage.Header ? (int)BOUNDS.relocationRecordHeaderBytes : length);
             part.CopyTo(scratch.AsSpan(_offset));
-            _offset = needed;
+            _offset += count;
             return scratch.AsSpan(0, _offset);
         }
 
@@ -4332,7 +4339,11 @@ public static class ServiceWireValidator
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_error is not null || _finished) return _error;
-            if (_stage != Stage.Prefix || _prefixBytes != 0) return _error = new("relocation-record-incomplete", "record");
+            if (_stage != Stage.Prefix || _prefixBytes != 0)
+            {
+                ReleasePayload();
+                return _error = new("relocation-record-incomplete", "record");
+            }
             if (_received != _declaredBytes) return _error = new("relocation-stream-envelope-size", "receivedBytes");
             if (_lastRank < 0) return _error = new("relocation-stream-record-order", "root");
             if (~_crc != _expectedCrc32C) return _error = new("relocation-stream-crc32c", "crc32c");
@@ -4340,13 +4351,18 @@ public static class ServiceWireValidator
             return null;
         }
 
+        private void ReleasePayload()
+        {
+            if (_payloadBytes is not null) ArrayPool<byte>.Shared.Return(_payloadBytes);
+            _payloadBytes = null;
+        }
+
         public void Dispose()
         {
             _disposed = true;
             if (_headerBytes is not null) ArrayPool<byte>.Shared.Return(_headerBytes);
-            if (_payloadBytes is not null) ArrayPool<byte>.Shared.Return(_payloadBytes);
             _headerBytes = null;
-            _payloadBytes = null;
+            ReleasePayload();
             _current = null;
             _savedOrders = null;
         }

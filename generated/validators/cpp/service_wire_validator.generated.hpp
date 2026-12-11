@@ -60,6 +60,7 @@ inline constexpr struct {
 };
 
 inline constexpr struct {
+    std::uint64_t maxSafeContextInteger;
     std::uint64_t joinRelocationMetadataBytes;
     std::uint64_t applicationPayloadAbsoluteBytes;
     std::uint64_t signed64Max;
@@ -90,6 +91,7 @@ inline constexpr struct {
     std::uint64_t uint32Max;
     std::uint64_t textVectorItemsMax;
 } BOUNDS = {
+    9007199254740991LL,
     262144LL,
     4294966774LL,
     9223372036854775807LL,
@@ -437,7 +439,7 @@ struct RelocationStreamOptions {
     std::pmr::memory_resource* scratch = std::pmr::get_default_resource();
 };
 
-// Fixed header storage, plus reusable storage for split payloads and saved-work order keys.
+// Fixed header storage, per-record split payload storage and reusable order keys.
 // The protobuf parser owns the memory used by parsed messages.
 class RelocationStreamValidator {
 public:

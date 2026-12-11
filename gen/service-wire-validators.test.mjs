@@ -53,7 +53,7 @@ function sample(name, cvOut = {}) {
           if (v !== undefined) { if (cx.source.enclosingField) obj[js(cx.source.enclosingField)] = v; else (ctx.contexts ??= {})[cx.name] = v; }
         }
       }
-    } else if (f.closedEnum && !f.optional) obj[key] = f.closedEnum.values.find((v) => v.number !== 0).number;
+    } else if (f.closedEnum && !f.optional) obj[key] = f.closedEnum.allowed[0];
     else if (f.const !== undefined) obj[key] = f.const;
     else if (f.required || (f.rule && !f.optional)) obj[key] = validValue(f);
     if (f.constraints.some((c) => c.kind === 'contains-protocol-required-capability')) obj[key] = { items: [V.CONSTANTS.requiredCapability] };
@@ -291,6 +291,57 @@ test('contextual oneofs require declared context even at standalone entry points
   assert.equal(V.validators.RequestSpecificTail({ otherwiseCase: {} }, { contexts: { originalOperationKind: 2, terminalResult: 1 } }), null);
 });
 
+test('generation rejects text rules on singular and repeated bytes', () => {
+  const { protoFile } = defaultPaths(repositoryRoot);
+  const proto = fs.readFileSync(protoFile, 'utf8');
+  for (const [original, replacement, field] of [
+    ['// text; rules: text8\n    string channel_name = 1;',
+      '// bytes; rules: text8\n    bytes channel_name = 1;', 'SendReadyDestination.Case2.channel_name'],
+    ['repeated string items = 1;', 'repeated bytes items = 1;', 'SortedText8Vector.items'],
+  ]) {
+    const messageStart = proto.indexOf('message ' + field.split('.')[0] + ' {');
+    const index = proto.indexOf(original, messageStart);
+    assert.ok(messageStart >= 0 && index >= messageStart);
+    const mutated = path.join(tmp, 'invalid-bytes-rule.proto');
+    fs.writeFileSync(mutated, proto.slice(0, index) + replacement + proto.slice(index + original.length));
+    assert.throws(() => loadIr({ protoFile: mutated }), (error) =>
+      error.message.includes(field) && error.message.includes('bytes fields cannot use utf8 or noNul rules'));
+  }
+});
+
+test('enclosing context applies to the child oneof without overriding its descendants', async () => {
+  const { protoFile } = defaultPaths(repositoryRoot);
+  const proto = fs.readFileSync(protoFile, 'utf8');
+  const nested = path.join(tmp, 'nested-context.proto');
+  const start = proto.indexOf('message FrozenReplyRoute {');
+  const index = proto.indexOf('uint64 reply_route_id = 1;', start) + 'uint64 reply_route_id = 1;'.length;
+  assert.ok(start >= 0 && index > start);
+  fs.writeFileSync(nested, proto.slice(0, index) + `
+    // enum; rules: request-terminal-result
+    RequestTerminalResult terminal_result = 2;
+    // message; rules: -
+    RequestSpecificTail tail = 3;
+` + proto.slice(index) + `
+message ContextProbe {
+  // enum; rules: mesh-operation-kind
+  MeshOperationKind operation_kind = 1;
+  // message; rules: required
+  FrozenReplyRoute route = 2;
+}
+`);
+  const target = path.join(tmp, 'nested-context.ts');
+  fs.writeFileSync(target, emitTypeScript(loadIr({ protoFile: nested })));
+  const { validators } = await import(pathToFileURL(target));
+  const obj = { operationKind: 2, route: { case_1: {
+    replyRouteId: 1n, terminalResult: 1, tail: { otherwiseCase: {} },
+  } } };
+  assert.equal(validators.ContextProbe(obj, { contexts: { originalOperationKind: 4 } }), null);
+  assert.deepEqual(validators.ContextProbe(obj, { contexts: { originalOperationKind: 6 } }),
+    { rule: 'request-specific-tail', field: 'route.case_1.tail.otherwiseCase' });
+  assert.deepEqual(validators.ContextProbe(obj),
+    { rule: 'request-specific-tail', field: 'route.case_1.tail.originalOperationKind' });
+});
+
 test('counts and sorting apply to the annotated repeated field under a different name', async () => {
   const vectorIr = loadIr(defaultPaths(repositoryRoot));
   const vector = vectorIr.messages.get('SortedText8Vector');
@@ -416,7 +467,10 @@ test('relocation stream produces the same records, CRC result and errors at ever
   for (const corrupt of [false, true]) {
     const wire = Buffer.from(bytes);
     if (corrupt) wire[wire.length - 1] ^= 1;
-    for (let split = 0; split <= wire.length; split++) {
+    const chunks = Array.from({ length: wire.length + 1 }, (_, split) =>
+      [wire.subarray(0, split), wire.subarray(split)]);
+    chunks.push(Array.from(wire, (_, i) => wire.subarray(i, i + 1)));
+    for (const input of chunks) {
       const records = [];
       const stream = V.createRelocationStreamValidator({
         declaredBytes: wire.length,
@@ -424,8 +478,7 @@ test('relocation stream produces the same records, CRC result and errors at ever
         parseHeader: (data) => headers.get(Buffer.from(data).toString('hex')),
         onRecord: (body, payload) => records.push([body, Buffer.from(payload).toString('hex')]),
       });
-      assert.equal(stream.push(wire.subarray(0, split)), null);
-      assert.equal(stream.push(wire.subarray(split)), null);
+      for (const chunk of input) assert.equal(stream.push(chunk), null);
       assert.equal(stream.finish()?.rule ?? null, corrupt ? 'relocation-stream-crc32c' : null);
       assert.deepEqual(records, [[root, ''], [app, corrupt ? '6100fe' : '6100ff']]);
     }

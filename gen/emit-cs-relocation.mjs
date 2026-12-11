@@ -155,6 +155,9 @@ ${branchesWithKeys.map((branch) => `        private ${keyType(branch)} ${keyFiel
             switch (rank)
             {
 ${compareCases.join('\n')}
+                default:
+                    if (rank == _lastRank) return new(${q(unique)}, "record");
+                    break;
             }
             if (rank > ${rank(orderDomain.second)}) _savedOrders?.Clear();
             _lastRank = rank;
@@ -168,15 +171,24 @@ ${compareCases.join('\n')}
 
         private ValidationError? CompleteRecord(ReadOnlySpan<byte> bytes)
         {
-            var current = _current!;
-            if (ParseAttachment(current, bytes, _context, out var attachment) is { } error) return error;
-            _current = null;
-            _stage = Stage.Prefix;
-            _headerLength = 0;
-            _prefixBytes = 0;
-            _offset = 0;
-            _onRecord?.Invoke(current, bytes, attachment);
-            return null;
+            var scratch = _payloadBytes;
+            _payloadBytes = null;
+            try
+            {
+                var current = _current!;
+                if (ParseAttachment(current, bytes, _context, out var attachment) is { } error) return error;
+                _current = null;
+                _stage = Stage.Prefix;
+                _headerLength = 0;
+                _prefixBytes = 0;
+                _offset = 0;
+                _onRecord?.Invoke(current, bytes, attachment);
+                return null;
+            }
+            finally
+            {
+                if (scratch is not null) ArrayPool<byte>.Shared.Return(scratch);
+            }
         }
 
         public ValidationError? Push(ReadOnlySpan<byte> chunk)
@@ -224,6 +236,7 @@ ${compareCases.join('\n')}
 
             if (extraBytes)
             {
+                ReleasePayload();
                 var rule = _stage == Stage.Prefix && _prefixBytes == 0 && _lastRank >= 0 ? ${q(trailing)} : ${q(size.rule)};
                 return _error = new(rule, "receivedBytes");
             }
@@ -231,7 +244,7 @@ ${compareCases.join('\n')}
             return null;
         }
 
-        // Borrow contiguous input. Grow pooled scratch only as split bytes actually arrive.
+        // Borrow contiguous input. Rent the validated length once when the part is split.
         private ReadOnlySpan<byte> TakeRecordPart(ref ReadOnlySpan<byte> chunk, ref byte[]? scratch, int length)
         {
             var count = Math.Min(length - _offset, chunk.Length);
@@ -245,19 +258,9 @@ ${compareCases.join('\n')}
             }
 
             if (count == 0) return default;
-            var needed = _offset + count;
-            if (scratch is null || scratch.Length < needed)
-            {
-                var next = ArrayPool<byte>.Shared.Rent(needed);
-                if (scratch is not null)
-                {
-                    scratch.AsSpan(0, _offset).CopyTo(next);
-                    ArrayPool<byte>.Shared.Return(scratch);
-                }
-                scratch = next;
-            }
+            scratch ??= ArrayPool<byte>.Shared.Rent(_stage == Stage.Header ? (int)BOUNDS.${header.bound} : length);
             part.CopyTo(scratch.AsSpan(_offset));
-            _offset = needed;
+            _offset += count;
             return scratch.AsSpan(0, _offset);
         }
 
@@ -265,7 +268,11 @@ ${compareCases.join('\n')}
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_error is not null || _finished) return _error;
-            if (_stage != Stage.Prefix || _prefixBytes != 0) return _error = new(${q(incomplete)}, "record");
+            if (_stage != Stage.Prefix || _prefixBytes != 0)
+            {
+                ReleasePayload();
+                return _error = new(${q(incomplete)}, "record");
+            }
             if (_received != _declaredBytes) return _error = new(${q(size.rule)}, "receivedBytes");
             if (_lastRank < 0) return _error = new(${q(order)}, "root");
             if (~_crc != _expectedCrc32C) return _error = new(${q(crc)}, "crc32c");
@@ -273,13 +280,18 @@ ${compareCases.join('\n')}
             return null;
         }
 
+        private void ReleasePayload()
+        {
+            if (_payloadBytes is not null) ArrayPool<byte>.Shared.Return(_payloadBytes);
+            _payloadBytes = null;
+        }
+
         public void Dispose()
         {
             _disposed = true;
             if (_headerBytes is not null) ArrayPool<byte>.Shared.Return(_headerBytes);
-            if (_payloadBytes is not null) ArrayPool<byte>.Shared.Return(_payloadBytes);
             _headerBytes = null;
-            _payloadBytes = null;
+            ReleasePayload();
             _current = null;
             _savedOrders = null;
         }

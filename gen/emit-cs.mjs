@@ -37,7 +37,6 @@ export function emitCs(ir) {
   const messages = [...ir.messages.values()];
   const contextsOf = (m) => m.oneofs.flatMap((o) => o.contexts);
   const contexts = new Set(messages.flatMap((m) => contextsOf(m).map((cx) => cx.name)));
-  const policyByMessage = new Map(ir.commands.map(({ message, payloadFrame }) => [message, payloadFrame]));
   const fieldOf = (m, name) => {
     const field = m.fields.find((f) => f.name === name);
     if (!field) throw new Error(`${m.name}: unknown C# accessor ${name}`);
@@ -99,10 +98,10 @@ export function emitCs(ir) {
     const checks = [];
     if (field.type === 'string' || field.type === 'bytes') {
       const size = field.type === 'string' ? byteCount : `${value}.Length`;
-      if (rule.utf8) checks.push(`${size} < 0`);
+      if (field.type === 'string' && rule.utf8) checks.push(`${size} < 0`);
       if (rule.minBytes > 0) checks.push(`${size} < ${bound('minBytes')}`);
       if (rule.maxBytes !== undefined) checks.push(`${size} > ${bound('maxBytes')}`);
-      if (rule.noNul) checks.push(field.type === 'string' ? `${value}.Contains('\\0')` : `${value}.Span.Contains((byte)0)`);
+      if (field.type === 'string' && rule.noNul) checks.push(`${value}.Contains('\\0')`);
     } else {
       const range = numericRanges[numericTypes[field.type]];
       if (!range) throw new Error(`unsupported scalar rule type ${field.type}`);
@@ -127,7 +126,15 @@ export function emitCs(ir) {
   }
 
   function emitMessage(m) {
-    const lines = [`    public static ValidationError? Validate(${csType(m.name)} m, ValidatorContext c = default)`, '    {'];
+    const type = csType(m.name);
+    const lines = [];
+    if (m.hasEnclosingContext) {
+      lines.push(`    public static ValidationError? Validate(${type} m, ValidatorContext c = default) => Validate(m, c, c);`, '');
+      lines.push(`    private static ValidationError? Validate(${type} m, ValidatorContext c, ValidatorContext local)`);
+    } else {
+      lines.push(`    public static ValidationError? Validate(${type} m, ValidatorContext c = default)`);
+    }
+    lines.push('    {');
     const w = (line) => lines.push('        ' + line);
     const failure = (rule, path) => `new ValidationError(${quote(rule)}, ${path})`;
     const check = (condition, rule, path = '""') => w(`if (${condition}) return ${failure(rule, path)};`);
@@ -142,26 +149,25 @@ export function emitCs(ir) {
       if (f.required && !f.oneof) check(`!(${exists})`, f.ruleNames.required, path);
       if (f.const !== undefined) check(`${num(f.name)} != ${literal(f.const)}`, f.ruleNames.const, path);
       if (f.closedEnum && f.const === undefined) {
-        const allowed = f.closedEnum.values.filter(({ number }) => number !== 0).map(({ number }) => number);
+        const allowed = f.closedEnum.allowed;
         check(`${f.optional ? exists + ' && ' : ''}${num(f.name)} is not (${allowed.join(' or ')})`, f.closedEnum.ruleName, path);
       }
       if (f.kind === 'message') {
-        const sub = ir.messages.get(f.typeMessage);
-        const overrides = contextsOf(sub).filter((cx) => cx.source.enclosingField);
+        const overrides = [...f.childContexts].filter(([, parent]) => parent);
         w(f.repeated ? `for (var i = 0; i < ${a}.Count; i++)` : `if (${exists})`);
         w('{');
         if (overrides.length) {
           w('    var nested = c with');
           w('    {');
-          for (const cx of overrides) {
-            const parent = access(m, cx.source.enclosingField);
+          for (const [name, parentField] of overrides) {
+            const parent = access(m, parentField);
             const converted = `(int)${parent.value}`;
-            w(`        ${property(cx.name)} = ${parent.present ? `${parent.present} ? ${converted} : null` : converted},`);
+            w(`        ${property(name)} = ${parent.present ? `${parent.present} ? ${converted} : null` : converted},`);
           }
           w('    };');
         }
         const item = f.repeated ? `${a}[i]` : a;
-        w(`    if (Validate(${item}, ${overrides.length ? 'nested' : 'c'}) is { } error)`);
+        w(`    if (Validate(${item}, c${overrides.length ? ', nested' : ''}) is { } error)`);
         w(`        return At(error, ${path}${f.repeated ? ', i' : ''});`);
         w('}');
       } else if (f.repeated && f.itemRule) {
@@ -194,13 +200,14 @@ export function emitCs(ir) {
       if (o.required) {
         check(`${caseProperty('m', o.name)} == ${csType(m.name)}.${property(o.name)}OneofCase.None`, o.ruleName ?? o.name, fieldPath(o.name));
       }
+      const contextSource = m.hasEnclosingContext ? 'local' : 'c';
       for (const cx of o.contexts) {
-        check(`c.${property(cx.name)} is not (${cx.values.join(' or ')})`, o.ruleName, quote(cx.name));
+        check(`${contextSource}.${property(cx.name)} is not (${cx.values.join(' or ')})`, o.ruleName, quote(cx.name));
       }
       if (o.contexts.length) {
         const matches = (member) => o.contexts.flatMap((cx) => {
           const values = cx.caseValues[member];
-          return values?.length ? [`(c.${property(cx.name)} is ${values.join(' or ')})`] : [];
+          return values?.length ? [`(${contextSource}.${property(cx.name)} is ${values.join(' or ')})`] : [];
         }).join(' && ');
         const explicit = o.members.map(matches).filter(Boolean);
         for (const member of o.members) {
@@ -225,12 +232,7 @@ export function emitCs(ir) {
             return ${failure(rule, fieldPath(length))};`);
     }
     if (m.terminal) {
-      const { result, failure: code, payload, success, noCode, pairing, ruleName } = m.terminal;
-      const pairedResults = new Map();
-      for (const [number, terminal] of Object.entries(pairing)) {
-        if (!pairedResults.has(terminal)) pairedResults.set(terminal, []);
-        pairedResults.get(terminal).push(number);
-      }
+      const { result, failure: code, payload, success, noCode, pairedResults, ruleName } = m.terminal;
       const pairs = [...pairedResults].map(([terminal, codes]) =>
         `(${num(result)} == ${terminal} && (${num(code)} is ${codes.join(' or ')}))`);
       w(`if (${num(result)} is ${noCode.join(' or ')})`);
@@ -246,22 +248,19 @@ export function emitCs(ir) {
     for (const { rule, when, must, field } of m.checks) {
       check(`${when ? predicate(m, when) + ' && ' : ''}!(${predicate(m, must)})`, rule, fieldPath(field));
     }
-    const policy = policyByMessage.get(m.name);
-    if (policy) {
-      const descriptor = m.payload?.descriptor;
-      const paths = m.payload?.descriptorPaths ?? (descriptor ? [descriptor] : []);
+    if (m.frame) {
+      const { policy, paths, field } = m.frame;
       const hasDescriptor = paths.map(present).join('\n                    || ') || 'false';
-      const path = fieldPath(descriptor ?? m.payload?.body ?? 'frameCount');
+      const path = fieldPath(field);
       w(`if (PayloadFrameError(c, FramePolicy.${property(policy)}, ${hasDescriptor}, ${path}) is { } frameError) return frameError;`);
     } else if (m.payload?.kind === 'inline') {
       const { descriptor, bytes, name } = m.payload;
       check(`(${present(descriptor)}) != (${present(bytes)})`, name, fieldPath(bytes));
     }
 
-    for (const { kind, ruleName, when, requires } of m.constraints) {
+    for (const { kind, ruleName, when, requires, fields } of m.constraints) {
       if (kind === 'not-both-zero') {
-        const fields = m.fields.filter((f) => f.kind === 'scalar' && !['string', 'bytes', 'bool'].includes(f.type));
-        check(fields.map((f) => `${get(f.name)} == 0`).join(' && '), ruleName);
+        check(fields.map((name) => `${get(name)} == 0`).join(' && '), ruleName);
       } else if (kind.endsWith('-shape') || kind === 'existing-has-no-application-payload') {
         const condition = when.oneofCase ? present(`${when.path}.${when.oneofCase}`)
           : `${num(when.field)} ${when.enumName ? '==' : '!='} ${enumValue(when.field, when.enumName ?? when.notEnumName)}`;
@@ -275,8 +274,7 @@ export function emitCs(ir) {
       const path = fieldPath(f.name), a = get(f.name);
       if (f.maxItems !== null) check(`${a}.Count > ${f.maxItems}`, f.ruleNames.maxItems, path);
       if (f.metadataTotal) {
-        const { key, value, entryTag, max } = f.metadataTotal;
-        const tagSize = Math.ceil(Math.log2(entryTag * 8 + 3) / 7);
+        const { key, value, tagSize, max } = f.metadataTotal;
         const item = ir.messages.get(f.typeMessage);
         check(`${a}.Count == 0`, f.ruleNames.metadataTotal, path);
         w('{');
@@ -293,7 +291,6 @@ export function emitCs(ir) {
         w('    }');
         w('}');
       }
-      const keys = (c) => c.fields ?? (c.field ? [c.field] : []);
       for (const constraint of f.constraints) {
         const { kind, ruleName } = constraint;
         if (kind === 'contains-protocol-required-capability') {
@@ -301,16 +298,13 @@ export function emitCs(ir) {
           check(`${present(f.name)} && !${list}.Contains(CONSTANTS.requiredCapability)`, ruleName, path);
           continue;
         }
-        const sameKeys = (other) => quote(keys(other)) === quote(keys(constraint)) && other.ruleName === ruleName;
-        const strict = f.constraints.some((other) => other.kind === 'unique' && sameKeys(other));
-        if (kind === 'unique' && f.constraints.some((other) => other.kind === 'sorted' && sameKeys(other))) continue;
         if (kind !== 'unique' && kind !== 'sorted') throw new Error(`${m.name}.${f.name}: unsupported constraint ${kind}`);
         if (constraint.comparison === 'canonical-authority-key-bytes') {
           throw new Error(`${m.name}.${f.name}: canonical key comparison requires a typed encoder`);
         }
         const sorted = kind === 'sorted';
         const item = ir.messages.get(f.typeMessage);
-        const parts = keys(constraint).map((key) => ({ field: fieldOf(item, key), prefix: (base) => access(item, key, base).value }));
+        const parts = constraint.keys.map((key) => ({ field: fieldOf(item, key), prefix: (base) => access(item, key, base).value }));
         if (!parts.length) parts.push({ field: f, prefix: (base) => base });
         w(`for (var i = 1; i < ${a}.Count; i++)`);
         w('{');
@@ -322,7 +316,7 @@ export function emitCs(ir) {
         const indent = sorted ? '    ' : '        ';
         w(indent + `var previous = ${a}[${sorted ? 'i - 1' : 'j'}];`);
         for (const line of compareKeys(parts, 'previous', 'current')) w(indent + line);
-        w(indent + `if (comparison ${sorted ? (strict ? '>=' : '>') : '=='} 0)`);
+        w(indent + `if (comparison ${sorted ? (constraint.strict ? '>=' : '>') : '=='} 0)`);
         w(indent + `    return At(${failure(ruleName, '""')}, ${path}, i);`);
         if (!sorted) w('    }');
         w('}');
@@ -336,19 +330,11 @@ export function emitCs(ir) {
     return lines.join('\n');
   }
 
-  const sized = new Set();
-  function includeSize(m) {
-    if (sized.has(m)) return;
-    sized.add(m);
-    for (const f of m.fields) if (f.typeMessage) includeSize(ir.messages.get(f.typeMessage));
-  }
-  for (const m of messages) if (m.encodedSizeRule) includeSize(m);
-
   function emitSize(m) {
     const lines = [`    private static long KnownEncodedSize(${csType(m.name)} m)`, '    {', '        long total = 0;'];
     for (const f of m.fields) {
       const { value, present } = access(m, f.name);
-      const tag = Math.ceil(Math.log2(f.number * 8 + 3) / 7);
+      const tag = f.tagSize;
       const size = (expr) => {
         if (f.kind === 'message') return `LengthDelimitedSize(${tag}, KnownEncodedSize(${expr}))`;
         if (f.type === 'string') return `LengthDelimitedSize(${tag}, Utf8Length(${expr}))`;
@@ -377,9 +363,6 @@ export function emitCs(ir) {
   }
 
   const stream = messages.find((m) => m.stream);
-  for (const attachment of stream?.stream.payload.attachments ?? []) {
-    includeSize(ir.messages.get(access(ir.messages.get(attachment.type), attachment.metadata).field.typeMessage));
-  }
   const relocation = stream ? emitCsRelocation(ir, stream, { access, csType, property, compareKeys, numericTypes }) : '';
   const constants = (name, values) => `    public static class ${name}
     {
@@ -493,7 +476,7 @@ ${durableRows.join('\n')}
         tagSize + VarintSize((ulong)length) + length;
 
     // Size only known protobuf fields. CalculateSize also includes retained unknown fields.
-${[...sized].map(emitSize).join('\n\n')}
+${ir.sizedMessages.map(emitSize).join('\n\n')}
 
     private enum FramePolicy { Forbidden, Optional, Required }
 
@@ -504,9 +487,8 @@ ${[...sized].map(emitSize).join('\n\n')}
             || (c.FrameCount == 1 && policy == FramePolicy.Required)
             || ((c.FrameCount == 2) != hasDescriptor))
             return new ValidationError(${quote(ir.frameRule)}, field);
-        const long maxSafeInteger = 9007199254740991;
         if (c.FrameCount == 2 && (c.PayloadBytes is null or < 0 || c.PayloadBytes > BOUNDS.${ir.framePayloadLimit}
-            || (c.MaxPayloadBytes is long max && (max < 0 || max > maxSafeInteger || c.PayloadBytes > max))))
+            || (c.MaxPayloadBytes is long max && (max < 0 || max > BOUNDS.maxSafeContextInteger || c.PayloadBytes > max))))
             return new ValidationError(${quote(ir.frameSizeRule)}, "payloadBytes");
         return null;
     }
