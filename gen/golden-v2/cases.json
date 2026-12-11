@@ -1,0 +1,6731 @@
+{
+ "note": "Input for protobuf golden generation. Files define conformance cases, inventory classifies legacy golden files, and operationCases maps legacy codec boundary cases.",
+ "files": [
+  {
+   "out": "actor-create-v2",
+   "legacy": "actor-create-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 49 actor_create); no payload frame",
+   "cases": [
+    {
+     "id": "actorCreate",
+     "legacy": "canonical.actorCreate",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     }
+    },
+    {
+     "id": "zeroOperationId",
+     "legacy": "malformed.zeroOperationId",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "0",
+        "low": "0"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreate.operation",
+     "rule": "not-both-zero"
+    },
+    {
+     "id": "truncatedDeadline",
+     "legacy": "malformed.truncatedDeadline",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "trailingByte",
+     "legacy": "malformed.trailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "user-spot-create-v2",
+   "legacy": "user-spot-create-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 47 user_spot_create); no payload frame",
+   "cases": [
+    {
+     "id": "userSpotCreate",
+     "legacy": "canonical.userSpotCreate",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     }
+    },
+    {
+     "id": "zeroCorrelation",
+     "legacy": "malformed.zeroCorrelation",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "UserSpotCreate.correlation",
+     "note": "zero is omitted from protobuf bytes (proto3 implicit presence)",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "truncatedDeadline",
+     "legacy": "malformed.truncatedDeadline",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "trailingByte",
+     "legacy": "malformed.trailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "reservation": {
+        "reservation_id": "reserve-1",
+        "expected_store_version": "store-v1",
+        "object_generation": "5",
+        "authority_owner_generation": "6",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "target_owner_id": "owner-a",
+        "target_owner_lease_generation": "8",
+        "pending_capacity_delta": 9
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "user-spot-close-v2",
+   "legacy": "user-spot-close-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 48 user_spot_close); no payload frame",
+   "cases": [
+    {
+     "id": "userSpotClose",
+     "legacy": "canonical.userSpotClose",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_close": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "target": {
+        "spot_id": "spot-a",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "expected_authority_owner_generation": "6",
+        "expected_store_version": "store-v1"
+       },
+       "deadline_unix_ms": "10"
+      }
+     }
+    },
+    {
+     "id": "shortTargetBodyLength",
+     "legacy": "malformed.shortTargetBodyLength",
+     "disposition": "dropped",
+     "reason": "the u16 fence body length no longer exists (protobuf message length is parsed by the runtime)"
+    },
+    {
+     "id": "zeroTargetNodeGeneration",
+     "legacy": "malformed.zeroTargetNodeGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_close": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "target": {
+        "spot_id": "spot-a",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "expected_authority_owner_generation": "6",
+        "expected_store_version": "store-v1"
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "UserSpotCloseFenceV1.target_node_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "trailingByte",
+     "legacy": "malformed.trailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_close": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "target": {
+        "spot_id": "spot-a",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "7",
+        "expected_authority_owner_generation": "6",
+        "expected_store_version": "store-v1"
+       },
+       "deadline_unix_ms": "10"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "actor-join-request-v2",
+   "legacy": "actor-join-request-v1",
+   "encoding": "framesHex = [head frame ServiceRecord protobuf (field 28 actor_join), optional raw payload frame]",
+   "cases": [
+    {
+     "id": "no-payload",
+     "legacy": "valid.no-payload",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "actor_object_generation": "2",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       }
+      }
+     }
+    },
+    {
+     "id": "json-payload",
+     "legacy": "valid.json-payload",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "actor_object_generation": "2",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       },
+       "payload_descriptor": {
+        "packet_name": "actor.join",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b226e616d65223a22416461227d"
+     }
+    },
+    {
+     "id": "non-json-payload",
+     "legacy": "valid.non-json-payload",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "actor_object_generation": "2",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       },
+       "payload_descriptor": {
+        "packet_name": "join.bin",
+        "content_type": "application/x-zlink-test"
+       }
+      }
+     },
+     "payload": {
+      "hex": "00ff10"
+     }
+    },
+    {
+     "id": "descriptorWithoutPayloadFrame",
+     "legacy": "invalid.truncated-envelope",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "actor_object_generation": "2",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       },
+       "payload_descriptor": {
+        "packet_name": "actor.join",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame",
+     "damage": {
+      "dropPayloadFrame": true
+     },
+     "payload": {
+      "hex": "7b226e616d65223a22416461227d"
+     },
+     "note": "replaces the removed payload envelope length check: descriptor present without a payload frame"
+    },
+    {
+     "id": "payloadFrameWithoutDescriptor",
+     "legacy": "invalid.extra-frame",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "actor_object_generation": "2",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame",
+     "payload": {
+      "hex": "00"
+     },
+     "note": "replaces extra-frame: a payload frame arrives although the head has no payload_descriptor"
+    },
+    {
+     "id": "malformed-fence",
+     "legacy": "invalid.malformed-fence",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_join": {
+       "correlation": "1",
+       "actor": {
+        "actor_id": "actor",
+        "target_node_rid": {
+         "hex": "0102"
+        },
+        "target_node_generation": "3",
+        "expected_authority_owner_generation": "4",
+        "expected_owner_lease_generation": "5"
+       },
+       "entry": true,
+       "target_spot": {
+        "spot_id": "spot",
+        "spot_object_generation": "6",
+        "target_node_rid": {
+         "hex": "0708"
+        },
+        "target_node_generation": "9",
+        "expected_authority_owner_generation": "10",
+        "expected_owner_lease_generation": "11"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorRouteFence.actor_object_generation",
+     "rule": "nonzero-u64"
+    }
+   ]
+  },
+  {
+   "out": "actor-join-reply-v2",
+   "legacy": "actor-join-reply-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 20 reply, tail case_2 join); no payload frame",
+   "cases": [
+    {
+     "id": "actorJoinAcceptedTypical",
+     "legacy": "canonical.actorJoinAcceptedTypical",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-1",
+           "spot_object_generation": "3",
+           "membership_epoch": "5",
+           "receive_chunk_limit_bytes": 32768
+          }
+         }
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedAtRelocationChunkLimitBound",
+     "legacy": "canonical.actorJoinAcceptedAtRelocationChunkLimitBound",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "9223372036854775807",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-max",
+           "spot_object_generation": "9223372036854775807",
+           "membership_epoch": "9223372036854775807",
+           "receive_chunk_limit_bytes": 67108864
+          }
+         }
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedNotAdvertised",
+     "legacy": "canonical.actorJoinAcceptedNotAdvertised",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "7",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-7",
+           "spot_object_generation": "1",
+           "membership_epoch": "1"
+          }
+         }
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "required",
+     "field": "ActorJoinReplyTail.Case1.receive_chunk_limit_bytes"
+    },
+    {
+     "id": "actorJoinRejectedWithSpot",
+     "legacy": "canonical.actorJoinRejectedWithSpot",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "8",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_2": {
+           "spot": {
+            "spot_id": "spot-2",
+            "spot_object_generation": "7"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinRejectedWithoutSpot",
+     "legacy": "canonical.actorJoinRejectedWithoutSpot",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "9",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_2": {}
+         }
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedTruncatedReceiveChunkLimit",
+     "legacy": "malformed.actorJoinAcceptedTruncatedReceiveChunkLimit",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-1",
+           "spot_object_generation": "3",
+           "membership_epoch": "5",
+           "receive_chunk_limit_bytes": 32768
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedZeroMembershipEpoch",
+     "legacy": "malformed.actorJoinAcceptedZeroMembershipEpoch",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-1",
+           "spot_object_generation": "3",
+           "receive_chunk_limit_bytes": 32768
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorJoinReplyTail.Case1.membership_epoch",
+     "rule": "nonzero-u64",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinInvalidJoinResultDiscriminant",
+     "legacy": "malformed.actorJoinInvalidJoinResultDiscriminant",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {}
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorJoinReplyTail.selected_case",
+     "note": "the wire discriminant is now the oneof case; no case set = invalid discriminant",
+     "rule": "actor-join-reply-tail",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedReceiveChunkLimitExceedsBound",
+     "legacy": "malformed.actorJoinAcceptedReceiveChunkLimitExceedsBound",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-1",
+           "spot_object_generation": "3",
+           "membership_epoch": "5",
+           "receive_chunk_limit_bytes": 67108865
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "relocation-chunk-limit",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedTrailingByte",
+     "legacy": "malformed.actorJoinAcceptedTrailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "case_2": {
+         "join": {
+          "case_1": {
+           "spot_id": "spot-1",
+           "spot_object_generation": "3",
+           "membership_epoch": "5",
+           "receive_chunk_limit_bytes": 32768
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+      }
+     }
+    },
+    {
+     "id": "actorJoinAcceptedForbiddenFlag",
+     "legacy": "malformed.actorJoinAcceptedForbiddenFlag",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "actorJoinAcceptedBodyLengthTooLarge",
+     "legacy": "malformed.actorJoinAcceptedBodyLengthTooLarge",
+     "disposition": "dropped",
+     "reason": "u16 selected-case body length no longer exists"
+    }
+   ]
+  },
+  {
+   "out": "bound-session-close-v2",
+   "legacy": "bound-session-close-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 54 bound_session_close); no payload frame",
+   "cases": [
+    {
+     "id": "boundSessionClose",
+     "legacy": "canonical.hex",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_close": {
+       "correlation": "1",
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {
+         "hex": "00ff01"
+        },
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {
+         "hex": "01fe02"
+        },
+        "retired_binding_generation": "5"
+       }
+      }
+     }
+    },
+    {
+     "id": "zero-correlation",
+     "legacy": "malformed.zero-correlation",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_close": {
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {
+         "hex": "00ff01"
+        },
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {
+         "hex": "01fe02"
+        },
+        "retired_binding_generation": "5"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionClose.correlation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "zero-binding-generation",
+     "legacy": "malformed.zero-binding-generation",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_close": {
+       "correlation": "1",
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {
+         "hex": "00ff01"
+        },
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {
+         "hex": "01fe02"
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "RetiredBoundSessionRouteFence.retired_binding_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "unknown-flag",
+     "legacy": "malformed.unknown-flag",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "truncated",
+     "legacy": "malformed.truncated",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_close": {
+       "correlation": "1",
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {
+         "hex": "00ff01"
+        },
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {
+         "hex": "01fe02"
+        },
+        "retired_binding_generation": "5"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "trailing-byte",
+     "legacy": "malformed.trailing-byte",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_close": {
+       "correlation": "1",
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {
+         "hex": "00ff01"
+        },
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {
+         "hex": "01fe02"
+        },
+        "retired_binding_generation": "5"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "bound-session-replaced-v2",
+   "legacy": "bound-session-replaced-v1",
+   "encoding": "head frame = ServiceRecord protobuf (field 51 bound_session_replaced); no payload frame",
+   "passthrough": {
+    "receiverFenceCases": [
+     {
+      "name": "exactCurrentLifecycle",
+      "sessionOwnerNodeGeneration": "5",
+      "result": "apply"
+     },
+     {
+      "name": "preRestartLifecycle",
+      "sessionOwnerNodeGeneration": "4",
+      "result": "ignore-stale"
+     }
+    ]
+   },
+   "cases": [
+    {
+     "id": "boundSessionReplaced",
+     "legacy": "canonical",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_replaced": {
+       "actor_authority": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "actor-owner"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "retired_session": {
+        "session_owner_node_rid": {
+         "utf8": "session-owner"
+        },
+        "session_owner_node_generation": "5",
+        "session_owner_id": "session-runtime",
+        "session_owner_lease_generation": "6",
+        "session_rid": {
+         "utf8": "session-a"
+        },
+        "retired_binding_generation": "7"
+       }
+      }
+     }
+    },
+    {
+     "id": "zeroSessionOwnerNodeGeneration",
+     "legacy": "malformed.zeroSessionOwnerNodeGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_replaced": {
+       "actor_authority": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "actor-owner"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "retired_session": {
+        "session_owner_node_rid": {
+         "utf8": "session-owner"
+        },
+        "session_owner_id": "session-runtime",
+        "session_owner_lease_generation": "6",
+        "session_rid": {
+         "utf8": "session-a"
+        },
+        "retired_binding_generation": "7"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "RetiredBoundSessionRouteFence.session_owner_node_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "zeroRetiredBindingGeneration",
+     "legacy": "malformed.zeroRetiredBindingGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_replaced": {
+       "actor_authority": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "actor-owner"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "retired_session": {
+        "session_owner_node_rid": {
+         "utf8": "session-owner"
+        },
+        "session_owner_node_generation": "5",
+        "session_owner_id": "session-runtime",
+        "session_owner_lease_generation": "6",
+        "session_rid": {
+         "utf8": "session-a"
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "RetiredBoundSessionRouteFence.retired_binding_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "truncatedRetiredBindingGeneration",
+     "legacy": "malformed.truncatedRetiredBindingGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_replaced": {
+       "actor_authority": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "actor-owner"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "retired_session": {
+        "session_owner_node_rid": {
+         "utf8": "session-owner"
+        },
+        "session_owner_node_generation": "5",
+        "session_owner_id": "session-runtime",
+        "session_owner_lease_generation": "6",
+        "session_rid": {
+         "utf8": "session-a"
+        },
+        "retired_binding_generation": "7"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "trailingByte",
+     "legacy": "malformed.trailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_replaced": {
+       "actor_authority": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "actor-owner"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "retired_session": {
+        "session_owner_node_rid": {
+         "utf8": "session-owner"
+        },
+        "session_owner_node_generation": "5",
+        "session_owner_id": "session-runtime",
+        "session_owner_lease_generation": "6",
+        "session_rid": {
+         "utf8": "session-a"
+        },
+        "retired_binding_generation": "7"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "bound-session-send-v2",
+   "legacy": "bound-session-send-v1",
+   "encoding": "framesHex = [head frame ServiceRecord protobuf (field 36 bound_session_send), payload frame]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",
+   "cases": [
+    {
+     "id": "reliable",
+     "legacy": "canonical.reliable",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "expected_binding_generation": "5",
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "unreliableChannel0",
+     "legacy": "canonical.unreliableChannel0",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "expected_binding_generation": "5",
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "channel": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "unreliableChannel255",
+     "legacy": "canonical.unreliableChannel255",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "expected_binding_generation": "5",
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "channel": 255
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "unknownFlagBit",
+     "legacy": "malformed.unknownFlagBit",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=0x20) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "unknownFlagBitWithUnreliable",
+     "legacy": "malformed.unknownFlagBitWithUnreliable",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=0x30) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "metadataFlagBit",
+     "legacy": "malformed.metadataFlagBit",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=0x01 metadata) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags; metadata is not a field of BoundSessionSend"
+    },
+    {
+     "id": "unreliableMissingChannel",
+     "legacy": "malformed.unreliableMissingChannel",
+     "payload": {
+      "hex": "7b7d"
+     },
+     "disposition": "dropped",
+     "reason": "the unreliable flag was removed; channel presence now carries the distinction, so a missing channel is the reliable form"
+    },
+    {
+     "id": "reliableTrailingByte",
+     "legacy": "malformed.reliableTrailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "expected_binding_generation": "5",
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "unreliableTwoExtraBytes",
+     "legacy": "malformed.unreliableTwoExtraBytes",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "expected_binding_generation": "5",
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "channel": 0
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "0708"
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "zeroExpectedBindingGeneration",
+     "legacy": "malformed.zeroExpectedBindingGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_send": {
+       "actor": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "3",
+        "expected_owner_lease_generation": "4"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionSend.expected_binding_generation",
+     "rule": "nonzero-u64"
+    }
+   ]
+  },
+  {
+   "out": "relocation-control-v2",
+   "legacy": "relocation-control-v1",
+   "encoding": "head frame = ServiceRecord protobuf (commands 30/53/31/34/40/52); command 31 carries an extra raw payload frame",
+   "cases": [
+    {
+     "id": "relocationReady",
+     "legacy": "canonical.relocationReady",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_ready": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "target": {
+        "target_node_rid": {
+         "utf8": "node-b"
+        },
+        "target_node_generation": "12",
+        "target_owner_id": "target-owner",
+        "target_owner_lease_generation": "8"
+       },
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "sender_role": "RELOCATION_ROLE_TARGET"
+      }
+     }
+    },
+    {
+     "id": "relocationFailed",
+     "legacy": "canonical.relocationFailed",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_failed": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "target": {
+        "target_node_rid": {
+         "utf8": "node-b"
+        },
+        "target_node_generation": "12",
+        "target_owner_id": "target-owner",
+        "target_owner_lease_generation": "8"
+       },
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "sender_role": "RELOCATION_ROLE_TARGET",
+       "failure_code": "FRAMEWORK_ERROR_CODE_RELOCATION_DATA_LOST"
+      }
+     }
+    },
+    {
+     "id": "relocationDataPostCaptureIngress",
+     "legacy": "canonical.relocationDataPostCaptureIngress",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "42"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "99"
+         }
+        },
+        "body": {
+         "case_6": {
+          "target_spot": {
+           "spot_id": "room",
+           "spot_object_generation": "1",
+           "target_node_rid": {
+            "utf8": "m"
+           },
+           "target_node_generation": "2",
+           "expected_authority_owner_generation": "7",
+           "expected_owner_lease_generation": "1"
+          },
+          "payload_descriptor": {
+           "packet_name": "ChatRequest",
+           "content_type": "application/json"
+          }
+         }
+        }
+       }
+      }
+     },
+     "payload": {
+      "utf8": "{\"id\":1}"
+     },
+     "note": "The application payload is the second frame, described by the frozen record."
+    },
+    {
+     "id": "relocationDataSecondBoundaryRecord",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "43"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "100"
+         }
+        },
+        "body": {
+         "case_6": {
+          "target_spot": {
+           "spot_id": "room",
+           "spot_object_generation": "1",
+           "target_node_rid": {
+            "utf8": "m"
+           },
+           "target_node_generation": "2",
+           "expected_authority_owner_generation": "7",
+           "expected_owner_lease_generation": "1"
+          },
+          "payload_descriptor": {
+           "packet_name": "ChatRequest",
+           "content_type": "application/json"
+          }
+         }
+        }
+       }
+      }
+     },
+     "payload": {
+      "utf8": "{\"id\":2}"
+     },
+     "note": "The application payload is the second frame, described by the frozen record."
+    },
+    {
+     "id": "relocationCutover",
+     "legacy": "canonical.relocationCutover",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_cutover": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       }
+      }
+     },
+     "boundaryChecksumCases": [
+      "relocation-control-v2/relocationDataPostCaptureIngress",
+      "relocation-control-v2/relocationDataSecondBoundaryRecord"
+     ]
+    },
+    {
+     "id": "relocationPrepareRestore",
+     "legacy": "canonical.relocationPrepareRestore",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_prepare": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "target": {
+        "target_node_rid": {
+         "utf8": "node-b"
+        },
+        "target_node_generation": "12",
+        "target_owner_id": "target-owner",
+        "target_owner_lease_generation": "8"
+       },
+       "initiator_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "source_node_rid": {
+        "utf8": "node-a"
+       },
+       "source_node_generation": "11",
+       "payload_total_length": "24",
+       "payload_chunk_count": 2,
+       "payload_checksum_crc32c": "700221333",
+       "application_version": "1",
+       "deadline_unix_ms": "1700000000000"
+      }
+     }
+    },
+    {
+     "id": "relocationStateChunk",
+     "legacy": "canonical.relocationStateChunk",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_state": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "chunk_ordinal": 0,
+       "chunk_data": {
+        "hex": "000102030405060708090a0b0c0d0e0f"
+       }
+      }
+     }
+    },
+    {
+     "id": "relocationStateFinalChunk",
+     "legacy": "canonical.relocationStateFinalChunk",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_state": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "chunk_ordinal": 1,
+       "chunk_data": {
+        "hex": "1011121314151617"
+       }
+      }
+     }
+    },
+    {
+     "id": "relocationStateZeroTargetAttemptGeneration",
+     "legacy": "malformed.relocationStateZeroTargetAttemptGeneration",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_state": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "chunk_ordinal": 0,
+       "chunk_data": {
+        "hex": "000102030405060708090a0b0c0d0e0f"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "RelocationState.target_attempt_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "relocationStateTruncatedChunkData",
+     "legacy": "malformed.relocationStateTruncatedChunkData",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_state": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "chunk_ordinal": 0,
+       "chunk_data": {
+        "hex": "000102030405060708090a0b0c0d0e0f"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "relocationStateTrailingByte",
+     "legacy": "malformed.relocationStateTrailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_state": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "chunk_ordinal": 0,
+       "chunk_data": {
+        "hex": "000102030405060708090a0b0c0d0e0f"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    },
+    {
+     "id": "relocationDataDescriptorWithoutFrame",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "42"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "99"
+         }
+        },
+        "body": {
+         "case_6": {
+          "target_spot": {
+           "spot_id": "room",
+           "spot_object_generation": "1",
+           "target_node_rid": {
+            "utf8": "m"
+           },
+           "target_node_generation": "2",
+           "expected_authority_owner_generation": "7",
+           "expected_owner_lease_generation": "1"
+          },
+          "payload_descriptor": {
+           "packet_name": "ChatRequest",
+           "content_type": "application/json"
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame"
+    },
+    {
+     "id": "relocationDataFrameWithoutDescriptor",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "42"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "body": {
+         "case_11": {
+          "terminal_result": "REQUEST_TERMINAL_RESULT_TIMED_OUT"
+         }
+        },
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "99"
+         }
+        }
+       }
+      }
+     },
+     "payload": {
+      "utf8": "{\"id\":1}"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame"
+    },
+    {
+     "id": "relocationPrepareWithFrame",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_prepare": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "target": {
+        "target_node_rid": {
+         "utf8": "node-b"
+        },
+        "target_node_generation": "12",
+        "target_owner_id": "target-owner",
+        "target_owner_lease_generation": "8"
+       },
+       "initiator_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "source_node_rid": {
+        "utf8": "node-a"
+       },
+       "source_node_generation": "11",
+       "payload_total_length": "24",
+       "payload_chunk_count": 2,
+       "payload_checksum_crc32c": "700221333",
+       "application_version": "1",
+       "deadline_unix_ms": "1700000000000"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame",
+     "payload": {
+      "hex": "01"
+     }
+    },
+    {
+     "id": "relocationDataWithoutDescriptorOrFrame",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "42"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "body": {
+         "case_11": {
+          "terminal_result": "REQUEST_TERMINAL_RESULT_TIMED_OUT"
+         }
+        },
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "99"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "relocationDataEmptyPayloadFrame",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_data": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "n"
+          },
+          "source_node_generation": "1",
+          "source_owner_id": "request-source",
+          "source_owner_lease_generation": "6"
+         }
+        },
+        "operation_id": {
+         "high": "0",
+         "low": "42"
+        },
+        "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+        "reply_route": {
+         "case_3": {
+          "reply_route_id": "99"
+         }
+        },
+        "body": {
+         "case_6": {
+          "target_spot": {
+           "spot_id": "room",
+           "spot_object_generation": "1",
+           "target_node_rid": {
+            "utf8": "m"
+           },
+           "target_node_generation": "2",
+           "expected_authority_owner_generation": "7",
+           "expected_owner_lease_generation": "1"
+          },
+          "payload_descriptor": {
+           "packet_name": "ChatRequest",
+           "content_type": "application/json"
+          }
+         }
+        }
+       }
+      }
+     },
+     "payload": {
+      "hex": ""
+     },
+     "note": "The application payload is the second frame, described by the frozen record."
+    }
+   ]
+  },
+  {
+   "out": "canonical-wire-regressions-v2",
+   "legacy": "canonical-wire-regressions-v1",
+   "cases": [
+    {
+     "id": "A.relocationPrepareApplicationVersion8",
+     "legacy": "A",
+     "message": "ServiceRecord",
+     "value": {
+      "relocation_prepare": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "target_attempt_generation": "6",
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "target": {
+        "target_node_rid": {
+         "utf8": "node-b"
+        },
+        "target_node_generation": "12",
+        "target_owner_id": "target-owner",
+        "target_owner_lease_generation": "8"
+       },
+       "initiator_role": "RELOCATION_ROLE_SOURCE",
+       "object": {
+        "case_2": {
+         "spot_id": "spot-1",
+         "spot_object_generation": "9",
+         "expected_authority_owner_generation": "10"
+        }
+       },
+       "source_node_rid": {
+        "utf8": "node-a"
+       },
+       "source_node_generation": "11",
+       "payload_total_length": "24",
+       "payload_chunk_count": 2,
+       "payload_checksum_crc32c": "700221333",
+       "application_version": "8",
+       "deadline_unix_ms": "1700000000000"
+      }
+     },
+     "note": "legacy: sourceApplicationVersion 7 -> targetApplicationVersion 8; the prepare record carries the target version, re-encode is byte-identical"
+    },
+    {
+     "id": "B.records.preparing",
+     "legacy": "B.records[0]",
+     "kind": "passthrough",
+     "value": {
+      "phase": "preparing",
+      "payloadHex": "010000007100000000000000010000000000000002000000000000000200000000000000000006726f6f742f31f130f21e01730000000000000003016f000000000000000400000000000000000000000000000000000001630000000000000007017100000000000000080001000000000000000900"
+     }
+    },
+    {
+     "id": "B.records.captured",
+     "legacy": "B.records[1]",
+     "kind": "passthrough",
+     "value": {
+      "phase": "captured",
+      "payloadHex": "010000007100000000000000010000000000000002000000000000000200000000000000000006726f6f742f31f130f21e01730000000000000003016f000000000000000400000000000000000000000000000000000001630000000000000007017100000000000000080002000000000000000900"
+     }
+    },
+    {
+     "id": "E.aggregateStorage",
+     "legacy": "E",
+     "kind": "passthrough",
+     "value": {
+      "input": {
+       "authorityKey": "zla1:s:11:golden-spot",
+       "expectedStoreVersion": "1",
+       "authorityPayloadHex": "5b5d",
+       "membershipMutationHex": "5b5d",
+       "ownerTransition": "preserve"
+      },
+      "expected": {
+       "pageJcsHex": "7b226368696c6472656e223a5b5d2c22656e7472696573223a5b7b22617574686f726974794b6579223a227a6c61313a733a31313a676f6c64656e2d73706f74222c22617574686f726974795061796c6f6164536861323536223a2234663533636461313863326261613063303335346262356639613365636265356564313261623464386531316261383733633266313131363132303262393435222c22657870656374656453746f726556657273696f6e223a2231222c22696e646578223a302c226d656d626572736869704d75746174696f6e536861323536223a2234663533636461313863326261613063303335346262356639613365636265356564313261623464386531316261383733633266313131363132303262393435222c226f776e65725472616e736974696f6e223a227072657365727665227d5d2c22656e747279436f756e74223a312c22696e646578223a302c226c6576656c223a302c227374617274496e646578223a307d",
+       "pageSha256": "4871476499be2174012e2f642678160db609a79478280f50aeee9df63975e28d",
+       "rootDigestInputJcsHex": "7b22746f704c6576656c223a302c22746f705061676573223a5b7b22656e747279436f756e74223a312c22696e646578223a302c226c6576656c223a302c22736861323536223a2234383731343736343939626532313734303132653266363432363738313630646236303961373934373832383066353061656565396466363339373565323864222c227374617274496e646578223a307d5d2c22746f74616c436f756e74223a317d",
+       "rootJcsHex": "7b22646967657374536861323536223a2233666365653239376233656566306665353864376330316463363562333966316339336565373763666234346162363363373635333139313730626633383566222c22746f704c6576656c223a302c22746f705061676573223a5b7b22656e747279436f756e74223a312c22696e646578223a302c226c6576656c223a302c22736861323536223a2234383731343736343939626532313734303132653266363432363738313630646236303961373934373832383066353061656565396466363339373565323864222c227374617274496e646578223a307d5d2c22746f74616c436f756e74223a317d",
+       "digestSha256": "3fcee297b3eef0fe58d7c01dc65b39f1c93ee77cfb44ab63c765319170bf385f",
+       "sourceInventorySha256": "3fcee297b3eef0fe58d7c01dc65b39f1c93ee77cfb44ab63c765319170bf385f"
+      }
+     }
+    },
+    {
+     "kind": "boundary-checksum",
+     "id": "H.boundaryChecksum",
+     "legacy": "H.expected.boundaryChecksumCrc32c",
+     "relayCases": [
+      "relocation-control-v2/relocationDataPostCaptureIngress",
+      "relocation-control-v2/relocationDataSecondBoundaryRecord"
+     ],
+     "input": "records"
+    },
+    {
+     "kind": "boundary-checksum",
+     "id": "H.reorderedRecords",
+     "legacy": "H.rejected.reorderedChecksumCrc32c",
+     "expect": "reject",
+     "rule": "checksum-order",
+     "relayCases": [
+      "relocation-control-v2/relocationDataPostCaptureIngress",
+      "relocation-control-v2/relocationDataSecondBoundaryRecord"
+     ],
+     "input": "reordered"
+    },
+    {
+     "kind": "boundary-checksum",
+     "id": "H.framedInput",
+     "legacy": "H.rejected.framedChecksumInputHex",
+     "expect": "reject",
+     "relayCases": [
+      "relocation-control-v2/relocationDataPostCaptureIngress",
+      "relocation-control-v2/relocationDataSecondBoundaryRecord"
+     ],
+     "input": "framed",
+     "rule": "checksum-framing"
+    }
+   ]
+  },
+  {
+   "out": "reply-relay-v2",
+   "legacy": "reply-relay-v1",
+   "encoding": "head frame = ServiceRecord protobuf (commands 33 reply_relay / 46 reply_relay_ack)",
+   "cases": [
+    {
+     "id": "maintenanceReplyRelay",
+     "legacy": "canonical[0]",
+     "message": "ServiceRecord",
+     "value": {
+      "reply_relay": {
+       "operation": {
+        "high": "1",
+        "low": "2"
+       },
+       "reply_route_id": "3",
+       "context": {
+        "case_2": {
+         "relocation": {
+          "high": "4",
+          "low": "5"
+         },
+         "target_attempt_generation": "6",
+         "coordinator": {
+          "coordinator_owner_id": "coordinator",
+          "coordinator_lease_generation": "7",
+          "coordinator_node_rid": {
+           "utf8": "node-a"
+          },
+          "coordinator_node_generation": "11",
+          "expected_authority_store_version": "store-3"
+         },
+         "participant_id": "8",
+         "sequence": "9"
+        }
+       },
+       "terminal_result": "REQUEST_TERMINAL_RESULT_TIMED_OUT"
+      }
+     },
+     "note": "payload frame optional; none in this case"
+    },
+    {
+     "id": "replyRelayAlreadyTerminalAck",
+     "legacy": "canonical[1]",
+     "message": "ServiceRecord",
+     "value": {
+      "reply_relay_ack": {
+       "relocation": {
+        "high": "4",
+        "low": "5"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "7",
+        "coordinator_node_rid": {
+         "utf8": "node-a"
+        },
+        "coordinator_node_generation": "11",
+        "expected_authority_store_version": "store-3"
+       },
+       "operation": {
+        "high": "1",
+        "low": "2"
+       },
+       "reply_route_id": "3",
+       "request_source": {
+        "source_owner_id": "source",
+        "source_owner_lease_generation": "13",
+        "source_node_rid": {
+         "utf8": "node-s"
+        },
+        "source_node_generation": "17"
+       },
+       "status": "REPLY_RELAY_ACK_STATUS_ALREADY_TERMINAL"
+      }
+     }
+    },
+    {
+     "id": "maintenanceReplyRelayMissingFailureCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply_relay": {
+       "operation": {
+        "high": "1",
+        "low": "2"
+       },
+       "reply_route_id": "3",
+       "context": {
+        "case_2": {
+         "relocation": {
+          "high": "4",
+          "low": "5"
+         },
+         "target_attempt_generation": "6",
+         "coordinator": {
+          "coordinator_owner_id": "coordinator",
+          "coordinator_lease_generation": "7",
+          "coordinator_node_rid": {
+           "utf8": "node-a"
+          },
+          "coordinator_node_generation": "11",
+          "expected_authority_store_version": "store-3"
+         },
+         "participant_id": "8",
+         "sequence": "9"
+        }
+       },
+       "terminal_result": "REQUEST_TERMINAL_RESULT_INTERNAL_ERROR"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "terminal-failure-integrity"
+    }
+   ]
+  },
+  {
+   "out": "session-relocation-barrier-v2",
+   "legacy": "session-relocation-barrier-v1",
+   "encoding": "head frame = ServiceRecord protobuf (commands 42/43/44)",
+   "passthrough": {
+    "identity": {
+     "relocationHigh": "7",
+     "relocationLow": "9",
+     "coordinatorOwnerId": "coordinator",
+     "coordinatorLeaseGeneration": "3",
+     "coordinatorNodeRid": "source",
+     "coordinatorNodeGeneration": "2",
+     "expectedAuthorityStoreVersion": "store-v17",
+     "actorId": "actor-1",
+     "objectGeneration": "5",
+     "sourceNodeRid": "source",
+     "sourceNodeGeneration": "2",
+     "sourceAuthorityOwnerGeneration": "11",
+     "sourceOwnerLeaseGeneration": "13",
+     "targetNodeRid": "target",
+     "targetNodeGeneration": "4",
+     "targetOwnerLeaseGeneration": "5",
+     "targetAuthorityOwnerGeneration": "12",
+     "sessionOwnerNodeRid": "source",
+     "sessionOwnerNodeGeneration": "2",
+     "sessionOwnerId": "session-owner",
+     "sessionOwnerLeaseGeneration": "8",
+     "sessionRid": "session",
+     "bindingGeneration": "6"
+    },
+    "receiverCases": [
+     {
+      "name": "identicalSealDuplicate",
+      "first": "sessionRelocationSeal",
+      "retry": "sessionRelocationSeal",
+      "result": "idempotent",
+      "stateTransitions": 1
+     },
+     {
+      "name": "conflictingSealDuplicate",
+      "first": "sessionRelocationSeal",
+      "retryMutation": "sourceAuthorityOwnerGeneration=12",
+      "result": "protocolError",
+      "stateTransitions": 1
+     },
+     {
+      "name": "identicalCommitDuplicate",
+      "first": "sessionRelocationRouteCommit",
+      "retry": "sessionRelocationRouteCommit",
+      "result": "alreadyApplied",
+      "stateTransitions": 1
+     },
+     {
+      "name": "conflictingCommitDuplicate",
+      "first": "sessionRelocationRouteCommit",
+      "retryMutation": "targetAuthorityOwnerGeneration=13",
+      "result": "protocolError",
+      "stateTransitions": 1
+     },
+     {
+      "name": "matchingAbort",
+      "seal": "sessionRelocationSeal",
+      "route": "sessionRelocationRouteAbort",
+      "result": "applied"
+     },
+     {
+      "name": "differentRelocationAbort",
+      "seal": "sessionRelocationSeal",
+      "routeMutation": "relocationLow=10",
+      "result": "stale"
+     }
+    ]
+   },
+   "cases": [
+    {
+     "id": "sessionRelocationSeal",
+     "legacy": "canonical[0]",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_seal": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "target_node_rid": {
+        "utf8": "target"
+       },
+       "target_node_generation": "4"
+      }
+     }
+    },
+    {
+     "id": "sessionRelocationSealed",
+     "legacy": "canonical[1]",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_sealed": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "seal_result": "SESSION_SEAL_RESULT_SEALED"
+      }
+     }
+    },
+    {
+     "id": "sessionRelocationBindingAbsent",
+     "legacy": "canonical[2]",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_sealed": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "seal_result": "SESSION_SEAL_RESULT_BINDING_ABSENT"
+      }
+     }
+    },
+    {
+     "id": "sessionRelocationRouteCommit",
+     "legacy": "canonical[3]",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_route": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "sender_role": "RELOCATION_ROLE_TARGET",
+       "actor_id": "actor-1",
+       "actor_object_generation": "5",
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "route": {
+        "case_1": {
+         "previous_authority_owner_generation": "11",
+         "target_authority_owner_generation": "12",
+         "target_node_rid": {
+          "utf8": "target"
+         },
+         "target_node_generation": "4",
+         "target_owner_lease_generation": "5"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "sessionRelocationRouteAbort",
+     "legacy": "canonical[4]",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_route": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "sender_role": "RELOCATION_ROLE_SOURCE",
+       "actor_id": "actor-1",
+       "actor_object_generation": "5",
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "route": {
+        "case_2": {
+         "current_authority_owner_generation": "11"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "missingSealResult",
+     "legacy": "malformed.missingSealResult",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_sealed": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "SessionRelocationSealed.seal_result",
+     "rule": "session-seal-result"
+    },
+    {
+     "id": "zeroSealResult",
+     "legacy": "malformed.zeroSealResult",
+     "disposition": "dropped",
+     "reason": "protobuf bytes identical to missingSealResult (0 is omitted); covered by that case"
+    },
+    {
+     "id": "unknownSealResult",
+     "legacy": "malformed.unknownSealResult",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_sealed": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "seal_result": 4
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "SessionRelocationSealed.seal_result",
+     "note": "legacy unknown value 3 = enum number 4 (+1 rule)",
+     "rule": "session-seal-result"
+    },
+    {
+     "id": "trailingSealResult",
+     "legacy": "malformed.trailingSealResult",
+     "message": "ServiceRecord",
+     "value": {
+      "session_relocation_sealed": {
+       "relocation": {
+        "high": "7",
+        "low": "9"
+       },
+       "coordinator": {
+        "coordinator_owner_id": "coordinator",
+        "coordinator_lease_generation": "3",
+        "coordinator_node_rid": {
+         "utf8": "source"
+        },
+        "coordinator_node_generation": "2",
+        "expected_authority_store_version": "store-v17"
+       },
+       "actor": {
+        "actor_id": "actor-1",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "source"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "13"
+       },
+       "session_owner_node_rid": {
+        "utf8": "source"
+       },
+       "session_owner_node_generation": "2",
+       "session_owner_id": "session-owner",
+       "session_owner_lease_generation": "8",
+       "session_rid": {
+        "utf8": "session"
+       },
+       "binding_generation": "6",
+       "seal_result": "SESSION_SEAL_RESULT_SEALED"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    }
+   ]
+  },
+  {
+   "out": "service-decoder-fixtures-v2",
+   "legacy": "service-decoder-fixtures-v1",
+   "encoding": "head frame = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
+   "cases": [
+    {
+     "id": "livenessProbe",
+     "legacy": "canonical.livenessProbe",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_probe": {
+       "probe_id": "72623859790382856"
+      }
+     }
+    },
+    {
+     "id": "livenessAck",
+     "legacy": "canonical.livenessAck",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_ack": {
+       "probe_id": "72623859790382856"
+      }
+     },
+     "note": "echoes probe_id of livenessProbe"
+    },
+    {
+     "id": "wrongMagic",
+     "legacy": "malformed.wrongMagic",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (magic ZM) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "unknownCommand",
+     "legacy": "malformed.unknownCommand",
+     "message": "ServiceRecord",
+     "value": {},
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ServiceRecord.command",
+     "note": "legacy command 7 is reserved; an unknown field number is skipped by the parser, leaving no oneof case",
+     "rule": "ServiceRecord"
+    },
+    {
+     "id": "forbiddenFlag",
+     "legacy": "malformed.forbiddenFlag",
+     "disposition": "dropped",
+     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+     "id": "zeroProbeId",
+     "legacy": "malformed.zeroProbeId",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_probe": {}
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "LivenessProbe.probe_id",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "truncatedProbeId",
+     "legacy": "malformed.truncatedProbeId",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_probe": {
+       "probe_id": "72623859790382856"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "truncate": 1
+     }
+    },
+    {
+     "id": "trailingByte",
+     "legacy": "malformed.trailingByte",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_probe": {
+       "probe_id": "72623859790382856"
+      }
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "append": "00"
+     }
+    },
+    {
+     "kind": "enum-table",
+     "id": "frameworkErrorCodes",
+     "legacy": "frameworkErrors.canonical",
+     "enum": "FrameworkErrorCode",
+     "prefix": "FRAMEWORK_ERROR_CODE_",
+     "legacyNames": [
+      [
+       "actorRouteNotFound",
+       1
+      ],
+      [
+       "actorCreateFailed",
+       2
+      ],
+      [
+       "actorAlreadyExists",
+       3
+      ],
+      [
+       "actorTypeMismatch",
+       4
+      ],
+      [
+       "spotCreateFailed",
+       5
+      ],
+      [
+       "spotRouteNotFound",
+       6
+      ],
+      [
+       "spotTypeMismatch",
+       7
+      ],
+      [
+       "actorSessionNotBound",
+       8
+      ],
+      [
+       "handlerNotFound",
+       9
+      ],
+      [
+       "routeHandlerNotFound",
+       10
+      ],
+      [
+       "actorDispatchHandlerNotFound",
+       11
+      ],
+      [
+       "payloadDecodeFailed",
+       12
+      ],
+      [
+       "routeNotConnected",
+       13
+      ],
+      [
+       "requestTargetNotFound",
+       14
+      ],
+      [
+       "requestRejected",
+       15
+      ],
+      [
+       "requestProtocolError",
+       16
+      ],
+      [
+       "requestFailed",
+       17
+      ],
+      [
+       "workerQueueFull",
+       18
+      ],
+      [
+       "workerTimedOut",
+       19
+      ],
+      [
+       "workerFailed",
+       20
+      ],
+      [
+       "actorLocationStale",
+       21
+      ],
+      [
+       "actorCreateRejected",
+       22
+      ],
+      [
+       "spotGenerationStale",
+       33
+      ],
+      [
+       "spotMoving",
+       34
+      ],
+      [
+       "relocationDataLost",
+       35
+      ]
+     ]
+    },
+    {
+     "id": "reservedPublicOnlyFirst",
+     "legacy": "frameworkErrors.malformed.reservedPublicOnlyFirst",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "failure_code": 26
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "Reply.failure_code",
+     "rule": "framework-error-code",
+     "note": "Legacy wire 23. Use unknown protobuf value 26 because 24 now denotes spot moving.",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     }
+    },
+    {
+     "id": "reservedPublicOnlyLast",
+     "legacy": "frameworkErrors.malformed.reservedPublicOnlyLast",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "failure_code": 33
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "Reply.failure_code",
+     "rule": "framework-error-code",
+     "note": "Legacy wire 32. Protobuf value 33 remains unknown.",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     }
+    },
+    {
+     "id": "unknownAfterRelocationDataLost",
+     "legacy": "frameworkErrors.malformed.unknownAfterRelocationDataLost",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "failure_code": 37
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "Reply.failure_code",
+     "rule": "framework-error-code",
+     "note": "Legacy wire 36. Protobuf value 37 remains unknown.",
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     }
+    },
+    {
+     "id": "metadataFrameWithoutEntries",
+     "legacy": "validator.metadata-empty",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "metadata": {
+        "items": []
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "payload": {
+      "hex": "7b7d"
+     },
+     "field": "MetadataFrame.items",
+     "rule": "metadata-entry-total"
+    }
+   ]
+  },
+  {
+   "out": "stateful-message-v2",
+   "legacy": "stateful-message-v1",
+   "encoding": "framesHex = [head frame ServiceRecord protobuf (21/22/24/25/55), payload frame]. source_actor is absent in the migrated legacy cases.",
+   "passthrough": {
+    "values": {
+     "correlation": "1",
+     "operation": {
+      "high": "2",
+      "low": "3"
+     },
+     "messageFollowHopCount": 0,
+     "sourceId": "source",
+     "sourceActorGeneration": "4",
+     "targetId": "target",
+     "targetObjectGeneration": "5",
+     "targetNodeRid": "647374",
+     "targetNodeGeneration": "6",
+     "authorityOwnerGeneration": "7",
+     "ownerLeaseGeneration": "8",
+     "packetName": "Ping",
+     "contentType": "application/json",
+     "payload": "{}",
+     "metadata": {
+      "trace": "abc"
+     }
+    }
+   },
+   "cases": [
+    {
+     "id": "spotSend-plain",
+     "legacy": "valid.spotSend-plain",
+     "message": "ServiceRecord",
+     "value": {
+      "spot_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_spot_id": "source",
+       "target_spot": {
+        "spot_id": "target",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "spotSend-source-metadata",
+     "legacy": "valid.spotSend-source-metadata",
+     "disposition": "dropped",
+     "reason": "SpotSend has no metadata field"
+    },
+    {
+     "id": "spotRequest-plain",
+     "legacy": "valid.spotRequest-plain",
+     "message": "ServiceRecord",
+     "value": {
+      "spot_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_spot_id": "source",
+       "target_spot": {
+        "spot_id": "target",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "spotRequest-source-metadata",
+     "legacy": "valid.spotRequest-source-metadata",
+     "disposition": "dropped",
+     "reason": "SpotRequest has no metadata field"
+    },
+    {
+     "id": "actorSend-plain",
+     "legacy": "valid.actorSend-plain",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "actorSend-source-metadata",
+     "legacy": "valid.actorSend-source-metadata",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "metadata": {
+        "items": [
+         {
+          "key": "trace",
+          "value": "abc"
+         }
+        ]
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "actorRequest-plain",
+     "legacy": "valid.actorRequest-plain",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "actorRequest-source-metadata",
+     "legacy": "valid.actorRequest-source-metadata",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "metadata": {
+        "items": [
+         {
+          "key": "trace",
+          "value": "abc"
+         }
+        ]
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "spotRequest-forbidden-deadline",
+     "legacy": "invalid.spotRequest-forbidden-deadline",
+     "disposition": "dropped",
+     "reason": "legacy field-order layout (a deadline in the spot request slot); the field no longer exists"
+    },
+    {
+     "id": "actorSend-legacy-source-width",
+     "legacy": "invalid.actorSend-legacy-source-width",
+     "disposition": "dropped",
+     "reason": "legacy fixed-width source layout is gone (optional string/uint64 fields)"
+    },
+    {
+     "id": "actorRequest-forbidden-deadline",
+     "legacy": "invalid.actorRequest-forbidden-deadline",
+     "disposition": "dropped",
+     "reason": "same as spotRequest-forbidden-deadline"
+    },
+    {
+     "id": "actorRequest-legacy-source-width",
+     "legacy": "invalid.actorRequest-legacy-source-width",
+     "disposition": "dropped",
+     "reason": "same as actorSend-legacy-source-width"
+    },
+    {
+     "id": "instanceSpotFollowWithoutSourceSpot",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "instance_spot_follow": {
+       "source_node_generation": "13",
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "message_follow_hop_count": "1",
+       "target_spot": {
+        "spot_id": "room",
+        "spot_object_generation": "1",
+        "target_node_rid": {
+         "utf8": "m"
+        },
+        "target_node_generation": "2",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "1"
+       },
+       "payload_descriptor": {
+        "packet_name": "Follow",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "utf8": "{}"
+     },
+     "note": "Command 55 has no operation identity or reply route. A node-origin send omits source_spot_id."
+    },
+    {
+     "id": "spotSendMissingMessageFollowHopCount",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "spot_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_spot_id": "source",
+       "target_spot": {
+        "spot_id": "target",
+        "spot_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "required"
+    },
+    {
+     "id": "actorRequestMessageFollowHopCountOverLimit",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 9
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "hop-count-zero-based"
+    }
+   ]
+  },
+  {
+   "out": "zljr-v2",
+   "legacy": "zljr-v1",
+   "cases": [
+    {
+     "id": "nodeFrozenActorJoinRecovery",
+     "legacy": "canonical.nodeFrozenActorJoinRecovery",
+     "message": "RelocationRecordHeader",
+     "value": {
+      "payload_length": {
+       "$ref": "zljr-v2/nodeFrozenActorJoinRecovery#payloadLength"
+      },
+      "saved_work": {
+       "participant_id": "1",
+       "order": "1",
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "src"
+          },
+          "source_node_generation": "13",
+          "source_owner_id": "owner-a",
+          "source_owner_lease_generation": "17"
+         }
+        },
+        "body": {
+         "join_relocation_saved_work": {
+          "relocation": {
+           "high": "4822678189205111",
+           "low": "9843086184167632639"
+          },
+          "handoff_id": {
+           "high": "4822678189205111",
+           "low": "9843086184167632639"
+          },
+          "operation": {
+           "high": "31",
+           "low": "37"
+          },
+          "payload_descriptor": {
+           "packet_name": "__zlink.actor.routed_join.recovery",
+           "content_type": "application/x-zlink-actor-routed-join-recovery-v2"
+          }
+         }
+        }
+       }
+      }
+     },
+     "payloadMessage": {
+      "message": "JoinRelocationSavedWorkPayload",
+      "value": {
+       "metadata": {
+        "actor_id": "actor-a",
+        "actor_type": "sample.Actor",
+        "source_spot_id": "source-spot",
+        "actor_generation": "7",
+        "actor_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "17",
+        "relocation_content_type": "application/vnd.zlink.actor-relocation.snapshot",
+        "request_content_type": "application/json",
+        "reservation_token": "00112233445566778899aabbccddeeff",
+        "reserved_payload_bytes": "83951618",
+        "target_spot_id": "target-spot",
+        "target_node_rid": {
+         "hex": "647374"
+        },
+        "target_node_generation": "19",
+        "target_spot_generation": "23",
+        "target_authority_owner_generation": "12",
+        "target_spot_authority_owner_generation": "29",
+        "coordinator": {
+         "coordinator_owner_id": "owner-a",
+         "coordinator_lease_generation": "17",
+         "coordinator_node_rid": {
+          "hex": "737263"
+         },
+         "coordinator_node_generation": "13",
+         "expected_authority_store_version": "store-v1"
+        },
+        "actor_node_generation": "13"
+       },
+       "request": {
+        "hex": "7b7d"
+       },
+       "reply_content_type": "application/json",
+       "reply": {
+        "hex": "5b5d"
+       }
+      }
+     }
+    }
+   ],
+   "encoding": "RelocationRecordHeader (FrozenRecordBody case 15) plus JoinRelocationSavedWorkPayload in saved-work payload slot; payload is standard protobuf bytes"
+  },
+  {
+   "out": "instance-activation-recovery-v2",
+   "legacy": "instance-activation-recovery-v1",
+   "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body)",
+   "cases": [
+    {
+     "kind": "durable",
+     "id": "instanceActivationRecovery",
+     "legacy": "encodedHex",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     }
+    },
+    {
+     "kind": "durable",
+     "id": "wrongMagic",
+     "legacy": "reject.wrongMagic",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 0,
+       "value": 0
+      }
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "magic"
+    },
+    {
+     "kind": "durable",
+     "id": "formatVersion1",
+     "legacy": "reject.formatVersion1",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 4,
+       "value": 1
+      }
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "formatVersion"
+    },
+    {
+     "kind": "durable",
+     "id": "nonzeroFlags",
+     "legacy": "reject.nonzeroFlags",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 5,
+       "value": 1
+      }
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "flags"
+    },
+    {
+     "kind": "durable",
+     "id": "bodyLengthMismatch",
+     "legacy": "reject.bodyLengthMismatch",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "lengthDelta": 1
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "bodyLength"
+    },
+    {
+     "kind": "durable",
+     "id": "crcMismatch",
+     "legacy": "reject.crcMismatch",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "flipLast": true
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "crc32c"
+    },
+    {
+     "kind": "durable",
+     "id": "trailingByte",
+     "legacy": "reject.trailingByte",
+     "magic": "5a4c4941",
+     "message": "InstanceActivationRecoveryV2",
+     "value": {
+      "target_spot_id": "spot-1",
+      "stable_type": "quest",
+      "target_mesh_name": "main",
+      "target_node_rid": {
+       "utf8": "target"
+      },
+      "target_node_generation": "7",
+      "target_descriptor_version": "descriptor-9",
+      "source_node_rid": {
+       "utf8": "source"
+      },
+      "source_node_generation": "3",
+      "source_spot_id": "entry",
+      "operation_kind": "INSTANCE_OPERATION_KIND_REQUEST",
+      "operation": {
+       "high": "0",
+       "low": "9"
+      },
+      "reply_route": {
+       "reply_route_id": "11"
+      },
+      "deadline_unix_ms": "1700000000000",
+      "metadata": {
+       "items": [
+        {
+         "key": "trace",
+         "value": "abc"
+        }
+       ]
+      },
+      "payload_descriptor": {
+       "packet_name": "quest.start",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "hex": "7b2278223a317d"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "append": "00"
+     },
+     "rule": "durable-instance-activation-recovery-v2",
+     "field": "bodyLength"
+    }
+   ]
+  },
+  {
+   "out": "relocation-envelope-v2",
+   "legacy": "relocation-envelope-v1",
+   "encoding": "protobuf relocation stream: [varint header length][RelocationRecordHeader] + payload_length raw bytes per record; CRC-32C over all stream bytes. Records in legacy vector order: root, application_state x3, saved_work, timer_registration, pending_timer_tick, session_binding. Participant 1 = present empty state (payload_length 0), participant 2 = state `{}`, participant 3 = absent application_state",
+   "passthrough": {
+    "participantAuthorityKeyInventory": [
+     {
+      "authorityKeyUtf8Fixture": "actor:z",
+      "participantId": "1"
+     },
+     {
+      "authorityKeyUtf8Fixture": "actor:é",
+      "participantId": "2"
+     },
+     {
+      "authorityKeyUtf8Fixture": "spot:a",
+      "participantId": "3"
+     }
+    ]
+   },
+   "cases": [
+    {
+     "kind": "relocation-stream",
+     "id": "envelopeStream",
+     "legacy": "logicalHex / decoded",
+     "records": [
+      {
+       "record": {
+        "root": {
+         "relocation": {
+          "high": "0",
+          "low": "9"
+         },
+         "object": {
+          "case_2": {
+           "spot_id": "room",
+           "spot_object_generation": "1",
+           "expected_authority_owner_generation": "7"
+          }
+         },
+         "application_version": "1"
+        }
+       }
+      },
+      {
+       "record": {
+        "application_state": {
+         "participant_id": "1",
+         "application_state": {}
+        }
+       }
+      },
+      {
+       "record": {
+        "application_state": {
+         "participant_id": "2",
+         "application_state": {}
+        }
+       },
+       "payload": {
+        "utf8": "{}"
+       }
+      },
+      {
+       "record": {
+        "application_state": {
+         "participant_id": "3"
+        }
+       }
+      },
+      {
+       "record": {
+        "saved_work": {
+         "participant_id": "2",
+         "order": "1",
+         "record": {
+          "source": {
+           "case_1": {
+            "source_node_rid": {
+             "utf8": "n"
+            },
+            "source_node_generation": "1",
+            "source_owner_id": "request-source",
+            "source_owner_lease_generation": "6"
+           }
+          },
+          "operation_id": {
+           "high": "0",
+           "low": "42"
+          },
+          "operation_kind": "MESH_OPERATION_KIND_SPOT_REQUEST",
+          "reply_route": {
+           "case_3": {
+            "reply_route_id": "99"
+           }
+          },
+          "body": {
+           "case_6": {
+            "target_spot": {
+             "spot_id": "room",
+             "spot_object_generation": "1",
+             "target_node_rid": {
+              "utf8": "m"
+             },
+             "target_node_generation": "2",
+             "expected_authority_owner_generation": "7",
+             "expected_owner_lease_generation": "1"
+            },
+            "payload_descriptor": {
+             "packet_name": "ChatRequest",
+             "content_type": "application/json"
+            }
+           }
+          }
+         }
+        }
+       },
+       "payload": {
+        "utf8": "{\"id\":1}"
+       }
+      },
+      {
+       "record": {
+        "timer_registration": {
+         "participant_id": "3",
+         "name": "heartbeat",
+         "handler_type": "HeartbeatTimer",
+         "period_milliseconds": "1000",
+         "overrun_policy": "TIMER_OVERRUN_POLICY_KIND_SKIP_LATE_TICKS",
+         "max_catch_up_ticks": "1",
+         "stop_on_unhandled_exception": false,
+         "last_completed_delivery_index": "4",
+         "last_completed_scheduled_index": "5",
+         "next_scheduled_at_unix_milliseconds": "1760000000000"
+        }
+       }
+      },
+      {
+       "record": {
+        "pending_timer_tick": {
+         "participant_id": "3",
+         "order": "2",
+         "timer_name": "heartbeat",
+         "delivery_index": "5",
+         "scheduled_index": "6",
+         "scheduled_at_unix_milliseconds": "1760000000000",
+         "skipped_ticks": "1"
+        }
+       }
+      },
+      {
+       "record": {
+        "session_binding": {
+         "participant_id": "1",
+         "session_owner_node_rid": {
+          "utf8": "s"
+         },
+         "session_owner_node_generation": "3",
+         "session_owner_id": "session-owner",
+         "session_owner_lease_generation": "4",
+         "session_rid": {
+          "utf8": "c"
+         },
+         "binding_generation": "2"
+        }
+       }
+      }
+     ],
+     "streamRejects": [
+      {
+       "id": "headerLengthOverLimit",
+       "fault": "header-limit",
+       "rule": "relocation-record-header-size",
+       "declaredLimit": 16384
+      },
+      {
+       "id": "payloadLengthOverLimit",
+       "fault": "payload-limit",
+       "rule": "record-payload-length",
+       "declaredLimit": 67108864
+      },
+      {
+       "id": "incompleteFinalRecord",
+       "fault": "incomplete",
+       "rule": "relocation-record-incomplete"
+      },
+      {
+       "id": "bytesAfterLastRecord",
+       "fault": "trailing",
+       "rule": "relocation-stream-trailing-bytes"
+      },
+      {
+       "id": "declaredEnvelopeLengthOverLimit",
+       "fault": "envelope-limit",
+       "rule": "relocation-stream-envelope-size",
+       "declaredLimit": 268435456
+      },
+      {
+       "id": "saved-work-adjacent-duplicate",
+       "legacy": "operationCases.saved-work-adjacent-duplicate",
+       "fault": "duplicate-record",
+       "rule": "relocation-stream-participant-order-unique",
+       "recordIndex": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "out": "relocation-data-chunk-v2",
+   "legacy": "relocation-data-chunk-v1",
+   "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body); data = the whole protobuf relocation stream of relocation-envelope-v2/envelopeStream (chunk 0)",
+   "cases": [
+    {
+     "kind": "durable",
+     "id": "dataChunk",
+     "legacy": "encodedHex",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     }
+    },
+    {
+     "kind": "durable",
+     "id": "wrongMagic",
+     "legacy": "reject.wrongMagic",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 0,
+       "value": 0
+      }
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "magic"
+    },
+    {
+     "kind": "durable",
+     "id": "formatVersion1",
+     "legacy": "reject.formatVersion1",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 4,
+       "value": 1
+      }
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "formatVersion"
+    },
+    {
+     "kind": "durable",
+     "id": "nonzeroFlags",
+     "legacy": "reject.nonzeroFlags",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 5,
+       "value": 1
+      }
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "flags"
+    },
+    {
+     "kind": "durable",
+     "id": "bodyLengthMismatch",
+     "legacy": "reject.bodyLengthMismatch",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "lengthDelta": 1
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "bodyLength"
+    },
+    {
+     "kind": "durable",
+     "id": "crcMismatch",
+     "legacy": "reject.crcMismatch",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "flipLast": true
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "crc32c"
+    },
+    {
+     "kind": "durable",
+     "id": "trailingByte",
+     "legacy": "reject.trailingByte",
+     "magic": "5a4c5443",
+     "message": "RelocationDataChunkV2",
+     "value": {
+      "order": 0,
+      "data": {
+       "$ref": "relocation-envelope-v2/envelopeStream#bytes"
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "append": "00"
+     },
+     "rule": "durable-relocation-data-chunk-v2",
+     "field": "bodyLength"
+    }
+   ]
+  },
+  {
+   "out": "relocation-manifest-v2",
+   "legacy": "relocation-manifest-v1",
+   "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body)",
+   "cases": [
+    {
+     "kind": "durable",
+     "id": "manifest",
+     "legacy": "encodedHex",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "kind": "durable",
+     "id": "wrongMagic",
+     "legacy": "reject.wrongMagic",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 0,
+       "value": 0
+      }
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "magic"
+    },
+    {
+     "kind": "durable",
+     "id": "formatVersion1",
+     "legacy": "reject.formatVersion1",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 4,
+       "value": 1
+      }
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "formatVersion"
+    },
+    {
+     "kind": "durable",
+     "id": "nonzeroFlags",
+     "legacy": "reject.nonzeroFlags",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "setByte": {
+       "index": 5,
+       "value": 1
+      }
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "flags"
+    },
+    {
+     "kind": "durable",
+     "id": "bodyLengthMismatch",
+     "legacy": "reject.bodyLengthMismatch",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "lengthDelta": 1
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "bodyLength"
+    },
+    {
+     "kind": "durable",
+     "id": "crcMismatch",
+     "legacy": "reject.crcMismatch",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "flipLast": true
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "crc32c"
+    },
+    {
+     "kind": "durable",
+     "id": "trailingByte",
+     "legacy": "reject.trailingByte",
+     "magic": "5a4c544d",
+     "message": "RelocationManifestV2",
+     "value": {
+      "total_length": {
+       "$ref": "relocation-envelope-v2/envelopeStream#length"
+      },
+      "total_checksum_crc32c": {
+       "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+      },
+      "inventory_digest_sha256": {
+       "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "chunks": {
+       "items": [
+        {
+         "order": 0,
+         "reference": "chunk-0",
+         "length": {
+          "$ref": "relocation-envelope-v2/envelopeStream#length"
+         },
+         "checksum_crc32c": {
+          "$ref": "relocation-envelope-v2/envelopeStream#crc32c"
+         }
+        }
+       ]
+      }
+     },
+     "expect": "reject",
+     "layer": "durable-envelope",
+     "damage": {
+      "append": "00"
+     },
+     "rule": "durable-relocation-manifest-v2",
+     "field": "bodyLength"
+    }
+   ]
+  },
+  {
+   "out": "creation-operation-terminal-v2",
+   "legacy": "creation-operation-terminal-v1",
+   "encoding": "CreationOperationTerminalV2 protobuf message bytes; no envelope",
+   "cases": [
+    {
+     "id": "creationTerminalEmpty",
+     "legacy": "canonical",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_2": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1"
+       }
+      }
+     }
+    },
+    {
+     "id": "creationTerminalWithInlinePayload",
+     "legacy": "new",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_2": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1"
+       }
+      },
+      "payload_descriptor": {
+       "packet_name": "Created",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "utf8": "{}"
+      }
+     }
+    },
+    {
+     "id": "legacyV1VersionByte",
+     "legacy": "rejected.v1",
+     "message": "CreationOperationTerminalV2",
+     "value": {},
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "replace": "01"
+     }
+    }
+   ]
+  },
+  {
+   "out": "protobuf-operation-boundaries-v2",
+   "legacy": "generated/fixtures/index.json#operationCases",
+   "cases": [
+    {
+     "id": "boundary-integer-accept",
+     "legacy": "operationCases.boundary-integer-accept",
+     "message": "DescriptorExtension",
+     "value": {
+      "runtime_state": "RUNTIME_STATE_PREPARING",
+      "application_version": "9223372036854775807",
+      "spot_types": {},
+      "stateful_capabilities": {},
+      "protocol_capabilities": {
+       "items": [
+        "framework-service-v15"
+       ]
+      },
+      "object_role": "OBJECT_ROLE_NONE",
+      "placement_weight": 1,
+      "active_capacity_limit": 1,
+      "pending_capacity_limit": 0,
+      "active_capacity_used": 0,
+      "pending_capacity_used": 0
+     }
+    },
+    {
+     "id": "boundary-integer-reject",
+     "legacy": "operationCases.boundary-integer-reject",
+     "message": "DescriptorExtension",
+     "value": {
+      "runtime_state": "RUNTIME_STATE_PREPARING",
+      "application_version": "-1",
+      "spot_types": {},
+      "stateful_capabilities": {},
+      "protocol_capabilities": {
+       "items": [
+        "framework-service-v15"
+       ]
+      },
+      "object_role": "OBJECT_ROLE_NONE",
+      "placement_weight": 1,
+      "active_capacity_limit": 1,
+      "pending_capacity_limit": 0,
+      "active_capacity_used": 0,
+      "pending_capacity_used": 0
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "application-version"
+    },
+    {
+     "id": "tlv-encode-capability-missing",
+     "legacy": "operationCases.tlv-encode-capability-missing",
+     "message": "DescriptorExtension",
+     "value": {
+      "runtime_state": "RUNTIME_STATE_PREPARING",
+      "application_version": "0",
+      "spot_types": {},
+      "stateful_capabilities": {},
+      "protocol_capabilities": {},
+      "object_role": "OBJECT_ROLE_NONE",
+      "placement_weight": 1,
+      "active_capacity_limit": 1,
+      "pending_capacity_limit": 0,
+      "active_capacity_used": 0,
+      "pending_capacity_used": 0
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "contains-protocol-required-capability"
+    },
+    {
+     "id": "tlv-encode-field-range",
+     "legacy": "operationCases.tlv-encode-field-range",
+     "message": "DescriptorExtension",
+     "value": {
+      "runtime_state": "RUNTIME_STATE_PREPARING",
+      "application_version": "0",
+      "spot_types": {},
+      "stateful_capabilities": {},
+      "protocol_capabilities": {
+       "items": [
+        "framework-service-v15"
+       ]
+      },
+      "object_role": "OBJECT_ROLE_NONE",
+      "placement_weight": 10001,
+      "active_capacity_limit": 1,
+      "pending_capacity_limit": 0,
+      "active_capacity_used": 0,
+      "pending_capacity_used": 0
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "weight"
+    },
+    {
+     "id": "boundary-enum-accept",
+     "legacy": "operationCases.boundary-enum-accept",
+     "message": "RelocationTimerRegistration",
+     "value": {
+      "participant_id": "3",
+      "name": "heartbeat",
+      "handler_type": "HeartbeatTimer",
+      "period_milliseconds": "1000",
+      "overrun_policy": "TIMER_OVERRUN_POLICY_KIND_SKIP_LATE_TICKS",
+      "max_catch_up_ticks": "1",
+      "stop_on_unhandled_exception": true,
+      "last_completed_delivery_index": "4",
+      "last_completed_scheduled_index": "5",
+      "next_scheduled_at_unix_milliseconds": "1760000000000"
+     }
+    },
+    {
+     "id": "boundary-text-validation-accept",
+     "legacy": "operationCases.boundary-text-validation-accept",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "﻿a"
+      ]
+     }
+    },
+    {
+     "id": "boundary-text-validation-reject",
+     "legacy": "operationCases.boundary-text-validation-reject",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "a"
+      ]
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "replace": "0a02c0af"
+     }
+    },
+    {
+     "id": "text-surrogate-code-point",
+     "legacy": "operationCases.text-surrogate-code-point",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "a"
+      ]
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "replace": "0a03eda080"
+     }
+    },
+    {
+     "id": "invalid-utf8",
+     "legacy": "operationCases.invalid-utf8",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "a"
+      ]
+     },
+     "expect": "reject",
+     "layer": "parse",
+     "damage": {
+      "replace": "0a02c328"
+     }
+    },
+    {
+     "id": "boundary-field-accept",
+     "legacy": "operationCases.boundary-field-accept",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "boundary-field-reject",
+     "legacy": "operationCases.boundary-field-reject",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0,
+       "source_actor": {
+        "generation": "1"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "text8"
+    },
+    {
+     "id": "field-absent-with-internal-generation",
+     "legacy": "operationCases.field-absent-with-internal-generation",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_send": {
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0,
+       "source_actor": {
+        "generation": "1"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "text8"
+    },
+    {
+     "id": "boundary-vector-accept",
+     "legacy": "operationCases.boundary-vector-accept",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "aa",
+       "z"
+      ]
+     }
+    },
+    {
+     "id": "boundary-payload-accept",
+     "legacy": "operationCases.boundary-payload-accept",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7f"
+     }
+    },
+    {
+     "id": "boundary-payload-reject",
+     "legacy": "operationCases.boundary-payload-reject",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-descriptor-frame"
+    },
+    {
+     "id": "boundary-negotiated-bound-accept",
+     "legacy": "operationCases.boundary-negotiated-bound-accept",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01020304"
+     },
+     "validation": {
+      "maxPayloadBytes": 4
+     }
+    },
+    {
+     "id": "boundary-negotiated-bound-reject",
+     "legacy": "operationCases.boundary-negotiated-bound-reject",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01020304"
+     },
+     "validation": {
+      "maxPayloadBytes": 3
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-frame-size"
+    },
+    {
+     "id": "client-server-negotiated-payload-bound",
+     "legacy": "operationCases.client-server-negotiated-payload-bound",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01020304"
+     },
+     "validation": {
+      "maxPayloadBytes": 3
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-frame-size"
+    },
+    {
+     "id": "boundary-runtime-predicate-accept",
+     "legacy": "operationCases.boundary-runtime-predicate-accept",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {}
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     }
+    },
+    {
+     "id": "boundary-runtime-predicate-reject",
+     "legacy": "operationCases.boundary-runtime-predicate-reject",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {}
+       },
+       "failure_code": "FRAMEWORK_ERROR_CODE_ACTOR_ROUTE_NOT_FOUND"
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "terminal-failure-integrity"
+    },
+    {
+     "id": "terminal-predicate",
+     "legacy": "operationCases.terminal-predicate",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "1",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {}
+       },
+       "failure_code": "FRAMEWORK_ERROR_CODE_ACTOR_ROUTE_NOT_FOUND"
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "terminal-failure-integrity"
+    },
+    {
+     "id": "constraint-utf8-length-independent-order",
+     "legacy": "operationCases.constraint-utf8-length-independent-order",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "z",
+       "é"
+      ]
+     }
+    },
+    {
+     "id": "terminal-taxonomy-boundary-failure",
+     "legacy": "operationCases.terminal-taxonomy-boundary-failure",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_TIMED_OUT",
+      "failure_code": "FRAMEWORK_ERROR_CODE_REQUEST_FAILED"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "terminal-failure-integrity"
+    },
+    {
+     "id": "nul-text",
+     "legacy": "operationCases.nul-text",
+     "message": "SortedText8Vector",
+     "value": {
+      "items": [
+       "\u0000"
+      ]
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "text8-items"
+    },
+    {
+     "id": "metadata-nonadjacent-duplicate-key",
+     "legacy": "operationCases.metadata-nonadjacent-duplicate-key",
+     "message": "MetadataFrame",
+     "value": {
+      "items": [
+       {
+        "key": "A",
+        "value": "first"
+       },
+       {
+        "key": "B",
+        "value": "second"
+       },
+       {
+        "key": "A",
+        "value": "third"
+       }
+      ]
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "metadata-frame-items-order"
+    },
+    {
+     "id": "client-server-negotiated-context-negative",
+     "legacy": "operationCases.client-server-negotiated-context-negative",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {
+       "payload_descriptor": {
+        "packet_name": "fixture.packet",
+        "content_type": "application/octet-stream"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01020304"
+     },
+     "validation": {
+      "maxPayloadBytes": -1
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "payload-frame-size"
+    }
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "file": "actor-create-v1",
+   "class": "change",
+   "v2": "actor-create-v2",
+   "evidence": "service record command 49 (ServiceRecord.actor_create)",
+   "legacyNamedCases": 4
+  },
+  {
+   "file": "actor-join-reply-v1",
+   "class": "change",
+   "v2": "actor-join-reply-v2",
+   "evidence": "service record command 20 reply with RequestSpecificTail.Case2",
+   "legacyNamedCases": 12
+  },
+  {
+   "file": "actor-join-request-v1",
+   "class": "change",
+   "v2": "actor-join-request-v2",
+   "evidence": "service record command 28 + payload frame",
+   "legacyNamedCases": 6
+  },
+  {
+   "file": "aggregate-storage-v1",
+   "class": "unchanged",
+   "evidence": "JSON aggregate Store values embed authority-payload-v1 (ZLAU), whose format/body remain unchanged; JSON Store format remains unchanged",
+   "legacyNamedCases": 13,
+   "legacyCaseNames": [
+    "cases[0]:small-3",
+    "cases[1]:two-level-1025",
+    "cases[2]:empty-0",
+    "cases[3]:byte-limited-256",
+    "cases[4]:no-membership-change-1",
+    "rejected[0]:missing-page",
+    "rejected[1]:missing-participant",
+    "rejected[2]:damaged-participant",
+    "rejected[3]:damaged-page",
+    "rejected[4]:reordered-leaf-entries",
+    "rejected[5]:reordered-page-index",
+    "directJoin:direct-join-1",
+    "authorityReadCases[0]:committed-aggregate-prepared-participant"
+   ]
+  },
+  {
+   "file": "authority-aggregate-relocation-v2",
+   "class": "unchanged",
+   "evidence": "UNCLASSIFIED -> UNCHANGED: 19 cases hold JSON aggregate values (UUID relocationId, digest strings), 0 hex byte fields; Store JSON format defined by the location store contract",
+   "legacyNamedCases": 19,
+   "legacyCaseNames": [
+    "cases[0]:relocation-only-preparing",
+    "cases[1]:relocation-only-captured",
+    "cases[2]:relocation-only-prepared",
+    "cases[3]:marker-and-committed",
+    "cases[4]:marker-only",
+    "cases[5]:activated",
+    "cases[6]:aborted-from-captured-null-target",
+    "cases[7]:aborted-from-prepared-full-target",
+    "cases[8]:completed",
+    "cases[9]:prepared-null-target",
+    "cases[10]:preparing-with-target",
+    "cases[11]:partial-marker",
+    "cases[12]:empty-aggregate",
+    "cases[13]:number-generation",
+    "cases[14]:unknown-phase",
+    "cases[15]:uppercase-uuid",
+    "cases[16]:bad-inventory-sha",
+    "cases[17]:target-missing-attempt",
+    "cases[18]:relocation-with-completion-field"
+   ]
+  },
+  {
+   "file": "authority-key-v1",
+   "class": "unchanged",
+   "evidence": "authority key strings (zla1:...), Location Store key format",
+   "legacyNamedCases": 0,
+   "legacyCaseNames": []
+  },
+  {
+   "file": "authority-relocation-state-v1",
+   "class": "unchanged",
+   "evidence": "binary AuthorityRelocationState remains inside unchanged authority-payload-v1 (ZLAU); no v2 protobuf conversion",
+   "legacyNamedCases": 12
+  },
+  {
+   "file": "bound-session-close-v1",
+   "class": "change",
+   "v2": "bound-session-close-v2",
+   "evidence": "service record command 54",
+   "legacyNamedCases": 5
+  },
+  {
+   "file": "bound-session-replaced-v1",
+   "class": "change",
+   "v2": "bound-session-replaced-v2",
+   "evidence": "service record command 51",
+   "legacyNamedCases": 6
+  },
+  {
+   "file": "bound-session-send-v1",
+   "class": "change",
+   "v2": "bound-session-send-v2",
+   "evidence": "service record command 36 + payload frame",
+   "legacyNamedCases": 10
+  },
+  {
+   "file": "canonical-wire-regressions-v1",
+   "class": "change",
+   "v2": "canonical-wire-regressions-v2",
+   "evidence": "A holds command 40 bytes; B/H hold crc32c vectors over opaque record bytes; E is a JSON store value",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "channel-header-v1",
+   "class": "unchanged",
+   "evidence": "already protobuf (schema/channel-header-v1.proto), not part of service-wire-v1.proto",
+   "legacyNamedCases": 28,
+   "legacyCaseNames": [
+    "valid[0]:minimal-request",
+    "valid[1]:full-request",
+    "valid[2]:error-response",
+    "valid[3]:publish-topic",
+    "valid[4]:spot-route-empty-channel",
+    "valid[5]:metadata-at-limit",
+    "valid[6]:flow-half-tracing-off",
+    "valid[7]:flow-id-invalid-tracing-off",
+    "valid[8]:flow-origin-unknown-tracing-off",
+    "valid[9]:error-without-error-code",
+    "valid[10]:response-with-error-fields",
+    "valid[11]:command-with-correlation",
+    "valid[12]:deadline-free-text",
+    "reject[0]:parse-failure",
+    "reject[1]:malformed-utf8",
+    "reject[2]:kind-absent",
+    "reject[3]:kind-unspecified",
+    "reject[4]:kind-unknown",
+    "reject[5]:metadata-duplicate-key",
+    "reject[6]:flow-half",
+    "reject[7]:metadata-over-limit",
+    "reject[8]:metadata-over-limit-by-one",
+    "reject[9]:flow-id-invalid",
+    "reject[10]:flow-origin-unknown",
+    "reject[11]:nul-in-string",
+    "reject[12]:nul-in-metadata-value",
+    "reject[13]:metadata-empty-key",
+    "reject[14]:correlation-empty"
+   ]
+  },
+  {
+   "file": "contract-amendment-v1",
+   "class": "unchanged-bytes-names-sync",
+   "evidence": "UNCLASSIFIED -> no encoded bytes (3 hex fields are a UTF-8 id and two sha256 digests); lists field names and command IDs (terminalServiceOperations) that must be re-checked against protobuf names; 0 byte changes",
+   "legacyNamedCases": 0,
+   "legacyCaseNames": []
+  },
+  {
+   "file": "durable-authority-v1",
+   "class": "unchanged",
+   "evidence": "authority-payload-v1 (ZLAU) retains formatVersion 1 and its current body layout (07 §10)",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "framework-json-required-presence",
+   "class": "unchanged",
+   "evidence": "txt list of required JSON properties",
+   "legacyNamedCases": 0,
+   "legacyCaseNames": []
+  },
+  {
+   "file": "framework-json-v1",
+   "class": "unchanged",
+   "evidence": "JSON profile for framework payloads",
+   "legacyNamedCases": 8,
+   "legacyCaseNames": [
+    "valid[0]:boundary-values",
+    "valid[1]:order-whitespace-and-unknown-field",
+    "invalid[0]:duplicate-property",
+    "invalid[1]:property-case",
+    "invalid[2]:numeric-u64",
+    "invalid[3]:unpadded-base64",
+    "invalid[4]:fractional-int32",
+    "invalid[5]:unknown-enum-case"
+   ]
+  },
+  {
+   "file": "framework-multipart-v1",
+   "class": "unchanged",
+   "evidence": "payload profile inside the application payload",
+   "legacyNamedCases": 5,
+   "legacyCaseNames": [
+    "valid[0]:two-opaque-parts",
+    "invalid[0]:wrong-content-type",
+    "invalid[1]:zero-count",
+    "invalid[2]:truncated-part",
+    "invalid[3]:trailing-byte"
+   ]
+  },
+  {
+   "file": "instance-activation-recovery-v1",
+   "class": "change",
+   "v2": "instance-activation-recovery-v2",
+   "evidence": "durable envelope magic 5a4c4941 -> InstanceActivationRecoveryV2",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "location-store-etcd-v1",
+   "class": "unchanged",
+   "evidence": "etcd key/value vectors, JSON/opaque store values",
+   "legacyNamedCases": 25,
+   "legacyCaseNames": [
+    "keyVectors[0]:mesh-node-descriptor",
+    "keyVectors[1]:owner-lease",
+    "keyVectors[2]:client-server-descriptor",
+    "keyVectors[3]:fanout-publisher-descriptor",
+    "keyVectors[4]:authority-actor",
+    "keyVectors[5]:authority-spot",
+    "keyVectors[6]:creation-terminal",
+    "keyVectors[7]:unicode-and-nul",
+    "keyVectors[8]:maximum-ascii-lengths",
+    "keyVectors[9]:maximum-utf8-namespace",
+    "metadataVectors[0]:durable-0",
+    "metadataVectors[1]:durable-1048576",
+    "metadataVectors[2]:expiring-0",
+    "metadataVectors[3]:expiring-1048576",
+    "corruptRecords[0]:expiry-above-cap",
+    "corruptRecords[1]:expiry-uint64-max",
+    "corruptRecords[2]:clock-above-cap",
+    "corruptRecords[3]:clock-uint64-max",
+    "corruptRecords[4]:clock-wrong-length",
+    "corruptRecords[5]:unknown-format-tag",
+    "corruptRecords[6]:unused-flag-bit",
+    "corruptRecords[7]:payload-length-mismatch",
+    "corruptRecords[8]:metadata-only",
+    "corruptRecords[9]:payload-only",
+    "corruptRecords[10]:different-mod-revisions"
+   ]
+  },
+  {
+   "file": "relocation-completion-record-v1",
+   "class": "unchanged",
+   "evidence": "UNCLASSIFIED -> UNCHANGED: cases are RFC 8785 JSON bytes as base64 (bytesBase64) with sha256; Store JSON format, no protobuf or durable bytes",
+   "legacyNamedCases": 18,
+   "legacyCaseNames": [
+    "cases[0]:three-entries",
+    "cases[1]:no-entries",
+    "cases[2]:format-version-2",
+    "cases[3]:operation-id-uppercase",
+    "cases[4]:operation-id-short",
+    "cases[5]:operation-id-zero",
+    "cases[6]:reply-route-leading-zero",
+    "cases[7]:reply-route-zero",
+    "cases[8]:reply-route-overflow",
+    "cases[9]:reply-base64url",
+    "cases[10]:reply-no-padding",
+    "cases[11]:unknown-delivery",
+    "cases[12]:duplicate-operation",
+    "cases[13]:object-order",
+    "cases[14]:node-rid-uppercase",
+    "cases[15]:non-canonical-whitespace",
+    "cases[16]:non-canonical-key-order",
+    "cases[17]:relocation-id-uppercase"
+   ]
+  },
+  {
+   "file": "relocation-control-v1",
+   "class": "change",
+   "v2": "relocation-control-v2",
+   "evidence": "service record commands 30/31/34/40/52/53",
+   "legacyNamedCases": 10
+  },
+  {
+   "file": "relocation-data-chunk-v1",
+   "class": "change",
+   "v2": "relocation-data-chunk-v2",
+   "evidence": "durable envelope magic 5a4c5443 -> RelocationDataChunkV2",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "relocation-envelope-v1",
+   "class": "change",
+   "v2": "relocation-envelope-v2",
+   "evidence": "UNCLASSIFIED -> CHANGE: logicalHex equals relocation-data-chunk-v1 dataHex (the old logical stream) and holds FrozenRecord saved work, timers and bindings; protobuf replaces it with the record stream",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "relocation-manifest-v1",
+   "class": "change",
+   "v2": "relocation-manifest-v2",
+   "evidence": "durable envelope magic 5a4c544d -> RelocationManifestV2",
+   "legacyNamedCases": 0
+  },
+  {
+   "file": "reply-relay-v1",
+   "class": "change",
+   "v2": "reply-relay-v2",
+   "evidence": "service record commands 33/46",
+   "legacyNamedCases": 2
+  },
+  {
+   "file": "service-decoder-fixtures-v1",
+   "class": "change",
+   "v2": "service-decoder-fixtures-v2",
+   "evidence": "service record commands 5/6, unknown command, framework error enum table",
+   "legacyNamedCases": 37
+  },
+  {
+   "file": "session-disconnected-v1",
+   "class": "unchanged",
+   "evidence": "unchanged hand-coded session-disconnected body; no protobuf message (04-session/02-session-actor-binding.en.md:669-672)",
+   "legacyNamedCases": 7,
+   "legacyCaseNames": [
+    "canonical[0]:shortRid",
+    "canonical[1]:maxRid",
+    "rejected[0]:zeroRidLength",
+    "rejected[1]:empty",
+    "rejected[2]:truncatedBody",
+    "rejected[3]:trailingBytes",
+    "rejected[4]:ridLengthMismatch"
+   ]
+  },
+  {
+   "file": "session-relocation-barrier-v1",
+   "class": "change",
+   "v2": "session-relocation-barrier-v2",
+   "evidence": "service record commands 42/43/44",
+   "legacyNamedCases": 15
+  },
+  {
+   "file": "stateful-message-v1",
+   "class": "change",
+   "v2": "stateful-message-v2",
+   "evidence": "service record commands 21/22/24/25 + payload frame",
+   "legacyNamedCases": 12
+  },
+  {
+   "file": "store-record-v1",
+   "class": "unchanged",
+   "evidence": "opaque store record, no durable magic (grep)",
+   "legacyNamedCases": 11,
+   "legacyCaseNames": [
+    "valueVectors.genericOpaqueRecord[0]:meshNodeDescriptor-normal",
+    "valueVectors.genericOpaqueRecord[1]:clientServerDescriptor-normal",
+    "valueVectors.genericOpaqueRecord[2]:fanoutPublisherDescriptor-normal",
+    "valueVectors.genericOpaqueRecord[3]:ownerLease-tombstone",
+    "valueVectors.genericOpaqueRecord[4]:ownerLease-expired",
+    "valueVectors.genericOpaqueRecord[5]:authority-actor-normal",
+    "valueVectors.genericOpaqueRecord[6]:authority-actor-aggregate",
+    "valueVectors.genericOpaqueRecord[7]:authority-spot-normal",
+    "creationContentReference.accepted[0]:inline-v1-normal",
+    "creationContentReference.rejected[0]:checksum-bearing-form",
+    "creationContentReference.rejected[1]:sha256-mismatch"
+   ]
+  },
+  {
+   "file": "user-spot-close-v1",
+   "class": "change",
+   "v2": "user-spot-close-v2",
+   "evidence": "service record command 48",
+   "legacyNamedCases": 4
+  },
+  {
+   "file": "user-spot-create-v1",
+   "class": "change",
+   "v2": "user-spot-create-v2",
+   "evidence": "service record command 47",
+   "legacyNamedCases": 4
+  },
+  {
+   "file": "zljr-v1",
+   "class": "change",
+   "v2": "zljr-v2",
+   "evidence": "FrozenRecord (nodeSend) with raw ZLJR application payload",
+   "legacyNamedCases": 5
+  },
+  {
+   "file": "creation-operation-terminal-v1",
+   "class": "change",
+   "v2": "creation-operation-terminal-v2",
+   "evidence": "CreationOperationTerminalV2 protobuf bytes with no envelope (07 §10). The in-tree legacy golden is unavailable. The v1 version-byte reject is derived from the format.",
+   "legacyNamedCases": 1,
+   "legacyCaseNames": [
+    "canonical / rejected.v1"
+   ]
+  },
+  {
+   "file": "protobuf-validator-boundaries-v2",
+   "class": "validator-owned",
+   "evidence": "Generated-validator boundary golden owned by gen/service-wire-validators.test.mjs (zlink-wire #3); not produced by this generator"
+  }
+ ],
+ "operationCases": [
+  {
+   "name": "boundary-integer-accept",
+   "operation": "integer",
+   "rule": "signed-maximum",
+   "expect": "accept",
+   "surface": "application-version",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-integer-accept",
+   "spec": "07-service-wire-schema.en.md:163–165"
+  },
+  {
+   "name": "boundary-integer-reject",
+   "operation": "integer",
+   "rule": "negative-forbidden",
+   "expect": "reject",
+   "surface": "application-version",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-integer-reject",
+   "spec": "07-service-wire-schema.en.md:163–165"
+  },
+  {
+   "name": "boundary-enum-accept",
+   "operation": "enum",
+   "rule": "known-value",
+   "expect": "accept",
+   "surface": "bool8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-enum-accept",
+   "spec": "07-service-wire-schema.en.md:261–262"
+  },
+  {
+   "name": "boundary-enum-reject",
+   "operation": "enum",
+   "rule": "unknown-value",
+   "expect": "reject",
+   "surface": "bool8",
+   "disposition": "outside-protobuf-validator",
+   "target": "Protobuf bool decodes a nonzero varint as true. The legacy bool8 discriminant is gone.",
+   "spec": "07-service-wire-schema.en.md:140–154"
+  },
+  {
+   "name": "boundary-length-prefixed-accept",
+   "operation": "length-prefixed",
+   "rule": "minimum-bytes",
+   "expect": "accept",
+   "surface": "rid",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-length-prefixed-reject",
+   "operation": "length-prefixed",
+   "rule": "below-minimum-bytes",
+   "expect": "reject",
+   "surface": "rid",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-text-validation-accept",
+   "operation": "text-validation",
+   "rule": "bom-preserved",
+   "expect": "accept",
+   "surface": "text8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-text-validation-accept",
+   "spec": "07-service-wire-schema.en.md:166–167"
+  },
+  {
+   "name": "boundary-text-validation-reject",
+   "operation": "text-validation",
+   "rule": "overlong-utf-8",
+   "expect": "reject",
+   "surface": "text8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-text-validation-reject",
+   "spec": "07-service-wire-schema.en.md:166–167, 211–213"
+  },
+  {
+   "name": "boundary-field-accept",
+   "operation": "field",
+   "rule": "absent-field-sentinel",
+   "expect": "accept",
+   "surface": "optional-actor-ref",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-field-accept",
+   "spec": "07-service-wire-schema.en.md:142–154, 166–173"
+  },
+  {
+   "name": "boundary-field-reject",
+   "operation": "field",
+   "rule": "field-forbidden-when-absent",
+   "expect": "reject",
+   "surface": "optional-actor-ref",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-field-reject",
+   "spec": "07-service-wire-schema.en.md:142–154, 166–173"
+  },
+  {
+   "name": "boundary-struct-accept",
+   "operation": "struct",
+   "rule": "sequential-complete",
+   "expect": "accept",
+   "surface": "actor-ref",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-struct-reject",
+   "operation": "struct",
+   "rule": "sequential-truncated",
+   "expect": "reject",
+   "surface": "actor-ref",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-vector-accept",
+   "operation": "vector",
+   "rule": "count-matches-items",
+   "expect": "accept",
+   "surface": "sorted-text8-vector",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-vector-accept",
+   "spec": "07-service-wire-schema.en.md:168–170"
+  },
+  {
+   "name": "boundary-vector-reject",
+   "operation": "vector",
+   "rule": "count-exceeds-items",
+   "expect": "reject",
+   "surface": "sorted-text8-vector",
+   "disposition": "outside-protobuf-validator",
+   "target": "A protobuf repeated field has no separate declared item count to disagree with decoded items.",
+   "spec": "07-service-wire-schema.en.md:156–157, 168–170"
+  },
+  {
+   "name": "boundary-versioned-vector-accept",
+   "operation": "versioned-vector",
+   "rule": "version-and-count",
+   "expect": "accept",
+   "surface": "metadata-frame",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-versioned-vector-reject",
+   "operation": "versioned-vector",
+   "rule": "version-mismatch",
+   "expect": "reject",
+   "surface": "metadata-frame",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-bounded-reader-accept",
+   "operation": "bounded-reader",
+   "rule": "exact-boundary",
+   "expect": "accept",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-bounded-reader-reject",
+   "operation": "bounded-reader",
+   "rule": "trailing-byte",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-versioned-length-delimited-accept",
+   "operation": "versioned-length-delimited",
+   "rule": "version-and-body-length",
+   "expect": "accept",
+   "surface": "application-payload-envelope-v1",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-versioned-length-delimited-reject",
+   "operation": "versioned-length-delimited",
+   "rule": "version-mismatch",
+   "expect": "reject",
+   "surface": "application-payload-envelope-v1",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-discriminator-accept",
+   "operation": "discriminator",
+   "rule": "variant-tag-agreement",
+   "expect": "accept",
+   "surface": "relocation-object-identity",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-discriminator-reject",
+   "operation": "discriminator",
+   "rule": "variant-tag-mismatch",
+   "expect": "reject",
+   "surface": "relocation-object-identity",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-conditional-union-accept",
+   "operation": "conditional-union",
+   "rule": "selected-case-complete",
+   "expect": "accept",
+   "surface": "relocation-object-identity",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-conditional-union-reject",
+   "operation": "conditional-union",
+   "rule": "selected-case-trailing",
+   "expect": "reject",
+   "surface": "relocation-object-identity",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-tlv32-accept",
+   "operation": "tlv32",
+   "rule": "required-fields-present",
+   "expect": "accept",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-tlv32-reject",
+   "operation": "tlv32",
+   "rule": "required-field-missing",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "boundary-constraint-accept",
+   "operation": "constraint",
+   "rule": "canonical-authority-key-order",
+   "expect": "accept",
+   "surface": "aggregate-participant-vector",
+   "disposition": "outside-protobuf-validator",
+   "target": "Aggregate participant ordering belongs to the existing aggregate storage conformance cases.",
+   "spec": "07-service-wire-schema.en.md:245–248"
+  },
+  {
+   "name": "boundary-constraint-reject",
+   "operation": "constraint",
+   "rule": "canonical-authority-key-order",
+   "expect": "reject",
+   "surface": "aggregate-participant-vector",
+   "disposition": "outside-protobuf-validator",
+   "target": "Aggregate participant ordering belongs to the existing aggregate storage conformance cases.",
+   "spec": "07-service-wire-schema.en.md:245–248"
+  },
+  {
+   "name": "boundary-command-header-accept",
+   "operation": "command-header",
+   "rule": "magic-major-command",
+   "expect": "accept",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-command-header-reject",
+   "operation": "command-header",
+   "rule": "magic-mismatch",
+   "expect": "reject",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-flags-accept",
+   "operation": "flags",
+   "rule": "allowed-flags",
+   "expect": "accept",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-flags-reject",
+   "operation": "flags",
+   "rule": "unknown-command-flag",
+   "expect": "reject",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-flag-constraint-accept",
+   "operation": "flag-constraint",
+   "rule": "all-or-none",
+   "expect": "accept",
+   "surface": "actorSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-flag-constraint-reject",
+   "operation": "flag-constraint",
+   "rule": "all-or-none",
+   "expect": "reject",
+   "surface": "actorSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-metadata-flag-frame-accept",
+   "operation": "metadata-flag-frame",
+   "rule": "frame-required",
+   "expect": "accept",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-metadata-flag-frame-reject",
+   "operation": "metadata-flag-frame",
+   "rule": "frame-required",
+   "expect": "reject",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "boundary-payload-accept",
+   "operation": "payload",
+   "rule": "required-payload",
+   "expect": "accept",
+   "surface": "nodeSend",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-payload-accept",
+   "spec": "07-service-wire-schema.en.md:198–199"
+  },
+  {
+   "name": "boundary-payload-reject",
+   "operation": "payload",
+   "rule": "required-payload-missing",
+   "expect": "reject",
+   "surface": "nodeSend",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-payload-reject",
+   "spec": "07-service-wire-schema.en.md:198–199"
+  },
+  {
+   "name": "boundary-durable-header-accept",
+   "operation": "durable-header",
+   "rule": "exact-header",
+   "expect": "accept",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-durable-header-reject",
+   "operation": "durable-header",
+   "rule": "flags-exact",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-checksum-accept",
+   "operation": "checksum",
+   "rule": "checksum-match-before-body",
+   "expect": "accept",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-checksum-reject",
+   "operation": "checksum",
+   "rule": "checksum-mismatch",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "boundary-encoded-limit-accept",
+   "operation": "encoded-limit",
+   "rule": "complete-tlv-encoded-maximum",
+   "expect": "accept",
+   "surface": "descriptor-extension",
+   "disposition": "outside-protobuf-validator",
+   "target": "Legacy TLV padding was an unknown field. Protobuf skips unknown fields and the typed DescriptorExtension fields cannot reproduce this size boundary.",
+   "spec": "07-service-wire-schema.en.md:184–186, 205–210"
+  },
+  {
+   "name": "boundary-encoded-limit-reject",
+   "operation": "encoded-limit",
+   "rule": "complete-tlv-encoded-over-maximum",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "outside-protobuf-validator",
+   "target": "Legacy TLV padding was an unknown field. Protobuf skips unknown fields and the typed DescriptorExtension fields cannot reproduce this size boundary.",
+   "spec": "07-service-wire-schema.en.md:184–186, 205–210"
+  },
+  {
+   "name": "boundary-negotiated-bound-accept",
+   "operation": "negotiated-bound",
+   "rule": "measured-equals-context",
+   "expect": "accept",
+   "surface": "application-payload-bytes",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-negotiated-bound-accept",
+   "spec": "06-wire-protocol.en.md:193–203"
+  },
+  {
+   "name": "boundary-negotiated-bound-reject",
+   "operation": "negotiated-bound",
+   "rule": "measured-exceeds-context",
+   "expect": "reject",
+   "surface": "application-payload-bytes",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-negotiated-bound-reject",
+   "spec": "06-wire-protocol.en.md:193–203"
+  },
+  {
+   "name": "boundary-logical-stream-accept",
+   "operation": "logical-stream",
+   "rule": "one-byte-chunks",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-logical-stream-reject",
+   "operation": "logical-stream",
+   "rule": "truncated-final-chunk",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-runtime-predicate-accept",
+   "operation": "runtime-predicate",
+   "rule": "terminal-success-integrity",
+   "expect": "accept",
+   "surface": "reply",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-runtime-predicate-accept",
+   "spec": "06-wire-protocol.en.md:292, 172–173; 07-framework-error-model.en.md:51–76"
+  },
+  {
+   "name": "boundary-runtime-predicate-reject",
+   "operation": "runtime-predicate",
+   "rule": "terminal-failure-integrity",
+   "expect": "reject",
+   "surface": "reply",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/boundary-runtime-predicate-reject",
+   "spec": "06-wire-protocol.en.md:292, 172–173; 07-framework-error-model.en.md:51–76"
+  },
+  {
+   "name": "boundary-vector-accept-empty-session-binding-vector",
+   "operation": "vector",
+   "rule": "empty-session-binding-vector",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-vector-reject-duplicate-session-binding-participant",
+   "operation": "vector",
+   "rule": "duplicate-session-binding-participant",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-vector-reject-unordered-session-binding-participants",
+   "operation": "vector",
+   "rule": "unordered-session-binding-participants",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-vector-reject-truncated-session-binding-count",
+   "operation": "vector",
+   "rule": "truncated-session-binding-count",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "boundary-vector-reject-truncated-session-binding-entry",
+   "operation": "vector",
+   "rule": "truncated-session-binding-entry",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-await-final",
+   "operation": "logical-stream",
+   "rule": "whole-root-non-final-then-empty-final",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-trailing-byte",
+   "operation": "logical-stream",
+   "rule": "byte-after-root",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-utf8-multibyte-split",
+   "operation": "logical-stream",
+   "rule": "utf-8-multi-byte-split-across-chunks",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-nested-bounded-reader-exact-end",
+   "operation": "logical-stream",
+   "rule": "nested-bounded-reader-exact-end",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-length-prefix-overflow",
+   "operation": "logical-stream",
+   "rule": "length-prefix-overflow",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-large-blob-split",
+   "operation": "logical-stream",
+   "rule": "large-declared-content-streams-into-result-storage",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-unbounded-vector-count",
+   "operation": "logical-stream",
+   "rule": "untrusted-vector-count-does-not-preallocate",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-large-sorted-unique-saved-work",
+   "operation": "logical-stream",
+   "rule": "sorted-and-unique-share-one-adjacent-strict-order-pass",
+   "expect": "accept",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-protocol-invalid-enum",
+   "operation": "logical-stream",
+   "rule": "invalid-object-kind-enum",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-protocol-chunk-release",
+   "operation": "logical-stream",
+   "rule": "caller-chunk-released-on-protocol-failure",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-bounded-body-remainder",
+   "operation": "logical-stream",
+   "rule": "bounded-body-remainder-is-protocol-not-root-trailing",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-bounded-body-underrun",
+   "operation": "logical-stream",
+   "rule": "scalar-crossing-bounded-body-end-is-protocol",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "logical-stream-cumulative-limit",
+   "operation": "logical-stream",
+   "rule": "cumulative-maximum-bytes-plus-one",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "text-lone-surrogate",
+   "operation": "text-validation",
+   "rule": "lone-surrogate",
+   "expect": "reject",
+   "surface": "text8",
+   "disposition": "outside-protobuf-validator",
+   "target": "Encode-only invalid string. Its invalid UTF-8 wire counterpart is covered by text-surrogate-code-point.",
+   "spec": "07-service-wire-schema.en.md:166–167, 211–213"
+  },
+  {
+   "name": "text-surrogate-code-point",
+   "operation": "text-validation",
+   "rule": "surrogate-code-point",
+   "expect": "reject",
+   "surface": "text8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/text-surrogate-code-point",
+   "spec": "07-service-wire-schema.en.md:166–167, 211–213"
+  },
+  {
+   "name": "field-absent-with-internal-generation",
+   "operation": "field",
+   "rule": "internal-absence",
+   "expect": "reject",
+   "surface": "optional-actor-ref",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/field-absent-with-internal-generation",
+   "spec": "07-service-wire-schema.en.md:142–154, 166–173"
+  },
+  {
+   "name": "constraint-utf8-length-independent-order",
+   "operation": "constraint",
+   "rule": "utf-8-bytes",
+   "expect": "accept",
+   "surface": "sorted-text8-vector",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/constraint-utf8-length-independent-order",
+   "spec": "07-service-wire-schema.en.md:166–170"
+  },
+  {
+   "name": "tlv-encode-required-missing",
+   "operation": "tlv32",
+   "rule": "required-field",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "tlv-encode-capability-missing",
+   "operation": "constraint",
+   "rule": "contains-protocol-required-capability",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/tlv-encode-capability-missing",
+   "spec": "06-wire-protocol.en.md:754–758"
+  },
+  {
+   "name": "tlv-encode-field-range",
+   "operation": "field",
+   "rule": "maximum",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/tlv-encode-field-range",
+   "spec": "07-service-wire-schema.en.md:163–165"
+  },
+  {
+   "name": "terminal-taxonomy-boundary-failure",
+   "operation": "runtime-predicate",
+   "rule": "boundary-failure-requires-none",
+   "expect": "reject",
+   "surface": "creation-operation-terminal-v1",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/terminal-taxonomy-boundary-failure",
+   "spec": "07-service-wire-schema.en.md:237–244; 07-framework-error-model.en.md:51–76"
+  },
+  {
+   "name": "length-prefixed-large-payload",
+   "operation": "length-prefixed",
+   "rule": "within-representation-capacity",
+   "expect": "accept",
+   "surface": "application-payload-bytes",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "length-prefixed-16mib-payload",
+   "operation": "length-prefixed",
+   "rule": "within-representation-capacity",
+   "expect": "accept",
+   "surface": "application-payload-bytes",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "vector-ordering",
+   "operation": "constraint",
+   "rule": "sorted",
+   "expect": "reject",
+   "surface": "relocation-envelope-v1",
+   "disposition": "retired",
+   "target": "vector-count framing replaced by the protobuf relocation stream (relocation-envelope-v2)"
+  },
+  {
+   "name": "saved-work-adjacent-duplicate",
+   "operation": "constraint",
+   "rule": "unique:participant-id-order",
+   "expect": "reject",
+   "surface": "saved-work-vector",
+   "disposition": "protobuf-golden",
+   "target": "relocation-envelope-v2/saved-work-adjacent-duplicate",
+   "spec": "07-service-wire-schema.en.md:261–262"
+  },
+  {
+   "name": "tlv-unknown-non-empty-skip",
+   "operation": "tlv32",
+   "rule": "skip-after-length-validation",
+   "expect": "accept",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "tlv-required-field-presence",
+   "operation": "tlv32",
+   "rule": "required-field",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "tlv-unknown-with-missing-required",
+   "operation": "tlv32",
+   "rule": "required-field:pendingCapacityUsed",
+   "expect": "reject",
+   "surface": "descriptor-extension",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "invalid-utf8",
+   "operation": "text-validation",
+   "rule": "strict-utf-8",
+   "expect": "reject",
+   "surface": "text8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/invalid-utf8",
+   "spec": "07-service-wire-schema.en.md:166–167, 211–213"
+  },
+  {
+   "name": "nul-text",
+   "operation": "text-validation",
+   "rule": "nul-forbidden",
+   "expect": "reject",
+   "surface": "text8",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/nul-text",
+   "spec": "07-service-wire-schema.en.md:166–167"
+  },
+  {
+   "name": "flag-implication",
+   "operation": "flag-constraint",
+   "rule": "all-or-none",
+   "expect": "reject",
+   "surface": "actorSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "metadata-frame-required",
+   "operation": "metadata-flag-frame",
+   "rule": "frame-required",
+   "expect": "reject",
+   "surface": "nodeSend",
+   "disposition": "retired",
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+  },
+  {
+   "name": "conditional-union-case-constraint",
+   "operation": "constraint",
+   "rule": "field-less-than-or-equal:replayCursor:inboxSequence",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "outside-protobuf-validator",
+   "target": "The replay cursor rule belongs to authority-payload-v1 and can still be tested in the legacy format.",
+   "spec": "07-service-wire-schema.en.md:231–233"
+  },
+  {
+   "name": "metadata-nonadjacent-duplicate-key",
+   "operation": "constraint",
+   "rule": "unique:key:utf-8-bytes",
+   "expect": "reject",
+   "surface": "metadata-frame",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/metadata-nonadjacent-duplicate-key",
+   "spec": "07-service-wire-schema.en.md:168–170"
+  },
+  {
+   "name": "client-server-negotiated-payload-bound",
+   "operation": "negotiated-bound",
+   "rule": "effectiveCompleteMessageBytesMinusActualEnvelopeOverhead",
+   "expect": "reject",
+   "surface": "application-payload-bytes",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/client-server-negotiated-payload-bound",
+   "spec": "06-wire-protocol.en.md:193–203"
+  },
+  {
+   "name": "client-server-negotiated-envelope-bound",
+   "operation": "negotiated-bound",
+   "rule": "effectiveCompleteMessageBytes",
+   "expect": "reject",
+   "surface": "application-payload-envelope-v1",
+   "disposition": "outside-protobuf-validator",
+   "target": "The complete-message envelope limit belongs to transport before allocation. The legacy payload envelope does not exist here.",
+   "spec": "06-wire-protocol.en.md:188–205"
+  },
+  {
+   "name": "client-server-negotiated-context-missing",
+   "operation": "negotiated-bound",
+   "rule": "context-required",
+   "expect": "reject",
+   "surface": "application-payload-bytes",
+   "disposition": "outside-protobuf-validator",
+   "target": "The missing limit is not a standalone protobuf validator error. RouteMesh has no negotiated limit, while ClientServer supplies it from admission.",
+   "spec": "06-wire-protocol.en.md:194–205"
+  },
+  {
+   "name": "client-server-negotiated-context-negative",
+   "operation": "negotiated-bound",
+   "rule": "context-negative",
+   "expect": "reject",
+   "surface": "application-payload-bytes",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/client-server-negotiated-context-negative",
+   "spec": "06-wire-protocol.en.md:193–203"
+  },
+  {
+   "name": "client-server-negotiated-context-above-absolute-maximum",
+   "operation": "negotiated-bound",
+   "rule": "context-absolute-maximum",
+   "expect": "reject",
+   "surface": "application-payload-bytes",
+   "disposition": "outside-protobuf-validator",
+   "target": "The effective payload cap is clamped to the smaller limit. This old context value does not make a small protobuf payload invalid.",
+   "spec": "06-wire-protocol.en.md:193–198"
+  },
+  {
+   "name": "terminal-predicate",
+   "operation": "runtime-predicate",
+   "rule": "terminal-failure-integrity",
+   "expect": "reject",
+   "surface": "reply",
+   "disposition": "protobuf-golden",
+   "target": "protobuf-operation-boundaries-v2/terminal-predicate",
+   "spec": "06-wire-protocol.en.md:292, 172–173; 07-framework-error-model.en.md:51–76"
+  },
+  {
+   "name": "durable-flags",
+   "operation": "durable-header",
+   "rule": "flags-exact",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "durable-checksum",
+   "operation": "checksum",
+   "rule": "crc32c-castagnoli",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "durable-trailing",
+   "operation": "bounded-reader",
+   "rule": "trailing-forbidden",
+   "expect": "reject",
+   "surface": "authority-payload-v1",
+   "disposition": "unchanged",
+   "target": "authority-payload-v1 unchanged"
+  },
+  {
+   "name": "stream-bind-rejected-reply-message",
+   "operation": "conditional-union",
+   "rule": "streamBind-rejected-message",
+   "expect": "accept",
+   "surface": "reply",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  },
+  {
+   "name": "stream-bind-rejected-reply-message-required",
+   "operation": "conditional-union",
+   "rule": "streamBind-rejected-message-required",
+   "expect": "reject",
+   "surface": "reply",
+   "disposition": "retired",
+   "target": "dialect wire layout (length prefixes, versions, TLV, discriminator bytes, ActorRef struct) is protobuf-native or removed"
+  }
+ ]
+}

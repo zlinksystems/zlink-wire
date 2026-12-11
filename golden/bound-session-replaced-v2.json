@@ -1,0 +1,73 @@
+{
+  "format": "bound-session-replaced-v2",
+  "sourceGolden": "bound-session-replaced-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (field 51 bound_session_replaced); no payload frame",
+  "passthrough": {
+    "receiverFenceCases": [
+      {
+        "name": "exactCurrentLifecycle",
+        "sessionOwnerNodeGeneration": "5",
+        "result": "apply"
+      },
+      {
+        "name": "preRestartLifecycle",
+        "sessionOwnerNodeGeneration": "4",
+        "result": "ignore-stale"
+      }
+    ]
+  },
+  "canonical": [
+    {
+      "name": "boundSessionReplaced",
+      "legacy": "canonical",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "9a03610a250a076163746f722d6110011a0b6163746f722d6f776e65722102000000000000002803300412380a0d73657373696f6e2d6f776e65721105000000000000001a0f73657373696f6e2d72756e74696d6520062a0973657373696f6e2d613007"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "zeroSessionOwnerNodeGeneration",
+      "legacy": "malformed.zeroSessionOwnerNodeGeneration",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "RetiredBoundSessionRouteFence.session_owner_node_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "9a03580a250a076163746f722d6110011a0b6163746f722d6f776e657221020000000000000028033004122f0a0d73657373696f6e2d6f776e65721a0f73657373696f6e2d72756e74696d6520062a0973657373696f6e2d613007"
+      ]
+    },
+    {
+      "name": "zeroRetiredBindingGeneration",
+      "legacy": "malformed.zeroRetiredBindingGeneration",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "RetiredBoundSessionRouteFence.retired_binding_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "9a035f0a250a076163746f722d6110011a0b6163746f722d6f776e65722102000000000000002803300412360a0d73657373696f6e2d6f776e65721105000000000000001a0f73657373696f6e2d72756e74696d6520062a0973657373696f6e2d61"
+      ]
+    },
+    {
+      "name": "truncatedRetiredBindingGeneration",
+      "legacy": "malformed.truncatedRetiredBindingGeneration",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "9a03610a250a076163746f722d6110011a0b6163746f722d6f776e65722102000000000000002803300412380a0d73657373696f6e2d6f776e65721105000000000000001a0f73657373696f6e2d72756e74696d6520062a0973657373696f6e2d6130"
+      ]
+    },
+    {
+      "name": "trailingByte",
+      "legacy": "malformed.trailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "9a03610a250a076163746f722d6110011a0b6163746f722d6f776e65722102000000000000002803300412380a0d73657373696f6e2d6f776e65721105000000000000001a0f73657373696f6e2d72756e74696d6520062a0973657373696f6e2d61300700"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "format": "actor-join-request-v2",
+  "sourceGolden": "actor-join-request-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "framesHex = [head frame ServiceRecord protobuf (field 28 actor_join), optional raw payload frame]",
+  "canonical": [
+    {
+      "name": "no-payload",
+      "legacy": "valid.no-payload",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e2013b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b"
+      ]
+    },
+    {
+      "name": "json-payload",
+      "legacy": "valid.json-payload",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e2015b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a1e0a0a6163746f722e6a6f696e12106170706c69636174696f6e2f6a736f6e",
+        "7b226e616d65223a22416461227d"
+      ]
+    },
+    {
+      "name": "non-json-payload",
+      "legacy": "valid.non-json-payload",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e201610801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a240a086a6f696e2e62696e12186170706c69636174696f6e2f782d7a6c696e6b2d74657374",
+        "00ff10"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "descriptorWithoutPayloadFrame",
+      "legacy": "invalid.truncated-envelope",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-descriptor-frame",
+      "framesHex": [
+        "e2015b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a1e0a0a6163746f722e6a6f696e12106170706c69636174696f6e2f6a736f6e"
+      ]
+    },
+    {
+      "name": "payloadFrameWithoutDescriptor",
+      "legacy": "invalid.extra-frame",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "payload-descriptor-frame",
+      "framesHex": [
+        "e2013b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b",
+        "00"
+      ]
+    },
+    {
+      "name": "malformed-fence",
+      "legacy": "invalid.malformed-fence",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "ActorRouteFence.actor_object_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "e20139080112180a056163746f721a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b"
+      ]
+    }
+  ]
+}

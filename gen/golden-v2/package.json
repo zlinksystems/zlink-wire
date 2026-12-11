@@ -1,0 +1,9 @@
+{
+  "name": "zlink-wire-golden-v2",
+  "private": true,
+  "type": "module",
+  "description": "Service wire protobuf conformance fixtures",
+  "dependencies": {
+    "protobufjs": "8.8.1"
+  }
+}

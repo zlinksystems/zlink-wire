@@ -1,0 +1,158 @@
+{
+  "format": "session-relocation-barrier-v2",
+  "sourceGolden": "session-relocation-barrier-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (commands 42/43/44)",
+  "passthrough": {
+    "identity": {
+      "relocationHigh": "7",
+      "relocationLow": "9",
+      "coordinatorOwnerId": "coordinator",
+      "coordinatorLeaseGeneration": "3",
+      "coordinatorNodeRid": "source",
+      "coordinatorNodeGeneration": "2",
+      "expectedAuthorityStoreVersion": "store-v17",
+      "actorId": "actor-1",
+      "objectGeneration": "5",
+      "sourceNodeRid": "source",
+      "sourceNodeGeneration": "2",
+      "sourceAuthorityOwnerGeneration": "11",
+      "sourceOwnerLeaseGeneration": "13",
+      "targetNodeRid": "target",
+      "targetNodeGeneration": "4",
+      "targetOwnerLeaseGeneration": "5",
+      "targetAuthorityOwnerGeneration": "12",
+      "sessionOwnerNodeRid": "source",
+      "sessionOwnerNodeGeneration": "2",
+      "sessionOwnerId": "session-owner",
+      "sessionOwnerLeaseGeneration": "8",
+      "sessionRid": "session",
+      "bindingGeneration": "6"
+    },
+    "receiverCases": [
+      {
+        "name": "identicalSealDuplicate",
+        "first": "sessionRelocationSeal",
+        "retry": "sessionRelocationSeal",
+        "result": "idempotent",
+        "stateTransitions": 1
+      },
+      {
+        "name": "conflictingSealDuplicate",
+        "first": "sessionRelocationSeal",
+        "retryMutation": "sourceAuthorityOwnerGeneration=12",
+        "result": "protocolError",
+        "stateTransitions": 1
+      },
+      {
+        "name": "identicalCommitDuplicate",
+        "first": "sessionRelocationRouteCommit",
+        "retry": "sessionRelocationRouteCommit",
+        "result": "alreadyApplied",
+        "stateTransitions": 1
+      },
+      {
+        "name": "conflictingCommitDuplicate",
+        "first": "sessionRelocationRouteCommit",
+        "retryMutation": "targetAuthorityOwnerGeneration=13",
+        "result": "protocolError",
+        "stateTransitions": 1
+      },
+      {
+        "name": "matchingAbort",
+        "seal": "sessionRelocationSeal",
+        "route": "sessionRelocationRouteAbort",
+        "result": "applied"
+      },
+      {
+        "name": "differentRelocationAbort",
+        "seal": "sessionRelocationSeal",
+        "routeMutation": "relocationLow=10",
+        "result": "stale"
+      }
+    ]
+  },
+  "canonical": [
+    {
+      "name": "sessionRelocationSeal",
+      "legacy": "canonical[0]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "d202a3010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d763137180222200a076163746f722d3110051a06736f75726365210200000000000000280b300d2a06736f757263653102000000000000003a0d73657373696f6e2d6f776e657240084a0773657373696f6e50065a06746172676574610400000000000000"
+      ]
+    },
+    {
+      "name": "sessionRelocationSealed",
+      "legacy": "canonical[1]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "da0292010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d7631371a200a076163746f722d3110051a06736f75726365210200000000000000280b300d2206736f75726365290200000000000000320d73657373696f6e2d6f776e65723808420773657373696f6e48065002"
+      ]
+    },
+    {
+      "name": "sessionRelocationBindingAbsent",
+      "legacy": "canonical[2]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "da0292010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d7631371a200a076163746f722d3110051a06736f75726365210200000000000000280b300d2206736f75726365290200000000000000320d73657373696f6e2d6f776e65723808420773657373696f6e48065003"
+      ]
+    },
+    {
+      "name": "sessionRelocationRouteCommit",
+      "legacy": "canonical[3]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e20296010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d763137180322076163746f722d3128053206736f75726365390200000000000000420d73657373696f6e2d6f776e65724808520773657373696f6e580662190a17080b100c1a067461726765742104000000000000002805"
+      ]
+    },
+    {
+      "name": "sessionRelocationRouteAbort",
+      "legacy": "canonical[4]",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e20281010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d763137180222076163746f722d3128053206736f75726365390200000000000000420d73657373696f6e2d6f776e65724808520773657373696f6e580662041202080b"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "missingSealResult",
+      "legacy": "malformed.missingSealResult",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "SessionRelocationSealed.seal_result",
+      "rule": "session-seal-result",
+      "framesHex": [
+        "da0290010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d7631371a200a076163746f722d3110051a06736f75726365210200000000000000280b300d2206736f75726365290200000000000000320d73657373696f6e2d6f776e65723808420773657373696f6e4806"
+      ]
+    },
+    {
+      "name": "unknownSealResult",
+      "legacy": "malformed.unknownSealResult",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "SessionRelocationSealed.seal_result",
+      "rule": "session-seal-result",
+      "framesHex": [
+        "da0292010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d7631371a200a076163746f722d3110051a06736f75726365210200000000000000280b300d2206736f75726365290200000000000000320d73657373696f6e2d6f776e65723808420773657373696f6e48065004"
+      ]
+    },
+    {
+      "name": "trailingSealResult",
+      "legacy": "malformed.trailingSealResult",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "da0292010a12090700000000000000110900000000000000122b0a0b636f6f7264696e61746f7210031a06736f757263652102000000000000002a0973746f72652d7631371a200a076163746f722d3110051a06736f75726365210200000000000000280b300d2206736f75726365290200000000000000320d73657373696f6e2d6f776e65723808420773657373696f6e4806500200"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "zeroSealResult",
+      "legacy": "malformed.zeroSealResult",
+      "reason": "protobuf bytes identical to missingSealResult (0 is omitted); covered by that case"
+    }
+  ]
+}

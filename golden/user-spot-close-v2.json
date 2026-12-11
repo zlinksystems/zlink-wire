@@ -1,0 +1,46 @@
+{
+  "format": "user-spot-close-v2",
+  "sourceGolden": "user-spot-close-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (field 48 user_spot_close); no payload frame",
+  "canonical": [
+    {
+      "name": "userSpotClose",
+      "legacy": "canonical.userSpotClose",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "8203450801120b09020000000000000010031a037372632104000000000000002a240a0673706f742d6110051a036473742107000000000000002806320873746f72652d7631300a"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "zeroTargetNodeGeneration",
+      "legacy": "malformed.zeroTargetNodeGeneration",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "UserSpotCloseFenceV1.target_node_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "82033c0801120b09020000000000000010031a037372632104000000000000002a1b0a0673706f742d6110051a036473742806320873746f72652d7631300a"
+      ]
+    },
+    {
+      "name": "trailingByte",
+      "legacy": "malformed.trailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "8203450801120b09020000000000000010031a037372632104000000000000002a240a0673706f742d6110051a036473742107000000000000002806320873746f72652d7631300a00"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "shortTargetBodyLength",
+      "legacy": "malformed.shortTargetBodyLength",
+      "reason": "the u16 fence body length no longer exists (protobuf message length is parsed by the runtime)"
+    }
+  ]
+}

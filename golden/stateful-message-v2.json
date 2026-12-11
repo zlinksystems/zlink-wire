@@ -1,0 +1,153 @@
+{
+  "format": "stateful-message-v2",
+  "sourceGolden": "stateful-message-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "framesHex = [head frame ServiceRecord protobuf (21/22/24/25/55), payload frame]. source_actor is absent in the migrated legacy cases.",
+  "passthrough": {
+    "values": {
+      "correlation": "1",
+      "operation": {
+        "high": "2",
+        "low": "3"
+      },
+      "messageFollowHopCount": 0,
+      "sourceId": "source",
+      "sourceActorGeneration": "4",
+      "targetId": "target",
+      "targetObjectGeneration": "5",
+      "targetNodeRid": "647374",
+      "targetNodeGeneration": "6",
+      "authorityOwnerGeneration": "7",
+      "ownerLeaseGeneration": "8",
+      "packetName": "Ping",
+      "contentType": "application/json",
+      "payload": "{}",
+      "metadata": {
+        "trace": "abc"
+      }
+    }
+  },
+  "canonical": [
+    {
+      "name": "spotSend-plain",
+      "legacy": "valid.spotSend-plain",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "aa014f0a0b090200000000000000100310001a06736f75726365221c0a0674617267657410051a03647374210600000000000000280730082a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "spotRequest-plain",
+      "legacy": "valid.spotRequest-plain",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "b201510801120b090200000000000000100318002206736f757263652a1c0a0674617267657410051a036473742106000000000000002807300832180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "actorSend-plain",
+      "legacy": "valid.actorSend-plain",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "c201470a0b09020000000000000010031000221c0a0674617267657410051a03647374210600000000000000280730083a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "actorSend-source-metadata",
+      "legacy": "valid.actorSend-source-metadata",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "c201570a0b09020000000000000010031000221c0a0674617267657410051a0364737421060000000000000028073008320e0a0c0a05747261636512036162633a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "actorRequest-plain",
+      "legacy": "valid.actorRequest-plain",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "ca01490801120b090200000000000000100318002a1c0a0674617267657410051a036473742106000000000000002807300842180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "actorRequest-source-metadata",
+      "legacy": "valid.actorRequest-source-metadata",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "ca01590801120b090200000000000000100318002a1c0a0674617267657410051a03647374210600000000000000280730083a0e0a0c0a057472616365120361626342180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "instanceSpotFollowWithoutSourceSpot",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "ba0346090d00000000000000120373726320012a180a04726f6f6d10011a016d210200000000000000280730013a1a0a06466f6c6c6f7712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ],
+      "note": "Command 55 has no operation identity or reply route. A node-origin send omits source_spot_id."
+    }
+  ],
+  "reject": [
+    {
+      "name": "spotSendMissingMessageFollowHopCount",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "required",
+      "framesHex": [
+        "aa014d0a0b09020000000000000010031a06736f75726365221c0a0674617267657410051a03647374210600000000000000280730082a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    },
+    {
+      "name": "actorRequestMessageFollowHopCountOverLimit",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "hop-count-zero-based",
+      "framesHex": [
+        "ca01490801120b090200000000000000100318092a1c0a0674617267657410051a036473742106000000000000002807300842180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "spotSend-source-metadata",
+      "legacy": "valid.spotSend-source-metadata",
+      "reason": "SpotSend has no metadata field"
+    },
+    {
+      "name": "spotRequest-source-metadata",
+      "legacy": "valid.spotRequest-source-metadata",
+      "reason": "SpotRequest has no metadata field"
+    },
+    {
+      "name": "spotRequest-forbidden-deadline",
+      "legacy": "invalid.spotRequest-forbidden-deadline",
+      "reason": "legacy field-order layout (a deadline in the spot request slot); the field no longer exists"
+    },
+    {
+      "name": "actorSend-legacy-source-width",
+      "legacy": "invalid.actorSend-legacy-source-width",
+      "reason": "legacy fixed-width source layout is gone (optional string/uint64 fields)"
+    },
+    {
+      "name": "actorRequest-forbidden-deadline",
+      "legacy": "invalid.actorRequest-forbidden-deadline",
+      "reason": "same as spotRequest-forbidden-deadline"
+    },
+    {
+      "name": "actorRequest-legacy-source-width",
+      "legacy": "invalid.actorRequest-legacy-source-width",
+      "reason": "same as actorSend-legacy-source-width"
+    }
+  ]
+}

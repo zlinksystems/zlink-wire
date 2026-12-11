@@ -1,0 +1,72 @@
+{
+  "format": "relocation-manifest-v2",
+  "sourceGolden": "relocation-manifest-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body)",
+  "canonical": [
+    {
+      "name": "manifest",
+      "legacy": "encodedHex",
+      "message": "RelocationManifestV2",
+      "magic": "5a4c544d",
+      "hex": "5a4c544d0200000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a69"
+    }
+  ],
+  "reject": [
+    {
+      "name": "wrongMagic",
+      "legacy": "reject.wrongMagic",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "magic",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "004c544d0200000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a69"
+    },
+    {
+      "name": "formatVersion1",
+      "legacy": "reject.formatVersion1",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "formatVersion",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "5a4c544d0100000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a69"
+    },
+    {
+      "name": "nonzeroFlags",
+      "legacy": "reject.nonzeroFlags",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "flags",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "5a4c544d0201000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a69"
+    },
+    {
+      "name": "bodyLengthMismatch",
+      "legacy": "reject.bodyLengthMismatch",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "bodyLength",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "5a4c544d0200000000004208c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a69"
+    },
+    {
+      "name": "crcMismatch",
+      "legacy": "reject.crcMismatch",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "crc32c",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "5a4c544d0200000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a96"
+    },
+    {
+      "name": "trailingByte",
+      "legacy": "reject.trailingByte",
+      "layer": "durable-envelope",
+      "message": "RelocationManifestV2",
+      "field": "bodyLength",
+      "rule": "durable-relocation-manifest-v2",
+      "hex": "5a4c544d0200000000004108c202154ea8093a1a20000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f22150a13080012076368756e6b2d3018c202254ea8093a78192a6900"
+    }
+  ]
+}

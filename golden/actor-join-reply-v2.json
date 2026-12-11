@@ -1,0 +1,166 @@
+{
+  "format": "actor-join-reply-v2",
+  "sourceGolden": "actor-join-reply-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf (field 20 reply, tail case_2 join); no payload frame",
+  "canonical": [
+    {
+      "name": "actorJoinAcceptedTypical",
+      "legacy": "canonical.actorJoinAcceptedTypical",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2011c082a1001221612140a120a100a0673706f742d311003180520808002"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      }
+    },
+    {
+      "name": "actorJoinAcceptedAtRelocationChunkLimitBound",
+      "legacy": "canonical.actorJoinAcceptedAtRelocationChunkLimitBound",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2013708ffffffffffffffff7f1001222912270a250a230a0873706f742d6d617810ffffffffffffffff7f18ffffffffffffffff7f2080808020"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      }
+    },
+    {
+      "name": "actorJoinRejectedWithSpot",
+      "legacy": "canonical.actorJoinRejectedWithSpot",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2011808081001221212100a0e120c0a0a0a0673706f742d321007"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      }
+    },
+    {
+      "name": "actorJoinRejectedWithoutSpot",
+      "legacy": "canonical.actorJoinRejectedWithoutSpot",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2010c08091001220612040a021200"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      }
+    }
+  ],
+  "reject": [
+    {
+      "name": "actorJoinAcceptedNotAdvertised",
+      "legacy": "canonical.actorJoinAcceptedNotAdvertised",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "ActorJoinReplyTail.Case1.receive_chunk_limit_bytes",
+      "rule": "required",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2011808071001221212100a0e0a0c0a0673706f742d3710011801"
+      ]
+    },
+    {
+      "name": "actorJoinAcceptedTruncatedReceiveChunkLimit",
+      "legacy": "malformed.actorJoinAcceptedTruncatedReceiveChunkLimit",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2011c082a1001221612140a120a100a0673706f742d3110031805208080"
+      ]
+    },
+    {
+      "name": "actorJoinAcceptedZeroMembershipEpoch",
+      "legacy": "malformed.actorJoinAcceptedZeroMembershipEpoch",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "ActorJoinReplyTail.Case1.membership_epoch",
+      "rule": "nonzero-u64",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2011a082a1001221412120a100a0e0a0673706f742d31100320808002"
+      ]
+    },
+    {
+      "name": "actorJoinInvalidJoinResultDiscriminant",
+      "legacy": "malformed.actorJoinInvalidJoinResultDiscriminant",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "ActorJoinReplyTail.selected_case",
+      "rule": "actor-join-reply-tail",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2010a082a1001220412020a00"
+      ]
+    },
+    {
+      "name": "actorJoinAcceptedReceiveChunkLimitExceedsBound",
+      "legacy": "malformed.actorJoinAcceptedReceiveChunkLimitExceedsBound",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "relocation-chunk-limit",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2011d082a1001221712150a130a110a0673706f742d31100318052081808020"
+      ]
+    },
+    {
+      "name": "actorJoinAcceptedTrailingByte",
+      "legacy": "malformed.actorJoinAcceptedTrailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_JOIN"
+        }
+      },
+      "framesHex": [
+        "a2011c082a1001221612140a120a100a0673706f742d31100318052080800200"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "actorJoinAcceptedForbiddenFlag",
+      "legacy": "malformed.actorJoinAcceptedForbiddenFlag",
+      "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+      "name": "actorJoinAcceptedBodyLengthTooLarge",
+      "legacy": "malformed.actorJoinAcceptedBodyLengthTooLarge",
+      "reason": "u16 selected-case body length no longer exists"
+    }
+  ]
+}

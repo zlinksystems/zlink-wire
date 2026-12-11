@@ -1,0 +1,36 @@
+{
+  "format": "creation-operation-terminal-v2",
+  "sourceGolden": "creation-operation-terminal-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "CreationOperationTerminalV2 protobuf message bytes; no envelope",
+  "canonical": [
+    {
+      "name": "creationTerminalEmpty",
+      "legacy": "canonical",
+      "message": "CreationOperationTerminalV2",
+      "framesHex": [
+        "08011a0d120b0a076163746f722d611001"
+      ]
+    },
+    {
+      "name": "creationTerminalWithInlinePayload",
+      "legacy": "new",
+      "message": "CreationOperationTerminalV2",
+      "framesHex": [
+        "08011a0d120b0a076163746f722d611001221b0a074372656174656412106170706c69636174696f6e2f6a736f6e2a027b7d"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "legacyV1VersionByte",
+      "legacy": "rejected.v1",
+      "layer": "parse",
+      "message": "CreationOperationTerminalV2",
+      "framesHex": [
+        "01"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "format": "service-decoder-fixtures-v2",
+  "sourceGolden": "service-decoder-fixtures-v1",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "62958e74b9ea36457781df1d278c043a000774081d8edb7723af76cc203336b6",
+  "encoding": "head frame = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
+  "canonical": [
+    {
+      "name": "livenessProbe",
+      "legacy": "canonical.livenessProbe",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "2a0a08888e98a8c0e0808101"
+      ]
+    },
+    {
+      "name": "livenessAck",
+      "legacy": "canonical.livenessAck",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "320a08888e98a8c0e0808101"
+      ],
+      "note": "echoes probe_id of livenessProbe"
+    },
+    {
+      "name": "frameworkErrorCodes",
+      "legacy": "frameworkErrors.canonical",
+      "enum": "FrameworkErrorCode",
+      "rule": "number = legacy wire value + 1; public value = legacy wire value",
+      "values": [
+        {
+          "name": "actorRouteNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_ROUTE_NOT_FOUND",
+          "number": 2,
+          "legacyWireValue": 1,
+          "publicValue": 1
+        },
+        {
+          "name": "actorCreateFailed",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_CREATE_FAILED",
+          "number": 3,
+          "legacyWireValue": 2,
+          "publicValue": 2
+        },
+        {
+          "name": "actorAlreadyExists",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_ALREADY_EXISTS",
+          "number": 4,
+          "legacyWireValue": 3,
+          "publicValue": 3
+        },
+        {
+          "name": "actorTypeMismatch",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_TYPE_MISMATCH",
+          "number": 5,
+          "legacyWireValue": 4,
+          "publicValue": 4
+        },
+        {
+          "name": "spotCreateFailed",
+          "protoName": "FRAMEWORK_ERROR_CODE_SPOT_CREATE_FAILED",
+          "number": 6,
+          "legacyWireValue": 5,
+          "publicValue": 5
+        },
+        {
+          "name": "spotRouteNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_SPOT_ROUTE_NOT_FOUND",
+          "number": 7,
+          "legacyWireValue": 6,
+          "publicValue": 6
+        },
+        {
+          "name": "spotTypeMismatch",
+          "protoName": "FRAMEWORK_ERROR_CODE_SPOT_TYPE_MISMATCH",
+          "number": 8,
+          "legacyWireValue": 7,
+          "publicValue": 7
+        },
+        {
+          "name": "actorSessionNotBound",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_SESSION_NOT_BOUND",
+          "number": 9,
+          "legacyWireValue": 8,
+          "publicValue": 8
+        },
+        {
+          "name": "handlerNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND",
+          "number": 10,
+          "legacyWireValue": 9,
+          "publicValue": 9
+        },
+        {
+          "name": "routeHandlerNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_ROUTE_HANDLER_NOT_FOUND",
+          "number": 11,
+          "legacyWireValue": 10,
+          "publicValue": 10
+        },
+        {
+          "name": "actorDispatchHandlerNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_DISPATCH_HANDLER_NOT_FOUND",
+          "number": 12,
+          "legacyWireValue": 11,
+          "publicValue": 11
+        },
+        {
+          "name": "payloadDecodeFailed",
+          "protoName": "FRAMEWORK_ERROR_CODE_PAYLOAD_DECODE_FAILED",
+          "number": 13,
+          "legacyWireValue": 12,
+          "publicValue": 12
+        },
+        {
+          "name": "routeNotConnected",
+          "protoName": "FRAMEWORK_ERROR_CODE_ROUTE_NOT_CONNECTED",
+          "number": 14,
+          "legacyWireValue": 13,
+          "publicValue": 13
+        },
+        {
+          "name": "requestTargetNotFound",
+          "protoName": "FRAMEWORK_ERROR_CODE_REQUEST_TARGET_NOT_FOUND",
+          "number": 15,
+          "legacyWireValue": 14,
+          "publicValue": 14
+        },
+        {
+          "name": "requestRejected",
+          "protoName": "FRAMEWORK_ERROR_CODE_REQUEST_REJECTED",
+          "number": 16,
+          "legacyWireValue": 15,
+          "publicValue": 15
+        },
+        {
+          "name": "requestProtocolError",
+          "protoName": "FRAMEWORK_ERROR_CODE_REQUEST_PROTOCOL_ERROR",
+          "number": 17,
+          "legacyWireValue": 16,
+          "publicValue": 16
+        },
+        {
+          "name": "requestFailed",
+          "protoName": "FRAMEWORK_ERROR_CODE_REQUEST_FAILED",
+          "number": 18,
+          "legacyWireValue": 17,
+          "publicValue": 17
+        },
+        {
+          "name": "workerQueueFull",
+          "protoName": "FRAMEWORK_ERROR_CODE_WORKER_QUEUE_FULL",
+          "number": 19,
+          "legacyWireValue": 18,
+          "publicValue": 18
+        },
+        {
+          "name": "workerTimedOut",
+          "protoName": "FRAMEWORK_ERROR_CODE_WORKER_TIMED_OUT",
+          "number": 20,
+          "legacyWireValue": 19,
+          "publicValue": 19
+        },
+        {
+          "name": "workerFailed",
+          "protoName": "FRAMEWORK_ERROR_CODE_WORKER_FAILED",
+          "number": 21,
+          "legacyWireValue": 20,
+          "publicValue": 20
+        },
+        {
+          "name": "actorLocationStale",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_LOCATION_STALE",
+          "number": 22,
+          "legacyWireValue": 21,
+          "publicValue": 21
+        },
+        {
+          "name": "actorCreateRejected",
+          "protoName": "FRAMEWORK_ERROR_CODE_ACTOR_CREATE_REJECTED",
+          "number": 23,
+          "legacyWireValue": 22,
+          "publicValue": 22
+        },
+        {
+          "name": "spotGenerationStale",
+          "protoName": "FRAMEWORK_ERROR_CODE_SPOT_GENERATION_STALE",
+          "number": 34,
+          "legacyWireValue": 33,
+          "publicValue": 33
+        },
+        {
+          "name": "spotMoving",
+          "protoName": "FRAMEWORK_ERROR_CODE_SPOT_MOVING",
+          "number": 35,
+          "legacyWireValue": 34,
+          "publicValue": 34
+        },
+        {
+          "name": "relocationDataLost",
+          "protoName": "FRAMEWORK_ERROR_CODE_RELOCATION_DATA_LOST",
+          "number": 36,
+          "legacyWireValue": 35,
+          "publicValue": 35
+        }
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "unknownCommand",
+      "legacy": "malformed.unknownCommand",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "ServiceRecord.command",
+      "rule": "ServiceRecord",
+      "framesHex": [
+        ""
+      ]
+    },
+    {
+      "name": "zeroProbeId",
+      "legacy": "malformed.zeroProbeId",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "LivenessProbe.probe_id",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "2a00"
+      ]
+    },
+    {
+      "name": "truncatedProbeId",
+      "legacy": "malformed.truncatedProbeId",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "2a0a08888e98a8c0e08081"
+      ]
+    },
+    {
+      "name": "trailingByte",
+      "legacy": "malformed.trailingByte",
+      "layer": "parse",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "2a0a08888e98a8c0e080810100"
+      ]
+    },
+    {
+      "name": "reservedPublicOnlyFirst",
+      "legacy": "frameworkErrors.malformed.reservedPublicOnlyFirst",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.failure_code",
+      "rule": "framework-error-code",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a2010608011001181a"
+      ]
+    },
+    {
+      "name": "reservedPublicOnlyLast",
+      "legacy": "frameworkErrors.malformed.reservedPublicOnlyLast",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.failure_code",
+      "rule": "framework-error-code",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a20106080110011821"
+      ]
+    },
+    {
+      "name": "unknownAfterRelocationDataLost",
+      "legacy": "frameworkErrors.malformed.unknownAfterRelocationDataLost",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.failure_code",
+      "rule": "framework-error-code",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_NODE_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a20106080110011825"
+      ]
+    },
+    {
+      "name": "metadataFrameWithoutEntries",
+      "legacy": "validator.metadata-empty",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "MetadataFrame.items",
+      "rule": "metadata-entry-total",
+      "framesHex": [
+        "82011c0a0012180a0450696e6712106170706c69636174696f6e2f6a736f6e",
+        "7b7d"
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "name": "wrongMagic",
+      "legacy": "malformed.wrongMagic",
+      "reason": "legacy flags/header byte (magic ZM) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    },
+    {
+      "name": "forbiddenFlag",
+      "legacy": "malformed.forbiddenFlag",
+      "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+    }
+  ]
+}
