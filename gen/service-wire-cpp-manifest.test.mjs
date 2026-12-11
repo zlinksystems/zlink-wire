@@ -46,3 +46,10 @@ test("output manifest counts the C++ generator among the four language renderers
 test("a command domain named like a reserved group is rejected", () => {
   assert.throws(() => cppCodecGroupNames({ commands: [{ domain: "formats" }] }), /reserved C\+\+ codec group/);
 });
+
+test("manifest runs the TypeScript validator as an independent producer", async () => {
+  const { emitters } = await import("./generate-service-wire-validators.mjs");
+  const entry = serviceWireOutputManifest.generators.find(({ id }) => id === "validators");
+  assert.deepEqual(entry.standaloneArgs, ["--lang", "ts"]);
+  assert.deepEqual(entry.outputs.map((file) => path.resolve(repositoryRoot, file)), [emitters.ts.file]);
+});

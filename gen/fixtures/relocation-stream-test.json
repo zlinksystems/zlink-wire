@@ -1,0 +1,56 @@
+{
+  "records": [
+    {
+      "headerHex": "12210a1209010000000000000011020000000000000012090a070a0161100118021800",
+      "payloadHex": ""
+    },
+    {
+      "headerHex": "08031a0408011200",
+      "payloadHex": "6100ff"
+    }
+  ],
+  "streamHex": "2312210a1209010000000000000011020000000000000012090a070a01611001180218000808031a04080112006100ff",
+  "crc32c": 1993880642,
+  "terminalPairs": [
+    {
+      "result": 1,
+      "failure": null,
+      "accept": true
+    },
+    {
+      "result": 1,
+      "failure": 26,
+      "accept": false
+    },
+    {
+      "result": 1,
+      "failure": 2,
+      "accept": false
+    },
+    {
+      "result": 102,
+      "failure": null,
+      "accept": true
+    },
+    {
+      "result": 102,
+      "failure": 19,
+      "accept": false
+    },
+    {
+      "result": 103,
+      "failure": 2,
+      "accept": true
+    },
+    {
+      "result": 107,
+      "failure": 2,
+      "accept": false
+    },
+    {
+      "result": 106,
+      "failure": 36,
+      "accept": true
+    }
+  ]
+}

@@ -1668,7 +1668,7 @@ function validateSemanticConstraints(constraints, contexts, fail) {
       disabled: { hasSnapshotAdapter: false },
       recreate: { hasSnapshotAdapter: false },
       snapshot: { hasSnapshotAdapter: true },
-      eligibility: "same-entry-exact-object-kind-type-policy-snapshot-adapter-availability-and-positive-available",
+      eligibility: "same-entry-exact-object-kind-type-policy-and-snapshot-adapter",
       "flat-set-cross-product": "forbidden",
       startupValidation: "derive-complete-descriptor-then-validate-before-host-start",
       bounds: {
@@ -5849,11 +5849,8 @@ function validateServiceInvariants(schema, types, fail) {
     { name: "objectKind", $ref: "stateful-object-kind" },
     { name: "type", $ref: "text8" },
     { name: "relocationPolicy", $ref: "relocation-policy-kind" },
-    { name: "activeCapacityLimit", $ref: "object-capacity-limit" },
-    { name: "pendingCapacityLimit", $ref: "object-pending-capacity-limit" },
     { name: "hasSnapshotAdapter", $ref: "bool8" },
-    { name: "available", $ref: "ordinal-or-zero" },
-  ], "$.types", "stateful capability must keep kind, type, policy, Snapshot adapter presence and capacity in one record");
+  ], "$.types", "stateful capability must keep kind, type, policy and Snapshot adapter presence in one record");
   if ((types.get("stateful-capability-entry")?.fields ?? []).some(
     (field) => field.name === "readableStateContractIds",
   )) {

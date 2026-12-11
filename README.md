@@ -18,11 +18,13 @@ ZLink 서비스 와이어 프로토콜의 계약 저장소 초안이다. zlink �
 
 ## 검증
 
+생성기는 protobuf 필드 주석의 값 종류와 생산처 인용 형식, runtime 규칙의 절 anchor 형식을 검사한다.
+`npm test`를 실행하려면 PATH에 proto3 optional을 지원하는 `protoc`가 있어야 한다.
+
 ```
 cd gen
 npm ci --ignore-scripts
-node validate-service-wire-schema.mjs --self-test
-node generate-service-wire-codecs.mjs --check
+npm test
 ```
 
 ## 초안 상태

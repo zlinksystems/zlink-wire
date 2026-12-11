@@ -162,7 +162,7 @@ final class ServiceWireCodec {
   record ChannelEntry(Text8 channelName, U32 weight) {}
   record ChannelVector(List<ChannelEntry> items) { ChannelVector{items=List.copyOf(items);} }
   record SortedText8Vector(List<Text8> items) { SortedText8Vector{items=List.copyOf(items);} }
-  record StatefulCapabilityEntry(StatefulObjectKind objectKind, Text8 type, RelocationPolicyKind relocationPolicy, ObjectCapacityLimit activeCapacityLimit, ObjectPendingCapacityLimit pendingCapacityLimit, Bool8 hasSnapshotAdapter, OrdinalOrZero available) {}
+  record StatefulCapabilityEntry(StatefulObjectKind objectKind, Text8 type, RelocationPolicyKind relocationPolicy, Bool8 hasSnapshotAdapter) {}
   record StatefulCapabilityVector(List<StatefulCapabilityEntry> items) { StatefulCapabilityVector{items=List.copyOf(items);} }
   record DescriptorExtension(RuntimeState runtimeState, ApplicationVersion applicationVersion, SortedText8Vector spotTypes, StatefulCapabilityVector statefulCapabilities, OptionalText8 maintenanceWave, SortedText8Vector protocolCapabilities, ObjectRole objectRole, U32 placementWeight, ObjectCapacityLimit activeCapacityLimit, ObjectPendingCapacityLimit pendingCapacityLimit, U32 activeCapacityUsed, U32 pendingCapacityUsed) {}
   record RouteMeshAdmission(Text8 meshName, Text8 securityIdentity, NonzeroU64 lifecycleGeneration, NonzeroU64 descriptorRevision, Endpoint advertisedEndpoint, ChannelVector channels, DescriptorExtension extension) {}
@@ -1420,19 +1420,13 @@ final class ServiceWireCodec {
     StatefulObjectKind objectKind = decodeStatefulObjectKind(r, c, flags);
     Text8 type = decodeText8(r, c, flags);
     RelocationPolicyKind relocationPolicy = decodeRelocationPolicyKind(r, c, flags);
-    ObjectCapacityLimit activeCapacityLimit = decodeObjectCapacityLimit(r, c, flags);
-    ObjectPendingCapacityLimit pendingCapacityLimit = decodeObjectPendingCapacityLimit(r, c, flags);
     Bool8 hasSnapshotAdapter = decodeBool8(r, c, flags);
-    OrdinalOrZero available = decodeOrdinalOrZero(r, c, flags);
-      return new StatefulCapabilityEntry(objectKind, type, relocationPolicy, activeCapacityLimit, pendingCapacityLimit, hasSnapshotAdapter, available); }
+      return new StatefulCapabilityEntry(objectKind, type, relocationPolicy, hasSnapshotAdapter); }
   private static void encodeStatefulCapabilityEntry(StatefulCapabilityEntry value, Writer w, DecoderContext c, int flags) throws IOException {
     encodeStatefulObjectKind(value.objectKind(), w, c, flags);
     encodeText8(value.type(), w, c, flags);
     encodeRelocationPolicyKind(value.relocationPolicy(), w, c, flags);
-    encodeObjectCapacityLimit(value.activeCapacityLimit(), w, c, flags);
-    encodeObjectPendingCapacityLimit(value.pendingCapacityLimit(), w, c, flags);
     encodeBool8(value.hasSnapshotAdapter(), w, c, flags);
-    encodeOrdinalOrZero(value.available(), w, c, flags);
      }
   private static StatefulCapabilityVector decodeStatefulCapabilityVector(Reader r, DecoderContext c, int flags) throws IOException {   int count=length(decodeU16(r,c,flags)); require(count<=1024,"stateful-capability-vector count"); List<StatefulCapabilityEntry> values=new ArrayList<>(count); for(int i=0;i<count;i++)values.add(decodeStatefulCapabilityEntry(r, c, flags)); try{for(int i=1;i<values.size();i++){StatefulCapabilityEntry previous=values.get(i-1),current=values.get(i);Writer left0=new Writer(),right0=new Writer();left0.uint(1,previous.objectKind().wire);left0.bytes(strictBytes(previous.type().value()));right0.uint(1,current.objectKind().wire);right0.bytes(strictBytes(current.type().value()));int compared0=compareUnsigned(left0.result(),right0.result());require(compared0!=0,"stateful-capability-vector unique");require(compared0<=0,"stateful-capability-vector sorted");}}catch(OutOfMemoryError failure){throw capacityError("stateful-capability-vector constraint capacity");} return new StatefulCapabilityVector(values); }
   private static void encodeStatefulCapabilityVector(StatefulCapabilityVector value, Writer w, DecoderContext c, int flags) throws IOException {   require(value.items().size()<=1024,"stateful-capability-vector count"); try{for(int i=1;i<value.items().size();i++){StatefulCapabilityEntry previous=value.items().get(i-1),current=value.items().get(i);Writer left0=new Writer(),right0=new Writer();left0.uint(1,previous.objectKind().wire);left0.bytes(strictBytes(previous.type().value()));right0.uint(1,current.objectKind().wire);right0.bytes(strictBytes(current.type().value()));int compared0=compareUnsigned(left0.result(),right0.result());require(compared0!=0,"stateful-capability-vector unique");require(compared0<=0,"stateful-capability-vector sorted");}}catch(OutOfMemoryError failure){throw capacityError("stateful-capability-vector constraint capacity");} encodeU16(new U16((int)(value.items().size())),w,c,flags); for(StatefulCapabilityEntry item:value.items())encodeStatefulCapabilityEntry(item, w, c, flags);  }

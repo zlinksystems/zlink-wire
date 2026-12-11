@@ -4405,7 +4405,7 @@ function writeSortedText8Vector(input: SortedText8Vector, writer: Writer, contex
 export function decodeSortedText8Vector(bytes: Uint8Array, context: ServiceWireDecoderContext): SortedText8Vector { const reader = new Reader(bytes); const value = readSortedText8Vector(reader, context, {}, 0); reader.done("sorted-text8-vector"); return value; }
 export function encodeSortedText8Vector(value: SortedText8Vector, context: ServiceWireDecoderContext): Uint8Array { const writer = new Writer(); writeSortedText8Vector(value, writer, context, {}, 0); return writer.result(); }
 
-export type StatefulCapabilityEntry = { readonly objectKind: StatefulObjectKind; readonly type: Text8; readonly relocationPolicy: RelocationPolicyKind; readonly activeCapacityLimit: ObjectCapacityLimit; readonly pendingCapacityLimit: ObjectPendingCapacityLimit; readonly hasSnapshotAdapter: Bool8; readonly available: OrdinalOrZero };
+export type StatefulCapabilityEntry = { readonly objectKind: StatefulObjectKind; readonly type: Text8; readonly relocationPolicy: RelocationPolicyKind; readonly hasSnapshotAdapter: Bool8 };
 
 function readStatefulCapabilityEntry(reader: Reader, context: ServiceWireDecoderContext, enclosing: any, flags: number): StatefulCapabilityEntry {
   void context; void enclosing; void flags;
@@ -4419,16 +4419,7 @@ function readStatefulCapabilityEntry(reader: Reader, context: ServiceWireDecoder
   value["relocationPolicy"] = readRelocationPolicyKind(reader, context, value, flags);
 
 
-  value["activeCapacityLimit"] = readObjectCapacityLimit(reader, context, value, flags);
-
-
-  value["pendingCapacityLimit"] = readObjectPendingCapacityLimit(reader, context, value, flags);
-
-
   value["hasSnapshotAdapter"] = readBool8(reader, context, value, flags);
-
-
-  value["available"] = readOrdinalOrZero(reader, context, value, flags);
 
 
 
@@ -4452,22 +4443,10 @@ function writeStatefulCapabilityEntry(input: StatefulCapabilityEntry, writer: Wr
 
 
   writeRelocationPolicyKind(value["relocationPolicy"], writer, context, value, flags);
-  if (value["activeCapacityLimit"] === undefined) fail("activeCapacityLimit required");
-
-
-  writeObjectCapacityLimit(value["activeCapacityLimit"], writer, context, value, flags);
-  if (value["pendingCapacityLimit"] === undefined) fail("pendingCapacityLimit required");
-
-
-  writeObjectPendingCapacityLimit(value["pendingCapacityLimit"], writer, context, value, flags);
   if (value["hasSnapshotAdapter"] === undefined) fail("hasSnapshotAdapter required");
 
 
   writeBool8(value["hasSnapshotAdapter"], writer, context, value, flags);
-  if (value["available"] === undefined) fail("available required");
-
-
-  writeOrdinalOrZero(numeric(value["available"]), writer, context, value, flags);
 }
 export function decodeStatefulCapabilityEntry(bytes: Uint8Array, context: ServiceWireDecoderContext): StatefulCapabilityEntry { const reader = new Reader(bytes); const value = readStatefulCapabilityEntry(reader, context, {}, 0); reader.done("stateful-capability-entry"); return value; }
 export function encodeStatefulCapabilityEntry(value: StatefulCapabilityEntry, context: ServiceWireDecoderContext): Uint8Array { const writer = new Writer(); writeStatefulCapabilityEntry(value, writer, context, {}, 0); return writer.result(); }

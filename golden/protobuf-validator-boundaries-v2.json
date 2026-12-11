@@ -1,0 +1,16 @@
+{
+  "metadata": [
+    { "key": "k", "unit": "", "repeat": 0, "encodedBytes": 5, "error": null },
+    { "key": "k", "unit": "x", "repeat": 122, "encodedBytes": 129, "error": null },
+    { "key": "k", "unit": "x", "repeat": 123, "encodedBytes": 131, "error": null },
+    { "key": "k", "unit": "x", "repeat": 1015, "encodedBytes": 1024, "error": null },
+    { "key": "k", "unit": "x", "repeat": 1016, "encodedBytes": 1025, "error": "metadata-entry-total" },
+    { "key": "k", "unit": "é", "repeat": 508, "encodedBytes": 1025, "error": "metadata-entry-total" }
+  ],
+  "wireUtf8": [
+    { "hex": "0a02c328", "value": null },
+    { "hex": "0a03eda080", "value": null },
+    { "hex": "0a03efbfbd", "value": "�" },
+    { "hex": "0a03efbbbf", "value": "﻿" }
+  ]
+}

@@ -21,9 +21,9 @@ function executeTool(entry, mode, schemaPath) {
   const outputs = entry.output === undefined ? entry.outputs : [entry.output];
   const argumentsList = [
     resolveOutput(entry.tool),
-    mode,
-    schemaPath,
-    ...outputs.map(resolveOutput),
+    ...(entry.standaloneArgs
+      ? [...entry.standaloneArgs, ...(mode === "--check" ? [mode] : [])]
+      : [mode, schemaPath, ...outputs.map(resolveOutput)]),
   ];
   const result = spawnSync(process.execPath, argumentsList, {
     cwd: protocolDirectory,
@@ -56,7 +56,7 @@ function synchronizeRuntimeOutputs(mode) {
 
 function declaredGeneratedOutputs() {
   const relativePaths = [
-    ...manifest.languages.map((language) => language.output),
+    ...manifest.languages.flatMap((language) => [language.output, ...language.runtimeOutputs]),
     ...manifest.generators.flatMap((generator) => generator.outputs),
   ];
   return new Set(relativePaths
