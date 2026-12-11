@@ -7972,7 +7972,7 @@ function runSelfTests(schema) {
         (entry) => entry.kind === "owner-lease-timing-integrity",
       );
       constraint.renewIntervalMs = 1000;
-      constraint.renewTimeoutMs = 8000;
+      constraint.renewTimeoutMs = 13000;
     }, "max(renew interval, renew timeout)"],
     ["obsolete weight maximum", (candidate) => {
       candidate.bounds.find((entry) => entry.name === "weightMax").value = 100;
