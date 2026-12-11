@@ -12,9 +12,9 @@ using Pb = global::Zlink.Framework.Runtime.Protocol.ServiceWireV1;
 
 namespace Zlink.Framework.Runtime.Protocol.ServiceWire;
 
-public readonly record struct ValidationError(string Rule, string Field);
+internal readonly record struct ValidationError(string Rule, string Field);
 
-public readonly record struct ValidatorContext
+internal readonly record struct ValidatorContext
 {
     public long FrameCount { get; init; }
     public long? PayloadBytes { get; init; }
@@ -23,17 +23,17 @@ public readonly record struct ValidatorContext
     public int? TerminalResult { get; init; }
 }
 
-public readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
+internal readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
 
-public readonly record struct RuntimeRuleValue(long? Number, string? Text)
+internal readonly record struct RuntimeRuleValue(long? Number, string? Text)
 {
     public RuntimeRuleValue(long value) : this(value, null) {}
     public RuntimeRuleValue(string value) : this(null, value) {}
 }
 
-public readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
+internal readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
 
-public static class ServiceWireValidator
+internal static class ServiceWireValidator
 {
     public static class CONSTANTS
     {
@@ -131,7 +131,7 @@ public static class ServiceWireValidator
 
     public static ReadOnlySpan<RuntimeRule> RUNTIME_RULES => RuntimeRules;
 
-    public static class DURABLE
+    internal static class DURABLE
     {
         public static readonly DurableFormat InstanceActivationRecoveryV2 = new("instance-activation-recovery-v2", "durable-instance-activation-recovery-v2", 0x5a4c4941U, 2, 0, 1048591);
         public static readonly DurableFormat RelocationManifestV2 = new("relocation-manifest-v2", "durable-relocation-manifest-v2", 0x5a4c544dU, 2, 0, 33554432);
@@ -1405,7 +1405,7 @@ public static class ServiceWireValidator
             if (Validate(m.Route, c) is { } error)
                 return At(error, "route");
         }
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
         if (m.HasSourceSpotId)
         {
@@ -1470,7 +1470,7 @@ public static class ServiceWireValidator
                 return At(error, "object");
         }
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if (!(m.HasPayloadTotalLength)) return new ValidationError("required", "payloadTotalLength");
         if (m.HasPayloadTotalLength && (m.PayloadTotalLength > BOUNDS.relocationEnvelopeBytes)) return new ValidationError("relocation-logical-length", "payloadTotalLength");
         if (!(m.HasPayloadChunkCount)) return new ValidationError("required", "payloadChunkCount");
@@ -1506,7 +1506,7 @@ public static class ServiceWireValidator
                 return At(error, "actor");
         }
         if (m.SessionOwnerNodeRid.Length < 1 || m.SessionOwnerNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionOwnerNodeRid");
-        if (m.SessionOwnerNodeGeneration < 1 || m.SessionOwnerNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.SessionOwnerNodeGeneration == 0) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
         {
             var byteCount = Utf8Length(m.SessionOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SessionOwnerId.Contains('\0')) return new ValidationError("text8", "sessionOwnerId");
@@ -1515,7 +1515,7 @@ public static class ServiceWireValidator
         if (m.SessionRid.Length < 1 || m.SessionRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionRid");
         if (m.BindingGeneration < 1 || m.BindingGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "bindingGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
         return null;
     }
@@ -1541,7 +1541,7 @@ public static class ServiceWireValidator
                 return At(error, "actor");
         }
         if (m.SessionOwnerNodeRid.Length < 1 || m.SessionOwnerNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionOwnerNodeRid");
-        if (m.SessionOwnerNodeGeneration < 1 || m.SessionOwnerNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.SessionOwnerNodeGeneration == 0) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
         {
             var byteCount = Utf8Length(m.SessionOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SessionOwnerId.Contains('\0')) return new ValidationError("text8", "sessionOwnerId");
@@ -1575,7 +1575,7 @@ public static class ServiceWireValidator
         }
         if (m.ActorObjectGeneration < 1 || m.ActorObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorObjectGeneration");
         if (m.SessionOwnerNodeRid.Length < 1 || m.SessionOwnerNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionOwnerNodeRid");
-        if (m.SessionOwnerNodeGeneration < 1 || m.SessionOwnerNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.SessionOwnerNodeGeneration == 0) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
         {
             var byteCount = Utf8Length(m.SessionOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SessionOwnerId.Contains('\0')) return new ValidationError("text8", "sessionOwnerId");
@@ -1635,7 +1635,7 @@ public static class ServiceWireValidator
                 return At(error, "operation");
         }
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.SpotId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SpotId.Contains('\0')) return new ValidationError("text8", "spotId");
@@ -1665,7 +1665,7 @@ public static class ServiceWireValidator
                 return At(error, "operation");
         }
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if (!(m.Target != null)) return new ValidationError("required", "target");
         if (m.Target != null)
         {
@@ -1687,7 +1687,7 @@ public static class ServiceWireValidator
                 return At(error, "operation");
         }
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.ActorId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
@@ -1821,7 +1821,7 @@ public static class ServiceWireValidator
 
     public static ValidationError? Validate(Pb.InstanceSpotFollow m, ValidatorContext c = default)
     {
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
         if (m.HasSourceSpotId)
         {
@@ -2084,7 +2084,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.RetiredBoundSessionRouteFence m, ValidatorContext c = default)
     {
         if (m.SessionOwnerNodeRid.Length < 1 || m.SessionOwnerNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionOwnerNodeRid");
-        if (m.SessionOwnerNodeGeneration < 1 || m.SessionOwnerNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.SessionOwnerNodeGeneration == 0) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
         {
             var byteCount = Utf8Length(m.SessionOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SessionOwnerId.Contains('\0')) return new ValidationError("text8", "sessionOwnerId");
@@ -2116,7 +2116,7 @@ public static class ServiceWireValidator
         if (m.PreviousAuthorityOwnerGeneration < 1 || m.PreviousAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "previousAuthorityOwnerGeneration");
         if (m.TargetAuthorityOwnerGeneration < 1 || m.TargetAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetAuthorityOwnerGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (m.TargetOwnerLeaseGeneration < 1 || m.TargetOwnerLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetOwnerLeaseGeneration");
         if (!((m.TargetAuthorityOwnerGeneration > m.PreviousAuthorityOwnerGeneration))) return new ValidationError("session-relocation-commit-generation", "targetAuthorityOwnerGeneration");
         return null;
@@ -2143,13 +2143,13 @@ public static class ServiceWireValidator
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetMeshName.Contains('\0')) return new ValidationError("text8", "targetMeshName");
         }
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         {
             var byteCount = Utf8Length(m.TargetDescriptorVersion);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetDescriptorVersion.Contains('\0')) return new ValidationError("text8", "targetDescriptorVersion");
         }
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if (m.HasSourceSpotId)
         {
             var byteCount = Utf8Length(m.SourceSpotId);
@@ -2197,7 +2197,7 @@ public static class ServiceWireValidator
         if (m.ObjectGeneration < 1 || m.ObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "objectGeneration");
         if (m.AuthorityOwnerGeneration < 1 || m.AuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "authorityOwnerGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         {
             var byteCount = Utf8Length(m.TargetOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetOwnerId.Contains('\0')) return new ValidationError("text8", "targetOwnerId");
@@ -2215,7 +2215,7 @@ public static class ServiceWireValidator
         }
         if (m.ActorObjectGeneration < 1 || m.ActorObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorObjectGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (m.ExpectedAuthorityOwnerGeneration < 1 || m.ExpectedAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "expectedAuthorityOwnerGeneration");
         if (m.ExpectedOwnerLeaseGeneration < 1 || m.ExpectedOwnerLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "expectedOwnerLeaseGeneration");
         return null;
@@ -2229,7 +2229,7 @@ public static class ServiceWireValidator
         }
         if (m.SpotObjectGeneration < 1 || m.SpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "spotObjectGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (m.ExpectedAuthorityOwnerGeneration < 1 || m.ExpectedAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "expectedAuthorityOwnerGeneration");
         if (m.ExpectedOwnerLeaseGeneration < 1 || m.ExpectedOwnerLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "expectedOwnerLeaseGeneration");
         return null;
@@ -2243,7 +2243,7 @@ public static class ServiceWireValidator
         }
         if (m.SpotObjectGeneration < 1 || m.SpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "spotObjectGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (m.ExpectedAuthorityOwnerGeneration < 1 || m.ExpectedAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "expectedAuthorityOwnerGeneration");
         {
             var byteCount = Utf8Length(m.ExpectedStoreVersion);
@@ -2408,7 +2408,7 @@ public static class ServiceWireValidator
         }
         if (m.CoordinatorLeaseGeneration < 1 || m.CoordinatorLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "coordinatorLeaseGeneration");
         if (m.CoordinatorNodeRid.Length < 1 || m.CoordinatorNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "coordinatorNodeRid");
-        if (m.CoordinatorNodeGeneration < 1 || m.CoordinatorNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "coordinatorNodeGeneration");
+        if (m.CoordinatorNodeGeneration == 0) return new ValidationError("nonzero-u64", "coordinatorNodeGeneration");
         {
             var byteCount = Utf8Length(m.ExpectedAuthorityStoreVersion);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.authorityStoreVersionBytes || m.ExpectedAuthorityStoreVersion.Contains('\0')) return new ValidationError("authority-store-version", "expectedAuthorityStoreVersion");
@@ -2419,7 +2419,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.RelocationTargetFence m, ValidatorContext c = default)
     {
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         {
             var byteCount = Utf8Length(m.TargetOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetOwnerId.Contains('\0')) return new ValidationError("text8", "targetOwnerId");
@@ -2436,7 +2436,7 @@ public static class ServiceWireValidator
         }
         if (m.SourceOwnerLeaseGeneration < 1 || m.SourceOwnerLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceOwnerLeaseGeneration");
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         return null;
     }
 
@@ -2597,7 +2597,7 @@ public static class ServiceWireValidator
             var byteCount = Utf8Length(m.SecurityIdentity);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SecurityIdentity.Contains('\0')) return new ValidationError("text8", "securityIdentity");
         }
-        if (m.LifecycleGeneration < 1 || m.LifecycleGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "lifecycleGeneration");
+        if (m.LifecycleGeneration == 0) return new ValidationError("nonzero-u64", "lifecycleGeneration");
         if (m.DescriptorRevision < 1 || m.DescriptorRevision > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "descriptorRevision");
         {
             var byteCount = Utf8Length(m.AdvertisedEndpoint);
@@ -2657,7 +2657,7 @@ public static class ServiceWireValidator
         }
         if ((int)m.Direction != 2) return new ValidationError("client-to-server", "direction");
         if (m.ServerRid.Length < 1 || m.ServerRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "serverRid");
-        if (m.LifecycleGeneration < 1 || m.LifecycleGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "lifecycleGeneration");
+        if (m.LifecycleGeneration == 0) return new ValidationError("nonzero-u64", "lifecycleGeneration");
         if (m.DescriptorRevision < 1 || m.DescriptorRevision > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "descriptorRevision");
         if (!(m.HasWeight)) return new ValidationError("required", "weight");
         if (m.HasWeight && (m.Weight > BOUNDS.weightMax)) return new ValidationError("weight", "weight");
@@ -3192,7 +3192,17 @@ public static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
+        if (m.Completion != null)
+        {
+            if (Validate(m.Completion, c) is { } error)
+                return At(error, "completion");
+        }
         if (!(((m.PayloadDescriptor != null && m.PayloadDescriptor.PacketName == CONSTANTS.joinRecoveryPacketName) && (m.PayloadDescriptor != null && m.PayloadDescriptor.ContentType == CONSTANTS.joinRecoveryContentType)))) return new ValidationError("join-relocation-saved-work", "payloadDescriptor");
+        return null;
+    }
+
+    public static ValidationError? Validate(Pb.JoinCompletionRequested m, ValidatorContext c = default)
+    {
         return null;
     }
 
@@ -3248,7 +3258,7 @@ public static class ServiceWireValidator
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetSpotId.Contains('\0')) return new ValidationError("text8", "targetSpotId");
         }
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         if (m.TargetSpotGeneration < 1 || m.TargetSpotGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetSpotGeneration");
         if (m.TargetAuthorityOwnerGeneration < 1 || m.TargetAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetAuthorityOwnerGeneration");
         if (m.TargetSpotAuthorityOwnerGeneration < 1 || m.TargetSpotAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetSpotAuthorityOwnerGeneration");
@@ -3258,7 +3268,7 @@ public static class ServiceWireValidator
             if (Validate(m.Coordinator, c) is { } error)
                 return At(error, "coordinator");
         }
-        if (m.ActorNodeGeneration < 1 || m.ActorNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorNodeGeneration");
+        if (m.ActorNodeGeneration == 0) return new ValidationError("nonzero-u64", "actorNodeGeneration");
         if (!(((m.RelocationContentType == CONSTANTS.joinRelocationRecreateContentType) || (m.RelocationContentType == CONSTANTS.joinRelocationSnapshotContentType)))) return new ValidationError("join-relocation-saved-work-metadata", "relocationContentType");
         return null;
     }
@@ -3549,7 +3559,7 @@ public static class ServiceWireValidator
             if (Validate(m.Route, c) is { } error)
                 return At(error, "route");
         }
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         if ((int)m.OperationKind is not (2 or 3)) return new ValidationError("instance-operation-kind", "operationKind");
         if (!(m.PayloadDescriptor != null)) return new ValidationError("required", "payloadDescriptor");
         if (m.PayloadDescriptor != null)
@@ -3589,7 +3599,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.FrozenSourceIdentity.Types.Case1 m, ValidatorContext c = default)
     {
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.SourceOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SourceOwnerId.Contains('\0')) return new ValidationError("text8", "sourceOwnerId");
@@ -3601,7 +3611,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.FrozenSourceIdentity.Types.Case2 m, ValidatorContext c = default)
     {
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.SourceOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SourceOwnerId.Contains('\0')) return new ValidationError("text8", "sourceOwnerId");
@@ -3617,7 +3627,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.FrozenSourceIdentity.Types.Case3 m, ValidatorContext c = default)
     {
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.SourceOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SourceOwnerId.Contains('\0')) return new ValidationError("text8", "sourceOwnerId");
@@ -3634,7 +3644,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.FrozenSourceIdentity.Types.Case4 m, ValidatorContext c = default)
     {
         if (m.SourceNodeRid.Length < 1 || m.SourceNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceNodeRid");
-        if (m.SourceNodeGeneration < 1 || m.SourceNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
+        if (m.SourceNodeGeneration == 0) return new ValidationError("nonzero-u64", "sourceNodeGeneration");
         {
             var byteCount = Utf8Length(m.SourceOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SourceOwnerId.Contains('\0')) return new ValidationError("text8", "sourceOwnerId");
@@ -3805,7 +3815,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.InstanceRouteV1.Types.Case1 m, ValidatorContext c = default)
     {
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         {
             var byteCount = Utf8Length(m.TargetSpotId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetSpotId.Contains('\0')) return new ValidationError("text8", "targetSpotId");
@@ -3823,7 +3833,7 @@ public static class ServiceWireValidator
     public static ValidationError? Validate(Pb.InstanceRouteV1.Types.Case2 m, ValidatorContext c = default)
     {
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration < 1 || m.TargetNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
         {
             var byteCount = Utf8Length(m.TargetSpotId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetSpotId.Contains('\0')) return new ValidationError("text8", "targetSpotId");
@@ -3970,7 +3980,7 @@ public static class ServiceWireValidator
     {
         if (m.ParticipantId < 1 || m.ParticipantId > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "participantId");
         if (m.SessionOwnerNodeRid.Length < 1 || m.SessionOwnerNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionOwnerNodeRid");
-        if (m.SessionOwnerNodeGeneration < 1 || m.SessionOwnerNodeGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.SessionOwnerNodeGeneration == 0) return new ValidationError("nonzero-u64", "sessionOwnerNodeGeneration");
         {
             var byteCount = Utf8Length(m.SessionOwnerId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SessionOwnerId.Contains('\0')) return new ValidationError("text8", "sessionOwnerId");
@@ -4057,7 +4067,7 @@ public static class ServiceWireValidator
         return null;
     }
 
-    public readonly record struct RelocationAttachment(Pb.JoinRelocationSavedWorkPayload? JoinRelocationSavedWorkPayload = null);
+    internal readonly record struct RelocationAttachment(Pb.JoinRelocationSavedWorkPayload? JoinRelocationSavedWorkPayload = null);
 
     public static ValidationError? ValidateRelocationRecordPayload(
         Pb.RelocationRecordHeader header, ReadOnlySpan<byte> bytes, out RelocationAttachment attachment,
@@ -4106,7 +4116,7 @@ public static class ServiceWireValidator
     public delegate void RelocationRecordHandler(Pb.RelocationRecordHeader header, ReadOnlySpan<byte> payload, RelocationAttachment attachment);
 
     /// <summary>Dispose to return scratch storage used for split headers and payloads.</summary>
-    public sealed class RelocationStreamValidator : IDisposable
+    internal sealed class RelocationStreamValidator : IDisposable
     {
         private enum Stage { Prefix, Header, Payload }
 

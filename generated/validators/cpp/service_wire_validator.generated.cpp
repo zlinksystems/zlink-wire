@@ -991,7 +991,7 @@ ValidationResult validate([[maybe_unused]] const pb::InstanceSpot& m, [[maybe_un
     if (m.has_route()) {
         if (auto error = validate(m.route(), c)) return at(*error, "route");
     }
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
     if (m.has_source_spot_id() && (m.source_spot_id().size() < 1LL || m.source_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_spot_id()) || std::string_view(m.source_spot_id()).find('\0') != std::string_view::npos)) return fail("text8", "sourceSpotId");
     if (m.operation_kind() != 2 && m.operation_kind() != 3) return fail("instance-operation-kind", "operationKind");
@@ -1035,7 +1035,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationPrepare& m, [[may
         if (auto error = validate(m.object(), c)) return at(*error, "object");
     }
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (!m.has_payload_total_length()) return fail("required", "payloadTotalLength");
     if (m.has_payload_total_length() && (m.payload_total_length() > BOUNDS.relocationEnvelopeBytes)) return fail("relocation-logical-length", "payloadTotalLength");
     if (!m.has_payload_chunk_count()) return fail("required", "payloadChunkCount");
@@ -1064,13 +1064,13 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationSeal& m, [
         if (auto error = validate(m.actor(), c)) return at(*error, "actor");
     }
     if (m.session_owner_node_rid().size() < 1LL || m.session_owner_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-    if (m.session_owner_node_generation() < 1LL || m.session_owner_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+    if (m.session_owner_node_generation() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
     if (m.session_owner_id().size() < 1LL || m.session_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.session_owner_id()) || std::string_view(m.session_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sessionOwnerId");
     if (m.session_owner_lease_generation() < 1LL || m.session_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
     if (m.binding_generation() < 1LL || m.binding_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "bindingGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
     return std::nullopt;
 }
@@ -1089,7 +1089,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationSealed& m,
         if (auto error = validate(m.actor(), c)) return at(*error, "actor");
     }
     if (m.session_owner_node_rid().size() < 1LL || m.session_owner_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-    if (m.session_owner_node_generation() < 1LL || m.session_owner_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+    if (m.session_owner_node_generation() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
     if (m.session_owner_id().size() < 1LL || m.session_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.session_owner_id()) || std::string_view(m.session_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sessionOwnerId");
     if (m.session_owner_lease_generation() < 1LL || m.session_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -1112,7 +1112,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationRoute& m, 
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
     if (m.session_owner_node_rid().size() < 1LL || m.session_owner_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-    if (m.session_owner_node_generation() < 1LL || m.session_owner_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+    if (m.session_owner_node_generation() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
     if (m.session_owner_id().size() < 1LL || m.session_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.session_owner_id()) || std::string_view(m.session_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sessionOwnerId");
     if (m.session_owner_lease_generation() < 1LL || m.session_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -1155,7 +1155,7 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotCreate& m, [[maybe_
         if (auto error = validate(m.operation(), c)) return at(*error, "operation");
     }
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.spot_id().size() < 1LL || m.spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.spot_id()) || std::string_view(m.spot_id()).find('\0') != std::string_view::npos) return fail("text8", "spotId");
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
     if (!m.has_reservation()) return fail("required", "reservation");
@@ -1174,7 +1174,7 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotClose& m, [[maybe_u
         if (auto error = validate(m.operation(), c)) return at(*error, "operation");
     }
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (!m.has_target()) return fail("required", "target");
     if (m.has_target()) {
         if (auto error = validate(m.target(), c)) return at(*error, "target");
@@ -1191,7 +1191,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorCreate& m, [[maybe_unu
         if (auto error = validate(m.operation(), c)) return at(*error, "operation");
     }
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
     if (!m.has_reservation()) return fail("required", "reservation");
@@ -1286,7 +1286,7 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionClose& m, [[may
 }
 
 ValidationResult validate([[maybe_unused]] const pb::InstanceSpotFollow& m, [[maybe_unused]] const ValidatorContext& c) {
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
     if (m.has_source_spot_id() && (m.source_spot_id().size() < 1LL || m.source_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_spot_id()) || std::string_view(m.source_spot_id()).find('\0') != std::string_view::npos)) return fail("text8", "sourceSpotId");
     if (!m.has_message_follow_hop_count()) return fail("required", "messageFollowHopCount");
@@ -1464,7 +1464,7 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionBindingTransiti
 
 ValidationResult validate([[maybe_unused]] const pb::RetiredBoundSessionRouteFence& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.session_owner_node_rid().size() < 1LL || m.session_owner_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-    if (m.session_owner_node_generation() < 1LL || m.session_owner_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+    if (m.session_owner_node_generation() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
     if (m.session_owner_id().size() < 1LL || m.session_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.session_owner_id()) || std::string_view(m.session_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sessionOwnerId");
     if (m.session_owner_lease_generation() < 1LL || m.session_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -1487,7 +1487,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationRouteUpdat
     if (m.previous_authority_owner_generation() < 1LL || m.previous_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "previousAuthorityOwnerGeneration");
     if (m.target_authority_owner_generation() < 1LL || m.target_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetAuthorityOwnerGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_owner_lease_generation() < 1LL || m.target_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
     if (!((m.target_authority_owner_generation() > m.previous_authority_owner_generation()))) return fail("session-relocation-commit-generation", "targetAuthorityOwnerGeneration");
     return std::nullopt;
@@ -1503,10 +1503,10 @@ ValidationResult validate([[maybe_unused]] const pb::InstanceActivationRecoveryV
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
     if (m.target_mesh_name().size() < 1LL || m.target_mesh_name().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_mesh_name()) || std::string_view(m.target_mesh_name()).find('\0') != std::string_view::npos) return fail("text8", "targetMeshName");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_descriptor_version().size() < 1LL || m.target_descriptor_version().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_descriptor_version()) || std::string_view(m.target_descriptor_version()).find('\0') != std::string_view::npos) return fail("text8", "targetDescriptorVersion");
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.has_source_spot_id() && (m.source_spot_id().size() < 1LL || m.source_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_spot_id()) || std::string_view(m.source_spot_id()).find('\0') != std::string_view::npos)) return fail("text8", "sourceSpotId");
     if (m.operation_kind() != 2 && m.operation_kind() != 3) return fail("instance-operation-kind", "operationKind");
     if (!m.has_operation()) return fail("required", "operation");
@@ -1535,7 +1535,7 @@ ValidationResult validate([[maybe_unused]] const pb::ObjectReservationFence& m, 
     if (m.object_generation() < 1LL || m.object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "objectGeneration");
     if (m.authority_owner_generation() < 1LL || m.authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "authorityOwnerGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_owner_id().size() < 1LL || m.target_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_owner_id()) || std::string_view(m.target_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "targetOwnerId");
     if (m.target_owner_lease_generation() < 1LL || m.target_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
     if (m.pending_capacity_delta() < 1LL) return fail("nonzero-u32", "pendingCapacityDelta");
@@ -1546,7 +1546,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorRouteFence& m, [[maybe
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.expected_authority_owner_generation() < 1LL || m.expected_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
     if (m.expected_owner_lease_generation() < 1LL || m.expected_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "expectedOwnerLeaseGeneration");
     return std::nullopt;
@@ -1556,7 +1556,7 @@ ValidationResult validate([[maybe_unused]] const pb::SpotRouteFence& m, [[maybe_
     if (m.spot_id().size() < 1LL || m.spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.spot_id()) || std::string_view(m.spot_id()).find('\0') != std::string_view::npos) return fail("text8", "spotId");
     if (m.spot_object_generation() < 1LL || m.spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "spotObjectGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.expected_authority_owner_generation() < 1LL || m.expected_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
     if (m.expected_owner_lease_generation() < 1LL || m.expected_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "expectedOwnerLeaseGeneration");
     return std::nullopt;
@@ -1566,7 +1566,7 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotCloseFenceV1& m, [[
     if (m.spot_id().size() < 1LL || m.spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.spot_id()) || std::string_view(m.spot_id()).find('\0') != std::string_view::npos) return fail("text8", "spotId");
     if (m.spot_object_generation() < 1LL || m.spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "spotObjectGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.expected_authority_owner_generation() < 1LL || m.expected_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
     if (m.expected_store_version().size() < 1LL || m.expected_store_version().size() > BOUNDS.authorityStoreVersionBytes || !valid_utf8(m.expected_store_version()) || std::string_view(m.expected_store_version()).find('\0') != std::string_view::npos) return fail("authority-store-version", "expectedStoreVersion");
     return std::nullopt;
@@ -1676,14 +1676,14 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationCoordinatorFence&
     if (m.coordinator_owner_id().size() < 1LL || m.coordinator_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.coordinator_owner_id()) || std::string_view(m.coordinator_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "coordinatorOwnerId");
     if (m.coordinator_lease_generation() < 1LL || m.coordinator_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "coordinatorLeaseGeneration");
     if (m.coordinator_node_rid().size() < 1LL || m.coordinator_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "coordinatorNodeRid");
-    if (m.coordinator_node_generation() < 1LL || m.coordinator_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "coordinatorNodeGeneration");
+    if (m.coordinator_node_generation() == 0) return fail("nonzero-u64", "coordinatorNodeGeneration");
     if (m.expected_authority_store_version().size() < 1LL || m.expected_authority_store_version().size() > BOUNDS.authorityStoreVersionBytes || !valid_utf8(m.expected_authority_store_version()) || std::string_view(m.expected_authority_store_version()).find('\0') != std::string_view::npos) return fail("authority-store-version", "expectedAuthorityStoreVersion");
     return std::nullopt;
 }
 
 ValidationResult validate([[maybe_unused]] const pb::RelocationTargetFence& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_owner_id().size() < 1LL || m.target_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_owner_id()) || std::string_view(m.target_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "targetOwnerId");
     if (m.target_owner_lease_generation() < 1LL || m.target_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
     return std::nullopt;
@@ -1693,7 +1693,7 @@ ValidationResult validate([[maybe_unused]] const pb::RequestSourceFence& m, [[ma
     if (m.source_owner_id().size() < 1LL || m.source_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_owner_id()) || std::string_view(m.source_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceOwnerId");
     if (m.source_owner_lease_generation() < 1LL || m.source_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     return std::nullopt;
 }
 
@@ -1807,7 +1807,7 @@ ValidationResult validate([[maybe_unused]] const pb::DescriptorExtension& m, [[m
 ValidationResult validate([[maybe_unused]] const pb::RouteMeshAdmission& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.mesh_name().size() < 1LL || m.mesh_name().size() > BOUNDS.shortTextBytes || !valid_utf8(m.mesh_name()) || std::string_view(m.mesh_name()).find('\0') != std::string_view::npos) return fail("text8", "meshName");
     if (m.security_identity().size() < 1LL || m.security_identity().size() > BOUNDS.shortTextBytes || !valid_utf8(m.security_identity()) || std::string_view(m.security_identity()).find('\0') != std::string_view::npos) return fail("text8", "securityIdentity");
-    if (m.lifecycle_generation() < 1LL || m.lifecycle_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "lifecycleGeneration");
+    if (m.lifecycle_generation() == 0) return fail("nonzero-u64", "lifecycleGeneration");
     if (m.descriptor_revision() < 1LL || m.descriptor_revision() > BOUNDS.signed64Max) return fail("nonzero-u64", "descriptorRevision");
     if (m.advertised_endpoint().size() < 1LL || m.advertised_endpoint().size() > BOUNDS.endpointBytes || !valid_utf8(m.advertised_endpoint()) || std::string_view(m.advertised_endpoint()).find('\0') != std::string_view::npos) return fail("endpoint", "advertisedEndpoint");
     if (!m.has_channels()) return fail("required", "channels");
@@ -1844,7 +1844,7 @@ ValidationResult validate([[maybe_unused]] const pb::ClientServerAdmission::Case
     if (m.channel_name().size() < 1LL || m.channel_name().size() > BOUNDS.shortTextBytes || !valid_utf8(m.channel_name()) || std::string_view(m.channel_name()).find('\0') != std::string_view::npos) return fail("text8", "channelName");
     if (m.direction() != 2LL) return fail("client-to-server", "direction");
     if (m.server_rid().size() < 1LL || m.server_rid().size() > BOUNDS.ridBytes) return fail("rid", "serverRid");
-    if (m.lifecycle_generation() < 1LL || m.lifecycle_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "lifecycleGeneration");
+    if (m.lifecycle_generation() == 0) return fail("nonzero-u64", "lifecycleGeneration");
     if (m.descriptor_revision() < 1LL || m.descriptor_revision() > BOUNDS.signed64Max) return fail("nonzero-u64", "descriptorRevision");
     if (!m.has_weight()) return fail("required", "weight");
     if (m.has_weight() && (m.weight() > BOUNDS.weightMax)) return fail("weight", "weight");
@@ -2219,7 +2219,14 @@ ValidationResult validate([[maybe_unused]] const pb::JoinRelocationSavedWork& m,
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
+    if (m.has_completion()) {
+        if (auto error = validate(m.completion(), c)) return at(*error, "completion");
+    }
     if (!(((m.has_payload_descriptor() && m.payload_descriptor().packet_name() == CONSTANTS.joinRecoveryPacketName) && (m.has_payload_descriptor() && m.payload_descriptor().content_type() == CONSTANTS.joinRecoveryContentType)))) return fail("join-relocation-saved-work", "payloadDescriptor");
+    return std::nullopt;
+}
+
+ValidationResult validate([[maybe_unused]] const pb::JoinCompletionRequested& m, [[maybe_unused]] const ValidatorContext& c) {
     return std::nullopt;
 }
 
@@ -2246,7 +2253,7 @@ ValidationResult validate([[maybe_unused]] const pb::JoinRelocationSavedWorkMeta
     if (m.reserved_payload_bytes() < 1LL || m.reserved_payload_bytes() > BOUNDS.signed64Max) return fail("nonzero-u64", "reservedPayloadBytes");
     if (m.target_spot_id().size() < 1LL || m.target_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_spot_id()) || std::string_view(m.target_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "targetSpotId");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_spot_generation() < 1LL || m.target_spot_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetSpotGeneration");
     if (m.target_authority_owner_generation() < 1LL || m.target_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetAuthorityOwnerGeneration");
     if (m.target_spot_authority_owner_generation() < 1LL || m.target_spot_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetSpotAuthorityOwnerGeneration");
@@ -2254,7 +2261,7 @@ ValidationResult validate([[maybe_unused]] const pb::JoinRelocationSavedWorkMeta
     if (m.has_coordinator()) {
         if (auto error = validate(m.coordinator(), c)) return at(*error, "coordinator");
     }
-    if (m.actor_node_generation() < 1LL || m.actor_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorNodeGeneration");
+    if (m.actor_node_generation() == 0) return fail("nonzero-u64", "actorNodeGeneration");
     if (!(((m.relocation_content_type() == CONSTANTS.joinRelocationRecreateContentType) || (m.relocation_content_type() == CONSTANTS.joinRelocationSnapshotContentType)))) return fail("join-relocation-saved-work-metadata", "relocationContentType");
     return std::nullopt;
 }
@@ -2449,7 +2456,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenRecordBody::Case14& m
     if (m.has_route()) {
         if (auto error = validate(m.route(), c)) return at(*error, "route");
     }
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.operation_kind() != 2 && m.operation_kind() != 3) return fail("instance-operation-kind", "operationKind");
     if (!m.has_payload_descriptor()) return fail("required", "payloadDescriptor");
     if (m.has_payload_descriptor()) {
@@ -2477,7 +2484,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity& m, [[
 
 ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case1& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_owner_id().size() < 1LL || m.source_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_owner_id()) || std::string_view(m.source_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceOwnerId");
     if (m.source_owner_lease_generation() < 1LL || m.source_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
     return std::nullopt;
@@ -2485,7 +2492,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case1
 
 ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case2& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_owner_id().size() < 1LL || m.source_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_owner_id()) || std::string_view(m.source_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceOwnerId");
     if (m.source_owner_lease_generation() < 1LL || m.source_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
     if (m.source_spot_id().size() < 1LL || m.source_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_spot_id()) || std::string_view(m.source_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceSpotId");
@@ -2494,7 +2501,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case2
 
 ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case3& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_owner_id().size() < 1LL || m.source_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_owner_id()) || std::string_view(m.source_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceOwnerId");
     if (m.source_owner_lease_generation() < 1LL || m.source_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
     if (m.source_actor_id().size() < 1LL || m.source_actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_actor_id()) || std::string_view(m.source_actor_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceActorId");
@@ -2504,7 +2511,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case3
 
 ValidationResult validate([[maybe_unused]] const pb::FrozenSourceIdentity::Case4& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.source_node_rid().size() < 1LL || m.source_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-    if (m.source_node_generation() < 1LL || m.source_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceNodeGeneration");
+    if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.source_owner_id().size() < 1LL || m.source_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_owner_id()) || std::string_view(m.source_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceOwnerId");
     if (m.source_owner_lease_generation() < 1LL || m.source_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
     if (m.source_actor_id().size() < 1LL || m.source_actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.source_actor_id()) || std::string_view(m.source_actor_id()).find('\0') != std::string_view::npos) return fail("text8", "sourceActorId");
@@ -2633,7 +2640,7 @@ ValidationResult validate([[maybe_unused]] const pb::InstanceRouteV1& m, [[maybe
 
 ValidationResult validate([[maybe_unused]] const pb::InstanceRouteV1::Case1& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_spot_id().size() < 1LL || m.target_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_spot_id()) || std::string_view(m.target_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "targetSpotId");
     if (!m.has_authority()) return fail("required", "authority");
     if (m.has_authority()) {
@@ -2645,7 +2652,7 @@ ValidationResult validate([[maybe_unused]] const pb::InstanceRouteV1::Case1& m, 
 
 ValidationResult validate([[maybe_unused]] const pb::InstanceRouteV1::Case2& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() < 1LL || m.target_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
     if (m.target_spot_id().size() < 1LL || m.target_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_spot_id()) || std::string_view(m.target_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "targetSpotId");
     if (m.target_mesh_name().size() < 1LL || m.target_mesh_name().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_mesh_name()) || std::string_view(m.target_mesh_name()).find('\0') != std::string_view::npos) return fail("text8", "targetMeshName");
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
@@ -2748,7 +2755,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationPendingTimerTick&
 ValidationResult validate([[maybe_unused]] const pb::RelocationSessionBinding& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.participant_id() < 1LL || m.participant_id() > BOUNDS.signed64Max) return fail("nonzero-u64", "participantId");
     if (m.session_owner_node_rid().size() < 1LL || m.session_owner_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-    if (m.session_owner_node_generation() < 1LL || m.session_owner_node_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+    if (m.session_owner_node_generation() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
     if (m.session_owner_id().size() < 1LL || m.session_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.session_owner_id()) || std::string_view(m.session_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "sessionOwnerId");
     if (m.session_owner_lease_generation() < 1LL || m.session_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");

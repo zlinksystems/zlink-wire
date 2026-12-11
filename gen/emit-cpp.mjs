@@ -80,7 +80,8 @@ export function emitCpp(ir) {
     } else {
       const range = numericRanges[field.type];
       if (!range) throw new Error(`unsupported scalar rule type ${field.type}`);
-      if (rule.min !== undefined && rule.min > range[0]) checks.push(`${value} < ${bound('min')}`);
+      if (rule.min === 1 && rule.max === undefined && range === numericRanges.uint64) checks.push(`${value} == 0`);
+      else if (rule.min !== undefined && rule.min > range[0]) checks.push(`${value} < ${bound('min')}`);
       if (rule.max !== undefined && rule.max < range[1]) checks.push(`${value} > ${bound('max')}`);
     }
     return checks.join(' || ');

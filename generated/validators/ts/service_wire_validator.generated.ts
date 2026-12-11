@@ -608,7 +608,7 @@ function v_InstanceSpot(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.route == null) return fail('required', "route");
   if (m.route != null) { const e = v_InstanceRouteV1(m.route, c); if (e !== null) return at(e, "route"); }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const b: Uint8Array = m.sourceNodeRid ?? EMPTY;
     if (b.length < 1) return fail("rid", "sourceNodeRid");
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
@@ -652,7 +652,7 @@ function v_RelocationPrepare(m: Msg, c: ValidatorContext): ValidationError | nul
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   if (m.payloadTotalLength == null) return fail('required', "payloadTotalLength");
   if (m.payloadTotalLength != null) {
     { const v = m.payloadTotalLength ?? 0n;
@@ -689,7 +689,7 @@ function v_SessionRelocationSeal(m: Msg, c: ValidatorContext): ValidationError |
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
   }
   { const v = m.sessionOwnerNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
   { const s: string = m.sessionOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sessionOwnerId");
@@ -710,7 +710,7 @@ function v_SessionRelocationSeal(m: Msg, c: ValidatorContext): ValidationError |
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
   return null;
 }
@@ -727,7 +727,7 @@ function v_SessionRelocationSealed(m: Msg, c: ValidatorContext): ValidationError
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
   }
   { const v = m.sessionOwnerNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
   { const s: string = m.sessionOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sessionOwnerId");
@@ -768,7 +768,7 @@ function v_SessionRelocationRoute(m: Msg, c: ValidatorContext): ValidationError 
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
   }
   { const v = m.sessionOwnerNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
   { const s: string = m.sessionOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sessionOwnerId");
@@ -816,7 +816,7 @@ function v_UserSpotCreate(m: Msg, c: ValidatorContext): ValidationError | null {
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.spotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "spotId");
@@ -849,7 +849,7 @@ function v_UserSpotClose(m: Msg, c: ValidatorContext): ValidationError | null {
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   if (m.target == null) return fail('required', "target");
   if (m.target != null) { const e = v_UserSpotCloseFenceV1(m.target, c); if (e !== null) return at(e, "target"); }
   { const v = m.deadlineUnixMs ?? 0n;
@@ -868,7 +868,7 @@ function v_ActorCreate(m: Msg, c: ValidatorContext): ValidationError | null {
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.actorId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "actorId");
@@ -967,7 +967,7 @@ function v_BoundSessionClose(m: Msg, c: ValidatorContext): ValidationError | nul
 
 function v_InstanceSpotFollow(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const b: Uint8Array = m.sourceNodeRid ?? EMPTY;
     if (b.length < 1) return fail("rid", "sourceNodeRid");
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
@@ -1199,7 +1199,7 @@ function v_RetiredBoundSessionRouteFence(m: Msg, c: ValidatorContext): Validatio
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
   }
   { const v = m.sessionOwnerNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
   { const s: string = m.sessionOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sessionOwnerId");
@@ -1237,7 +1237,7 @@ function v_SessionRelocationRouteUpdate_Case1(m: Msg, c: ValidatorContext): Vali
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const v = m.targetOwnerLeaseGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetOwnerLeaseGeneration"); }
   if (!((m.targetAuthorityOwnerGeneration > m.previousAuthorityOwnerGeneration))) return fail("session-relocation-commit-generation", "targetAuthorityOwnerGeneration");
@@ -1277,7 +1277,7 @@ function v_InstanceActivationRecoveryV2(m: Msg, c: ValidatorContext): Validation
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const s: string = m.targetDescriptorVersion ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "targetDescriptorVersion");
@@ -1290,7 +1290,7 @@ function v_InstanceActivationRecoveryV2(m: Msg, c: ValidatorContext): Validation
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   if (m.sourceSpotId != null) {
     { const s: string = m.sourceSpotId ?? '';
       const n = utf8Length(s);
@@ -1339,7 +1339,7 @@ function v_ObjectReservationFence(m: Msg, c: ValidatorContext): ValidationError 
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const s: string = m.targetOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "targetOwnerId");
@@ -1369,7 +1369,7 @@ function v_ActorRouteFence(m: Msg, c: ValidatorContext): ValidationError | null 
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const v = m.expectedAuthorityOwnerGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration"); }
   { const v = m.expectedOwnerLeaseGeneration ?? 0n;
@@ -1392,7 +1392,7 @@ function v_SpotRouteFence(m: Msg, c: ValidatorContext): ValidationError | null {
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const v = m.expectedAuthorityOwnerGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration"); }
   { const v = m.expectedOwnerLeaseGeneration ?? 0n;
@@ -1415,7 +1415,7 @@ function v_UserSpotCloseFenceV1(m: Msg, c: ValidatorContext): ValidationError | 
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const v = m.expectedAuthorityOwnerGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration"); }
   { const s: string = m.expectedStoreVersion ?? '';
@@ -1575,7 +1575,7 @@ function v_RelocationCoordinatorFence(m: Msg, c: ValidatorContext): ValidationEr
     if (b.length > BOUNDS.ridBytes) return fail("rid", "coordinatorNodeRid");
   }
   { const v = m.coordinatorNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "coordinatorNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "coordinatorNodeGeneration"); }
   { const s: string = m.expectedAuthorityStoreVersion ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("authority-store-version", "expectedAuthorityStoreVersion");
@@ -1592,7 +1592,7 @@ function v_RelocationTargetFence(m: Msg, c: ValidatorContext): ValidationError |
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const s: string = m.targetOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "targetOwnerId");
@@ -1620,7 +1620,7 @@ function v_RequestSourceFence(m: Msg, c: ValidatorContext): ValidationError | nu
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   return null;
 }
 
@@ -1781,7 +1781,7 @@ function v_RouteMeshAdmission(m: Msg, c: ValidatorContext): ValidationError | nu
     if (s.indexOf('\u0000') !== -1) return fail("text8", "securityIdentity");
   }
   { const v = m.lifecycleGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "lifecycleGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "lifecycleGeneration"); }
   { const v = m.descriptorRevision ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "descriptorRevision"); }
   { const s: string = m.advertisedEndpoint ?? '';
@@ -1842,7 +1842,7 @@ function v_ClientServerAdmission_Case2(m: Msg, c: ValidatorContext): ValidationE
     if (b.length > BOUNDS.ridBytes) return fail("rid", "serverRid");
   }
   { const v = m.lifecycleGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "lifecycleGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "lifecycleGeneration"); }
   { const v = m.descriptorRevision ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "descriptorRevision"); }
   if (m.weight == null) return fail('required', "weight");
@@ -2198,7 +2198,12 @@ function v_JoinRelocationSavedWork(m: Msg, c: ValidatorContext): ValidationError
   if (m.operation != null) { const e = v_OperationId(m.operation, c); if (e !== null) return at(e, "operation"); }
   if (m.payloadDescriptor == null) return fail('required', "payloadDescriptor");
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  if (m.completion != null) { const e = v_JoinCompletionRequested(m.completion, c); if (e !== null) return at(e, "completion"); }
   if (!((m.payloadDescriptor?.packetName === CONSTANTS.joinRecoveryPacketName && m.payloadDescriptor?.contentType === CONSTANTS.joinRecoveryContentType))) return fail("join-relocation-saved-work", "payloadDescriptor");
+  return null;
+}
+
+function v_JoinCompletionRequested(m: Msg, c: ValidatorContext): ValidationError | null {
   return null;
 }
 
@@ -2280,7 +2285,7 @@ function v_JoinRelocationSavedWorkMetadata(m: Msg, c: ValidatorContext): Validat
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const v = m.targetSpotGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetSpotGeneration"); }
   { const v = m.targetAuthorityOwnerGeneration ?? 0n;
@@ -2290,7 +2295,7 @@ function v_JoinRelocationSavedWorkMetadata(m: Msg, c: ValidatorContext): Validat
   if (m.coordinator == null) return fail('required', "coordinator");
   if (m.coordinator != null) { const e = v_RelocationCoordinatorFence(m.coordinator, c); if (e !== null) return at(e, "coordinator"); }
   { const v = m.actorNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "actorNodeGeneration"); }
   if (!((m.relocationContentType === CONSTANTS.joinRelocationRecreateContentType || m.relocationContentType === CONSTANTS.joinRelocationSnapshotContentType))) return fail("join-relocation-saved-work-metadata", "relocationContentType");
   return null;
 }
@@ -2440,7 +2445,7 @@ function v_FrozenRecordBody_Case14(m: Msg, c: ValidatorContext): ValidationError
   if (m.route == null) return fail('required', "route");
   if (m.route != null) { const e = v_InstanceRouteV1(m.route, c); if (e !== null) return at(e, "route"); }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   if (!E_InstanceOperationKind.has(m.operationKind ?? 0)) return fail("instance-operation-kind", "operationKind");
   if (m.payloadDescriptor == null) return fail('required', "payloadDescriptor");
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
@@ -2464,7 +2469,7 @@ function v_FrozenSourceIdentity_Case1(m: Msg, c: ValidatorContext): ValidationEr
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.sourceOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sourceOwnerId");
@@ -2483,7 +2488,7 @@ function v_FrozenSourceIdentity_Case2(m: Msg, c: ValidatorContext): ValidationEr
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.sourceOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sourceOwnerId");
@@ -2509,7 +2514,7 @@ function v_FrozenSourceIdentity_Case3(m: Msg, c: ValidatorContext): ValidationEr
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.sourceOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sourceOwnerId");
@@ -2537,7 +2542,7 @@ function v_FrozenSourceIdentity_Case4(m: Msg, c: ValidatorContext): ValidationEr
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
   }
   { const v = m.sourceNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sourceNodeGeneration"); }
   { const s: string = m.sourceOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sourceOwnerId");
@@ -2666,7 +2671,7 @@ function v_InstanceRouteV1_Case1(m: Msg, c: ValidatorContext): ValidationError |
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const s: string = m.targetSpotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "targetSpotId");
@@ -2686,7 +2691,7 @@ function v_InstanceRouteV1_Case2(m: Msg, c: ValidatorContext): ValidationError |
     if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
   }
   { const v = m.targetNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
   { const s: string = m.targetSpotId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "targetSpotId");
@@ -2863,7 +2868,7 @@ function v_RelocationSessionBinding(m: Msg, c: ValidatorContext): ValidationErro
     if (b.length > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
   }
   { const v = m.sessionOwnerNodeGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
+    if (v === 0n) return fail("nonzero-u64", "sessionOwnerNodeGeneration"); }
   { const s: string = m.sessionOwnerId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "sessionOwnerId");
@@ -3048,6 +3053,7 @@ export const validators = {
   "RequestSpecificTail.Case7": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_Case7(m, c ?? {}),
   "RequestSpecificTail.OtherwiseCase": (m: Msg, c: ValidatorContext = {}) => v_RequestSpecificTail_OtherwiseCase(m, c ?? {}),
   "JoinRelocationSavedWork": (m: Msg, c: ValidatorContext = {}) => v_JoinRelocationSavedWork(m, c ?? {}),
+  "JoinCompletionRequested": (m: Msg, c: ValidatorContext = {}) => v_JoinCompletionRequested(m, c ?? {}),
   "JoinRelocationSavedWorkPayload": (m: Msg, c: ValidatorContext = {}) => v_JoinRelocationSavedWorkPayload(m, c ?? {}),
   "JoinRelocationSavedWorkMetadata": (m: Msg, c: ValidatorContext = {}) => v_JoinRelocationSavedWorkMetadata(m, c ?? {}),
   "FrozenRecordBody": (m: Msg, c: ValidatorContext = {}) => v_FrozenRecordBody(m, c ?? {}),

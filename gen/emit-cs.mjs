@@ -105,7 +105,8 @@ export function emitCs(ir) {
     } else {
       const range = numericRanges[numericTypes[field.type]];
       if (!range) throw new Error(`unsupported scalar rule type ${field.type}`);
-      if (rule.min !== undefined && rule.min > range[0]) checks.push(`${value} < ${bound('min')}`);
+      if (rule.min === 1 && rule.max === undefined && range === numericRanges.ulong) checks.push(`${value} == 0`);
+      else if (rule.min !== undefined && rule.min > range[0]) checks.push(`${value} < ${bound('min')}`);
       if (rule.max !== undefined && rule.max < range[1]) checks.push(`${value} > ${bound('max')}`);
     }
     return checks.join(' || ');
@@ -387,9 +388,9 @@ using Pb = global::Zlink.Framework.Runtime.Protocol.ServiceWireV1;
 
 namespace ${namespace};
 
-public readonly record struct ValidationError(string Rule, string Field);
+internal readonly record struct ValidationError(string Rule, string Field);
 
-public readonly record struct ValidatorContext
+internal readonly record struct ValidatorContext
 {
     public long FrameCount { get; init; }
     public long? PayloadBytes { get; init; }
@@ -397,17 +398,17 @@ public readonly record struct ValidatorContext
 ${[...contexts].map((name) => `    public int? ${property(name)} { get; init; }`).join('\n')}
 }
 
-public readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
+internal readonly record struct DurableFormat(string Name, string Rule, uint Magic, byte FormatVersion, ushort Flags, int MaxEnvelopeBytes);
 
-public readonly record struct RuntimeRuleValue(long? Number, string? Text)
+internal readonly record struct RuntimeRuleValue(long? Number, string? Text)
 {
     public RuntimeRuleValue(long value) : this(value, null) {}
     public RuntimeRuleValue(string value) : this(null, value) {}
 }
 
-public readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
+internal readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRuleValue> Tuple);
 
-public static class ServiceWireValidator
+internal static class ServiceWireValidator
 {
 ${constants('CONSTANTS', ir.constants)}
 
@@ -420,7 +421,7 @@ ${runtimeRows.join('\n')}
 
     public static ReadOnlySpan<RuntimeRule> RUNTIME_RULES => RuntimeRules;
 
-    public static class DURABLE
+    internal static class DURABLE
     {
 ${durableRows.join('\n')}
     }

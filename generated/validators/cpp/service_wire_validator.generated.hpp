@@ -353,6 +353,7 @@ inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
 [[nodiscard]] ValidationResult validate(const pb::RequestSpecificTail::Case7& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RequestSpecificTail::OtherwiseCase& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::JoinRelocationSavedWork& message, const ValidatorContext& context = {});
+[[nodiscard]] ValidationResult validate(const pb::JoinCompletionRequested& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::JoinRelocationSavedWorkPayload& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::JoinRelocationSavedWorkMetadata& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::FrozenRecordBody& message, const ValidatorContext& context = {});

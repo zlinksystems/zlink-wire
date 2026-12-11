@@ -3745,6 +3745,95 @@
           "payload_descriptor": {
            "packet_name": "__zlink.actor.routed_join.recovery",
            "content_type": "application/x-zlink-actor-routed-join-recovery-v2"
+          },
+          "completion": {}
+         }
+        }
+       }
+      }
+     },
+     "payloadMessage": {
+      "message": "JoinRelocationSavedWorkPayload",
+      "value": {
+       "metadata": {
+        "actor_id": "actor-a",
+        "actor_type": "sample.Actor",
+        "source_spot_id": "source-spot",
+        "actor_generation": "7",
+        "actor_authority_owner_generation": "11",
+        "expected_owner_lease_generation": "17",
+        "relocation_content_type": "application/vnd.zlink.actor-relocation.snapshot",
+        "request_content_type": "application/json",
+        "reservation_token": "00112233445566778899aabbccddeeff",
+        "reserved_payload_bytes": "83951618",
+        "target_spot_id": "target-spot",
+        "target_node_rid": {
+         "hex": "647374"
+        },
+        "target_node_generation": "19",
+        "target_spot_generation": "23",
+        "target_authority_owner_generation": "12",
+        "target_spot_authority_owner_generation": "29",
+        "coordinator": {
+         "coordinator_owner_id": "owner-a",
+         "coordinator_lease_generation": "17",
+         "coordinator_node_rid": {
+          "hex": "737263"
+         },
+         "coordinator_node_generation": "13",
+         "expected_authority_store_version": "store-v1"
+        },
+        "actor_node_generation": "13"
+       },
+       "request": {
+        "hex": "7b7d"
+       },
+       "reply_content_type": "application/json",
+       "reply": {
+        "hex": "5b5d"
+       }
+      }
+     }
+    },
+    {
+     "id": "nodeFrozenActorJoinRecoveryWithoutCompletion",
+     "legacy": "new",
+     "message": "RelocationRecordHeader",
+     "value": {
+      "payload_length": {
+       "$ref": "zljr-v2/nodeFrozenActorJoinRecoveryWithoutCompletion#payloadLength"
+      },
+      "saved_work": {
+       "participant_id": "1",
+       "order": "1",
+       "record": {
+        "source": {
+         "case_1": {
+          "source_node_rid": {
+           "utf8": "src"
+          },
+          "source_node_generation": "13",
+          "source_owner_id": "owner-a",
+          "source_owner_lease_generation": "17"
+         }
+        },
+        "body": {
+         "join_relocation_saved_work": {
+          "relocation": {
+           "high": "4822678189205111",
+           "low": "9843086184167632639"
+          },
+          "handoff_id": {
+           "high": "4822678189205111",
+           "low": "9843086184167632639"
+          },
+          "operation": {
+           "high": "31",
+           "low": "37"
+          },
+          "payload_descriptor": {
+           "packet_name": "__zlink.actor.routed_join.recovery",
+           "content_type": "application/x-zlink-actor-routed-join-recovery-v2"
           }
          }
         }
@@ -4919,6 +5008,82 @@
      "expect": "reject",
      "layer": "validator",
      "rule": "application-version"
+    },
+    {
+     "id": "opaque-node-generation-high-bit",
+     "legacy": "new",
+     "message": "ActorRouteFence",
+     "value": {
+      "actor_id": "target",
+      "actor_object_generation": "9223372036854775807",
+      "target_node_rid": {
+       "utf8": "dst"
+      },
+      "expected_authority_owner_generation": "7",
+      "expected_owner_lease_generation": "8",
+      "target_node_generation": "9223372036854775808"
+     }
+    },
+    {
+     "id": "opaque-node-generation-u64-max",
+     "legacy": "new",
+     "message": "ActorRouteFence",
+     "value": {
+      "actor_id": "target",
+      "actor_object_generation": "9223372036854775807",
+      "target_node_rid": {
+       "utf8": "dst"
+      },
+      "expected_authority_owner_generation": "7",
+      "expected_owner_lease_generation": "8",
+      "target_node_generation": "18446744073709551615"
+     }
+    },
+    {
+     "id": "opaque-node-generation-zero",
+     "legacy": "new",
+     "message": "ActorRouteFence",
+     "value": {
+      "actor_id": "target",
+      "actor_object_generation": "9223372036854775807",
+      "target_node_rid": {
+       "utf8": "dst"
+      },
+      "expected_authority_owner_generation": "7",
+      "expected_owner_lease_generation": "8"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "targetNodeGeneration",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "bounded-object-generation-overflow",
+     "legacy": "new",
+     "message": "ActorRouteFence",
+     "value": {
+      "actor_id": "target",
+      "actor_object_generation": "9223372036854775808",
+      "target_node_rid": {
+       "utf8": "dst"
+      },
+      "expected_authority_owner_generation": "7",
+      "expected_owner_lease_generation": "8",
+      "target_node_generation": "1"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "actorObjectGeneration",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "opaque-operation-id-u64-max",
+     "legacy": "new",
+     "message": "OperationId",
+     "value": {
+      "high": "18446744073709551615",
+      "low": "18446744073709551615"
+     }
     },
     {
      "id": "tlv-encode-capability-missing",

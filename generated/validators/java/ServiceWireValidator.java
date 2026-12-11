@@ -1390,7 +1390,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getRoute(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "route");
         }
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
         if (m.hasSourceSpotId() && (invalidTextLength(m.getSourceSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSourceSpotId().indexOf(0) >= 0)) return fail("text8", "sourceSpotId");
         if (m.getOperationKindValue() != 2 && m.getOperationKindValue() != 3) return fail("instance-operation-kind", "operationKind");
@@ -1451,7 +1451,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "object");
         }
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (!m.hasPayloadTotalLength()) return fail("required", "payloadTotalLength");
         if (m.hasPayloadTotalLength() && (Long.compareUnsigned(m.getPayloadTotalLength(), BOUNDS.relocationEnvelopeBytes) > 0)) return fail("relocation-logical-length", "payloadTotalLength");
         if (!m.hasPayloadChunkCount()) return fail("required", "payloadChunkCount");
@@ -1492,13 +1492,13 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "actor");
         }
         if (m.getSessionOwnerNodeRid().size() < 1L || m.getSessionOwnerNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-        if (m.getSessionOwnerNodeGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.getSessionOwnerNodeGeneration() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
         if (invalidTextLength(m.getSessionOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSessionOwnerId().indexOf(0) >= 0) return fail("text8", "sessionOwnerId");
         if (m.getSessionOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
         if (m.getBindingGeneration() == 0 || Long.compareUnsigned(m.getBindingGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "bindingGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
         if (frameError != null) return frameError;
         return null;
@@ -1529,7 +1529,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "actor");
         }
         if (m.getSessionOwnerNodeRid().size() < 1L || m.getSessionOwnerNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-        if (m.getSessionOwnerNodeGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.getSessionOwnerNodeGeneration() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
         if (invalidTextLength(m.getSessionOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSessionOwnerId().indexOf(0) >= 0) return fail("text8", "sessionOwnerId");
         if (m.getSessionOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -1563,7 +1563,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
         if (m.getSessionOwnerNodeRid().size() < 1L || m.getSessionOwnerNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-        if (m.getSessionOwnerNodeGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.getSessionOwnerNodeGeneration() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
         if (invalidTextLength(m.getSessionOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSessionOwnerId().indexOf(0) >= 0) return fail("text8", "sessionOwnerId");
         if (m.getSessionOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -1630,7 +1630,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "operation");
         }
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSpotId().indexOf(0) >= 0) return fail("text8", "spotId");
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
         if (!m.hasReservation()) return fail("required", "reservation");
@@ -1660,7 +1660,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "operation");
         }
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (!m.hasTarget()) return fail("required", "target");
         if (m.hasTarget()) {
             ValidationError error = validate(m.getTarget(), c, originalOperationKind, terminalResult);
@@ -1688,7 +1688,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "operation");
         }
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
         if (!m.hasReservation()) return fail("required", "reservation");
@@ -1849,7 +1849,7 @@ public final class ServiceWireValidator {
     }
 
     private static ValidationError validate(ServiceWireV1.InstanceSpotFollow m, ValidatorContext c, int originalOperationKind, int terminalResult) {
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
         if (m.hasSourceSpotId() && (invalidTextLength(m.getSourceSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSourceSpotId().indexOf(0) >= 0)) return fail("text8", "sourceSpotId");
         if (!m.hasMessageFollowHopCount()) return fail("required", "messageFollowHopCount");
@@ -2178,7 +2178,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.RetiredBoundSessionRouteFence m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getSessionOwnerNodeRid().size() < 1L || m.getSessionOwnerNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-        if (m.getSessionOwnerNodeGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.getSessionOwnerNodeGeneration() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
         if (invalidTextLength(m.getSessionOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSessionOwnerId().indexOf(0) >= 0) return fail("text8", "sessionOwnerId");
         if (m.getSessionOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
@@ -2219,7 +2219,7 @@ public final class ServiceWireValidator {
         if (m.getPreviousAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getPreviousAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "previousAuthorityOwnerGeneration");
         if (m.getTargetAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getTargetAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetAuthorityOwnerGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (m.getTargetOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getTargetOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
         if (!((Long.compareUnsigned(m.getTargetAuthorityOwnerGeneration(), m.getPreviousAuthorityOwnerGeneration()) > 0))) return fail("session-relocation-commit-generation", "targetAuthorityOwnerGeneration");
         return null;
@@ -2251,10 +2251,10 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
         if (invalidTextLength(m.getTargetMeshName(), 1L, BOUNDS.shortTextBytes) || m.getTargetMeshName().indexOf(0) >= 0) return fail("text8", "targetMeshName");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (invalidTextLength(m.getTargetDescriptorVersion(), 1L, BOUNDS.shortTextBytes) || m.getTargetDescriptorVersion().indexOf(0) >= 0) return fail("text8", "targetDescriptorVersion");
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (m.hasSourceSpotId() && (invalidTextLength(m.getSourceSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSourceSpotId().indexOf(0) >= 0)) return fail("text8", "sourceSpotId");
         if (m.getOperationKindValue() != 2 && m.getOperationKindValue() != 3) return fail("instance-operation-kind", "operationKind");
         if (!m.hasOperation()) return fail("required", "operation");
@@ -2295,7 +2295,7 @@ public final class ServiceWireValidator {
         if (m.getObjectGeneration() == 0 || Long.compareUnsigned(m.getObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "objectGeneration");
         if (m.getAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "authorityOwnerGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (invalidTextLength(m.getTargetOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getTargetOwnerId().indexOf(0) >= 0) return fail("text8", "targetOwnerId");
         if (m.getTargetOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getTargetOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
         if (Integer.toUnsignedLong(m.getPendingCapacityDelta()) < 1L) return fail("nonzero-u32", "pendingCapacityDelta");
@@ -2314,7 +2314,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (m.getExpectedAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getExpectedAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
         if (m.getExpectedOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getExpectedOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "expectedOwnerLeaseGeneration");
         return null;
@@ -2332,7 +2332,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSpotId().indexOf(0) >= 0) return fail("text8", "spotId");
         if (m.getSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "spotObjectGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (m.getExpectedAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getExpectedAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
         if (m.getExpectedOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getExpectedOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "expectedOwnerLeaseGeneration");
         return null;
@@ -2350,7 +2350,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSpotId().indexOf(0) >= 0) return fail("text8", "spotId");
         if (m.getSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "spotObjectGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (m.getExpectedAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getExpectedAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "expectedAuthorityOwnerGeneration");
         if (invalidTextLength(m.getExpectedStoreVersion(), 1L, BOUNDS.authorityStoreVersionBytes) || m.getExpectedStoreVersion().indexOf(0) >= 0) return fail("authority-store-version", "expectedStoreVersion");
         return null;
@@ -2558,7 +2558,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getCoordinatorOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getCoordinatorOwnerId().indexOf(0) >= 0) return fail("text8", "coordinatorOwnerId");
         if (m.getCoordinatorLeaseGeneration() == 0 || Long.compareUnsigned(m.getCoordinatorLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "coordinatorLeaseGeneration");
         if (m.getCoordinatorNodeRid().size() < 1L || m.getCoordinatorNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "coordinatorNodeRid");
-        if (m.getCoordinatorNodeGeneration() == 0 || Long.compareUnsigned(m.getCoordinatorNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "coordinatorNodeGeneration");
+        if (m.getCoordinatorNodeGeneration() == 0) return fail("nonzero-u64", "coordinatorNodeGeneration");
         if (invalidTextLength(m.getExpectedAuthorityStoreVersion(), 1L, BOUNDS.authorityStoreVersionBytes) || m.getExpectedAuthorityStoreVersion().indexOf(0) >= 0) return fail("authority-store-version", "expectedAuthorityStoreVersion");
         return null;
     }
@@ -2573,7 +2573,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.RelocationTargetFence m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (invalidTextLength(m.getTargetOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getTargetOwnerId().indexOf(0) >= 0) return fail("text8", "targetOwnerId");
         if (m.getTargetOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getTargetOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
         return null;
@@ -2591,7 +2591,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getSourceOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSourceOwnerId().indexOf(0) >= 0) return fail("text8", "sourceOwnerId");
         if (m.getSourceOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSourceOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         return null;
     }
 
@@ -2799,7 +2799,7 @@ public final class ServiceWireValidator {
     private static ValidationError validate(ServiceWireV1.RouteMeshAdmission m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (invalidTextLength(m.getMeshName(), 1L, BOUNDS.shortTextBytes) || m.getMeshName().indexOf(0) >= 0) return fail("text8", "meshName");
         if (invalidTextLength(m.getSecurityIdentity(), 1L, BOUNDS.shortTextBytes) || m.getSecurityIdentity().indexOf(0) >= 0) return fail("text8", "securityIdentity");
-        if (m.getLifecycleGeneration() == 0 || Long.compareUnsigned(m.getLifecycleGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "lifecycleGeneration");
+        if (m.getLifecycleGeneration() == 0) return fail("nonzero-u64", "lifecycleGeneration");
         if (m.getDescriptorRevision() == 0 || Long.compareUnsigned(m.getDescriptorRevision(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "descriptorRevision");
         if (invalidTextLength(m.getAdvertisedEndpoint(), 1L, BOUNDS.endpointBytes) || m.getAdvertisedEndpoint().indexOf(0) >= 0) return fail("endpoint", "advertisedEndpoint");
         if (!m.hasChannels()) return fail("required", "channels");
@@ -2864,7 +2864,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getChannelName(), 1L, BOUNDS.shortTextBytes) || m.getChannelName().indexOf(0) >= 0) return fail("text8", "channelName");
         if (!(m.getDirectionValue() == 2L)) return fail("client-to-server", "direction");
         if (m.getServerRid().size() < 1L || m.getServerRid().size() > BOUNDS.ridBytes) return fail("rid", "serverRid");
-        if (m.getLifecycleGeneration() == 0 || Long.compareUnsigned(m.getLifecycleGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "lifecycleGeneration");
+        if (m.getLifecycleGeneration() == 0) return fail("nonzero-u64", "lifecycleGeneration");
         if (m.getDescriptorRevision() == 0 || Long.compareUnsigned(m.getDescriptorRevision(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "descriptorRevision");
         if (!m.hasWeight()) return fail("required", "weight");
         if (m.hasWeight() && (Integer.toUnsignedLong(m.getWeight()) > BOUNDS.weightMax)) return fail("weight", "weight");
@@ -3556,7 +3556,23 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
+        if (m.hasCompletion()) {
+            ValidationError error = validate(m.getCompletion(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "completion");
+        }
         if (!(((m.hasPayloadDescriptor() && m.getPayloadDescriptor().getPacketName().equals(CONSTANTS.joinRecoveryPacketName)) && (m.hasPayloadDescriptor() && m.getPayloadDescriptor().getContentType().equals(CONSTANTS.joinRecoveryContentType))))) return fail("join-relocation-saved-work", "payloadDescriptor");
+        return null;
+    }
+
+    public static ValidationError validate(ServiceWireV1.JoinCompletionRequested m) {
+        return validate(m, ValidatorContext.EMPTY);
+    }
+
+    public static ValidationError validate(ServiceWireV1.JoinCompletionRequested m, ValidatorContext c) {
+        return validate(m, c, c.originalOperationKind(), c.terminalResult());
+    }
+
+    private static ValidationError validate(ServiceWireV1.JoinCompletionRequested m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         return null;
     }
 
@@ -3600,7 +3616,7 @@ public final class ServiceWireValidator {
         if (m.getReservedPayloadBytes() == 0 || Long.compareUnsigned(m.getReservedPayloadBytes(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "reservedPayloadBytes");
         if (invalidTextLength(m.getTargetSpotId(), 1L, BOUNDS.shortTextBytes) || m.getTargetSpotId().indexOf(0) >= 0) return fail("text8", "targetSpotId");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (m.getTargetSpotGeneration() == 0 || Long.compareUnsigned(m.getTargetSpotGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetSpotGeneration");
         if (m.getTargetAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getTargetAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetAuthorityOwnerGeneration");
         if (m.getTargetSpotAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getTargetSpotAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetSpotAuthorityOwnerGeneration");
@@ -3609,7 +3625,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getCoordinator(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "coordinator");
         }
-        if (m.getActorNodeGeneration() == 0 || Long.compareUnsigned(m.getActorNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorNodeGeneration");
+        if (m.getActorNodeGeneration() == 0) return fail("nonzero-u64", "actorNodeGeneration");
         if (!(((m.getRelocationContentType().equals(CONSTANTS.joinRelocationRecreateContentType)) || (m.getRelocationContentType().equals(CONSTANTS.joinRelocationSnapshotContentType))))) return fail("join-relocation-saved-work-metadata", "relocationContentType");
         return null;
     }
@@ -3957,7 +3973,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getRoute(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "route");
         }
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (m.getOperationKindValue() != 2 && m.getOperationKindValue() != 3) return fail("instance-operation-kind", "operationKind");
         if (!m.hasPayloadDescriptor()) return fail("required", "payloadDescriptor");
         if (m.hasPayloadDescriptor()) {
@@ -4006,7 +4022,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.FrozenSourceIdentity.Case1 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSourceOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSourceOwnerId().indexOf(0) >= 0) return fail("text8", "sourceOwnerId");
         if (m.getSourceOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSourceOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
         return null;
@@ -4022,7 +4038,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.FrozenSourceIdentity.Case2 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSourceOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSourceOwnerId().indexOf(0) >= 0) return fail("text8", "sourceOwnerId");
         if (m.getSourceOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSourceOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
         if (invalidTextLength(m.getSourceSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSourceSpotId().indexOf(0) >= 0) return fail("text8", "sourceSpotId");
@@ -4039,7 +4055,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.FrozenSourceIdentity.Case3 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSourceOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSourceOwnerId().indexOf(0) >= 0) return fail("text8", "sourceOwnerId");
         if (m.getSourceOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSourceOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
         if (invalidTextLength(m.getSourceActorId(), 1L, BOUNDS.shortTextBytes) || m.getSourceActorId().indexOf(0) >= 0) return fail("text8", "sourceActorId");
@@ -4057,7 +4073,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.FrozenSourceIdentity.Case4 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getSourceNodeRid().size() < 1L || m.getSourceNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sourceNodeRid");
-        if (m.getSourceNodeGeneration() == 0 || Long.compareUnsigned(m.getSourceNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceNodeGeneration");
+        if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSourceOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSourceOwnerId().indexOf(0) >= 0) return fail("text8", "sourceOwnerId");
         if (m.getSourceOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSourceOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceOwnerLeaseGeneration");
         if (invalidTextLength(m.getSourceActorId(), 1L, BOUNDS.shortTextBytes) || m.getSourceActorId().indexOf(0) >= 0) return fail("text8", "sourceActorId");
@@ -4273,7 +4289,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.InstanceRouteV1.Case1 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (invalidTextLength(m.getTargetSpotId(), 1L, BOUNDS.shortTextBytes) || m.getTargetSpotId().indexOf(0) >= 0) return fail("text8", "targetSpotId");
         if (!m.hasAuthority()) return fail("required", "authority");
         if (m.hasAuthority()) {
@@ -4294,7 +4310,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.InstanceRouteV1.Case2 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0 || Long.compareUnsigned(m.getTargetNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
         if (invalidTextLength(m.getTargetSpotId(), 1L, BOUNDS.shortTextBytes) || m.getTargetSpotId().indexOf(0) >= 0) return fail("text8", "targetSpotId");
         if (invalidTextLength(m.getTargetMeshName(), 1L, BOUNDS.shortTextBytes) || m.getTargetMeshName().indexOf(0) >= 0) return fail("text8", "targetMeshName");
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
@@ -4481,7 +4497,7 @@ public final class ServiceWireValidator {
     private static ValidationError validate(ServiceWireV1.RelocationSessionBinding m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getParticipantId() == 0 || Long.compareUnsigned(m.getParticipantId(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "participantId");
         if (m.getSessionOwnerNodeRid().size() < 1L || m.getSessionOwnerNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionOwnerNodeRid");
-        if (m.getSessionOwnerNodeGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerNodeGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
+        if (m.getSessionOwnerNodeGeneration() == 0) return fail("nonzero-u64", "sessionOwnerNodeGeneration");
         if (invalidTextLength(m.getSessionOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getSessionOwnerId().indexOf(0) >= 0) return fail("text8", "sessionOwnerId");
         if (m.getSessionOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getSessionOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sessionOwnerLeaseGeneration");
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
