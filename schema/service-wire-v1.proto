@@ -2290,7 +2290,7 @@ message RelocationSessionBinding {
 // rules: relocation-record-header, relocation-stream-record-order, relocation-stream-envelope-size, relocation-record-header-size, relocation-saved-work-payload-length-matches-descriptor, relocation-stream-participant-order-unique, saved-work-order-domain, relocation-stream-crc32c, relocation-record-incomplete, relocation-stream-trailing-bytes
 message RelocationRecordHeader {
   // Number of raw payload bytes that follow this header. Meaning per record kind:
-  //   application_state case_2: the application state bytes (case_1: must be 0)
+  //   application_state: the state bytes when the record carries an application_state message (they may be empty); 0 when it carries none
   //   saved_work: the frozen record application payload when its body has a payload_descriptor (may be empty, and must be empty without a descriptor)
   //   root, timer_registration, pending_timer_tick, session_binding: must be 0
   // length — framework/languages/cpp/framework/src/runtime/stateful/maintenance_runtime.cpp:1603; rules: record-payload-length
