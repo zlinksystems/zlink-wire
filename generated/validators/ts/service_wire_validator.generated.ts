@@ -1730,19 +1730,7 @@ function v_StatefulCapabilityEntry(m: Msg, c: ValidatorContext): ValidationError
     if (s.indexOf('\u0000') !== -1) return fail("text8", "type");
   }
   if (!E_RelocationPolicyKind.has(m.relocationPolicy ?? 0)) return fail("relocation-policy-kind", "relocationPolicy");
-  { const v = m.activeCapacityLimit ?? 0;
-    if (v < 1 || v > BOUNDS.objectTypeCapacityMaximum) return fail("object-capacity-limit", "activeCapacityLimit"); }
-  if (m.pendingCapacityLimit == null) return fail('required', "pendingCapacityLimit");
-  if (m.pendingCapacityLimit != null) {
-    { const v = m.pendingCapacityLimit ?? 0;
-      if (v > BOUNDS.objectTypeCapacityMaximum) return fail("object-pending-capacity-limit", "pendingCapacityLimit"); }
-  }
   if (m.hasSnapshotAdapter == null) return fail('required', "hasSnapshotAdapter");
-  if (m.available == null) return fail('required', "available");
-  if (m.available != null) {
-    { const v = m.available ?? 0n;
-      if (v > BigInt(BOUNDS.signed64Max)) return fail("ordinal-or-zero", "available"); }
-  }
   if (!(((m.relocationPolicy === 3 && m.hasSnapshotAdapter === true) || (!(m.relocationPolicy === 3) && m.hasSnapshotAdapter === false)))) return fail("stateful-capability-snapshot-adapter", "hasSnapshotAdapter");
   return null;
 }

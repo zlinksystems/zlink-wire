@@ -1074,7 +1074,7 @@
       "snapshot": {
         "hasSnapshotAdapter": true
       },
-      "eligibility": "same-entry-exact-object-kind-type-policy-snapshot-adapter-availability-and-positive-available",
+      "eligibility": "same-entry-exact-object-kind-type-policy-and-snapshot-adapter",
       "flat-set-cross-product": "forbidden",
       "startupValidation": "derive-complete-descriptor-then-validate-before-host-start",
       "bounds": {
@@ -4658,20 +4658,8 @@
           "$ref": "relocation-policy-kind"
         },
         {
-          "name": "activeCapacityLimit",
-          "$ref": "object-capacity-limit"
-        },
-        {
-          "name": "pendingCapacityLimit",
-          "$ref": "object-pending-capacity-limit"
-        },
-        {
           "name": "hasSnapshotAdapter",
           "$ref": "bool8"
-        },
-        {
-          "name": "available",
-          "$ref": "ordinal-or-zero"
         }
       ]
     },

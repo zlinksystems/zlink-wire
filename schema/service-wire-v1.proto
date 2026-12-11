@@ -1470,20 +1470,16 @@ message SortedText8Vector {
 
 // rules: stateful-capability-snapshot-adapter
 message StatefulCapabilityEntry {
+  reserved 4, 5, 7;
+  reserved "active_capacity_limit", "pending_capacity_limit", "available";
   // enum; rules: stateful-object-kind
   StatefulObjectKind object_kind = 1;
   // text; rules: text8
   string type = 2;
   // enum; rules: relocation-policy-kind
   RelocationPolicyKind relocation_policy = 3;
-  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:92; rules: object-capacity-limit
-  uint32 active_capacity_limit = 4;
-  // count — framework/languages/cpp/framework/src/runtime/mesh/service_topology_registry.hpp:93; rules: required, object-pending-capacity-limit
-  optional uint32 pending_capacity_limit = 5;
   // boolean; rules: required
   optional bool has_snapshot_adapter = 6;
-  // count — framework/languages/cpp/framework/src/runtime/dispatch/offload_executor.cpp:376; rules: required, ordinal-or-zero
-  optional uint64 available = 7;
 }
 
 // rules: stateful-capability-vector

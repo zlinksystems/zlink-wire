@@ -541,7 +541,7 @@ internal static class ServiceWireCodec
 
     internal readonly record struct SortedText8Vector(IReadOnlyList<Text8> Items);
 
-    internal readonly record struct StatefulCapabilityEntry(StatefulObjectKind ObjectKind, Text8 Type, RelocationPolicyKind RelocationPolicy, ObjectCapacityLimit ActiveCapacityLimit, ObjectPendingCapacityLimit PendingCapacityLimit, Bool8 HasSnapshotAdapter, OrdinalOrZero Available);
+    internal readonly record struct StatefulCapabilityEntry(StatefulObjectKind ObjectKind, Text8 Type, RelocationPolicyKind RelocationPolicy, Bool8 HasSnapshotAdapter);
 
     internal readonly record struct StatefulCapabilityVector(IReadOnlyList<StatefulCapabilityEntry> Items);
 
@@ -3674,11 +3674,8 @@ internal static class ServiceWireCodec
         var ObjectKind = ReadStatefulObjectKind(ref reader, context);
         var Type = ReadText8(ref reader, context);
         var RelocationPolicy = ReadRelocationPolicyKind(ref reader, context);
-        var ActiveCapacityLimit = ReadObjectCapacityLimit(ref reader, context);
-        var PendingCapacityLimit = ReadObjectPendingCapacityLimit(ref reader, context);
         var HasSnapshotAdapter = ReadBool8(ref reader, context);
-        var Available = ReadOrdinalOrZero(ref reader, context);
-        var value = new StatefulCapabilityEntry(ObjectKind, Type, RelocationPolicy, ActiveCapacityLimit, PendingCapacityLimit, HasSnapshotAdapter, Available);
+        var value = new StatefulCapabilityEntry(ObjectKind, Type, RelocationPolicy, HasSnapshotAdapter);
         return value;
     }
     private static void WriteStatefulCapabilityEntry(ref Writer writer, StatefulCapabilityEntry value, DecodeContext context)
@@ -3686,10 +3683,7 @@ internal static class ServiceWireCodec
         WriteStatefulObjectKind(ref writer, value.ObjectKind, context);
         WriteText8(ref writer, value.Type, context);
         WriteRelocationPolicyKind(ref writer, value.RelocationPolicy, context);
-        WriteObjectCapacityLimit(ref writer, value.ActiveCapacityLimit, context);
-        WriteObjectPendingCapacityLimit(ref writer, value.PendingCapacityLimit, context);
         WriteBool8(ref writer, value.HasSnapshotAdapter, context);
-        WriteOrdinalOrZero(ref writer, value.Available, context);
     }
 
     internal static StatefulCapabilityVector DecodeStatefulCapabilityVector(byte[] bytes, DecodeContext context) { var reader = new Reader(bytes); var value = ReadStatefulCapabilityVector(ref reader, context); reader.End("stateful-capability-vector"); return value; }
