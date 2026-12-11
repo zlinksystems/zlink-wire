@@ -6,14 +6,15 @@ import { repositoryRoot } from './paths.mjs';
 
 export const golden = path.join(repositoryRoot, 'golden');
 
+// Runtime checksum vectors can name a rule but have no protobuf, durable or stream input.
+const validatorFixture = (row) => 'framesHex' in row || 'streamHex' in row || ('message' in row && 'hex' in row);
+
 function goldenCounts() {
   let canonical = 0, named = 0, parse = 0;
   for (const file of readdirSync(golden).filter((name) => name.endsWith('-v2.json'))) {
     const fixtures = JSON.parse(readFileSync(path.join(golden, file), 'utf8'));
-    for (const row of fixtures.canonical ?? []) {
-      if ('framesHex' in row || 'streamHex' in row || ('message' in row && 'hex' in row)) canonical++;
-    }
-    for (const row of fixtures.reject ?? []) {
+    canonical += (fixtures.canonical ?? []).filter(validatorFixture).length;
+    for (const row of (fixtures.reject ?? []).filter(validatorFixture)) {
       if (row.layer === 'parse') parse++;
       else if (row.rule) named++;
     }
