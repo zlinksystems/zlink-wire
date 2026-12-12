@@ -266,6 +266,8 @@ inline constexpr struct {
     std::uint64_t wireMajor;
     std::string_view frameworkMultipartPacketName;
     std::string_view frameworkMultipartContentType;
+    std::uint64_t nodeActiveCapacityDefault;
+    std::uint64_t nodePendingCapacityDefault;
     std::string_view joinRecoveryPacketName;
     std::string_view joinRecoveryContentType;
     std::string_view joinRelocationRecreateContentType;
@@ -283,6 +285,8 @@ inline constexpr struct {
     2LL,
     "ZLinkFrameworkMultipart",
     "application/x-zlink-multipart",
+    10000LL,
+    128LL,
     "__zlink.actor.routed_join.recovery",
     "application/x-zlink-actor-routed-join-recovery-v2",
     "application/vnd.zlink.actor-relocation.recreate",

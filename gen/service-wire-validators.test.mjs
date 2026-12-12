@@ -646,6 +646,44 @@ test('cpp validator exports the framework multipart descriptor constants', () =>
   }
 });
 
+const nodeCapacityDefaults = {
+  nodeActiveCapacityDefault: 10000,
+  nodePendingCapacityDefault: 128,
+};
+
+test('ts validator exports the node capacity defaults', () => {
+  for (const [name, value] of Object.entries(nodeCapacityDefaults)) {
+    assert.equal(V.CONSTANTS[name], value, `CONSTANTS.${name}`);
+  }
+});
+
+test('cpp validator exports the node capacity defaults', () => {
+  const [{ text }] = generate('cpp').outputs;
+  const table = text.match(/inline constexpr struct \{([^}]+)\} CONSTANTS = \{([^}]+)\};/);
+  assert.ok(table, 'CONSTANTS is missing');
+  const members = [...table[1].matchAll(/^    \S+ (\w+);$/gm)].map((match) => match[1]);
+  const values = table[2].trim().split(/,\s*/);
+  for (const [name, value] of Object.entries(nodeCapacityDefaults)) {
+    const index = members.indexOf(name);
+    assert.notEqual(index, -1, `CONSTANTS.${name} is missing`);
+    assert.equal(values[index], `${value}LL`, `CONSTANTS.${name}`);
+  }
+});
+
+for (const [lang, table, declaration, suffix] of [
+  ['cs', /public static class CONSTANTS\s*\{([^}]+)\}/, 'public const int', ''],
+  ['java', /public static final class CONSTANTS \{\s*private CONSTANTS\(\) \{\}([^}]+)\}/, 'public static final long', 'L'],
+]) {
+  test(`${lang} validator exports the node capacity defaults`, () => {
+    const [{ text }] = generate(lang).outputs;
+    const declarations = text.match(table)?.[1].split('\n').map((line) => line.trim());
+    assert.ok(declarations, 'CONSTANTS is missing');
+    for (const [name, value] of Object.entries(nodeCapacityDefaults)) {
+      assert.ok(declarations.includes(`${declaration} ${name} = ${value}${suffix};`), `CONSTANTS.${name}`);
+    }
+  });
+}
+
 for (const [lang, table, declaration] of [
   ['cs', /public static class CONSTANTS\s*\{([^}]+)\}/, 'public const string'],
   ['java', /public static final class CONSTANTS \{\s*private CONSTANTS\(\) \{\}([^}]+)\}/, 'public static final String'],

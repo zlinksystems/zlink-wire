@@ -41,6 +41,8 @@ internal static class ServiceWireValidator
         public const int wireMajor = 2;
         public const string frameworkMultipartPacketName = "ZLinkFrameworkMultipart";
         public const string frameworkMultipartContentType = "application/x-zlink-multipart";
+        public const int nodeActiveCapacityDefault = 10000;
+        public const int nodePendingCapacityDefault = 128;
         public const string joinRecoveryPacketName = "__zlink.actor.routed_join.recovery";
         public const string joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public const string joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
