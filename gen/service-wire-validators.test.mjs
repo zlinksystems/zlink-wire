@@ -621,6 +621,45 @@ for (const [lang, table, member, initializer] of [
   });
 }
 
+// Framework multipart application profile in the zlink wire protocol spec.
+const multipartConstants = {
+  frameworkMultipartPacketName: 'ZLinkFrameworkMultipart',
+  frameworkMultipartContentType: 'application/x-zlink-multipart',
+};
+
+test('ts validator exports the framework multipart descriptor constants', () => {
+  for (const [name, value] of Object.entries(multipartConstants)) {
+    assert.equal(V.CONSTANTS[name], value, `CONSTANTS.${name}`);
+  }
+});
+
+test('cpp validator exports the framework multipart descriptor constants', () => {
+  const [{ text }] = generate('cpp').outputs;
+  const table = text.match(/inline constexpr struct \{([^}]+)\} CONSTANTS = \{([^}]+)\};/);
+  assert.ok(table, 'CONSTANTS is missing');
+  const members = [...table[1].matchAll(/^    \S+ (\w+);$/gm)].map((match) => match[1]);
+  const values = table[2].trim().split(/,\s*/);
+  for (const [name, value] of Object.entries(multipartConstants)) {
+    const index = members.indexOf(name);
+    assert.notEqual(index, -1, `CONSTANTS.${name} is missing`);
+    assert.equal(values[index], JSON.stringify(value), `CONSTANTS.${name}`);
+  }
+});
+
+for (const [lang, table, declaration] of [
+  ['cs', /public static class CONSTANTS\s*\{([^}]+)\}/, 'public const string'],
+  ['java', /public static final class CONSTANTS \{\s*private CONSTANTS\(\) \{\}([^}]+)\}/, 'public static final String'],
+]) {
+  test(`${lang} validator exports the framework multipart descriptor constants`, () => {
+    const [{ text }] = generate(lang).outputs;
+    const declarations = text.match(table)?.[1].split('\n').map((line) => line.trim());
+    assert.ok(declarations, 'CONSTANTS is missing');
+    for (const [name, value] of Object.entries(multipartConstants)) {
+      assert.ok(declarations.includes(`${declaration} ${name} = ${JSON.stringify(value)};`), `CONSTANTS.${name}`);
+    }
+  });
+}
+
 // Pinned to zlink spec 01-location-runtime.en.md §5 defaults table (renew interval 5 s, owner lease TTL 30 s,
 // renew timeout 3 s, fencing margin 5 s); the spec lives in the zlink repository, not here.
 test('owner lease timing tuple follows the normative Location Runtime defaults', () => {

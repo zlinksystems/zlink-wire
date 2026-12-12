@@ -22,6 +22,8 @@ public final class ServiceWireValidator {
         private CONSTANTS() {}
         public static final String requiredCapability = "framework-service-v15";
         public static final long wireMajor = 2L;
+        public static final String frameworkMultipartPacketName = "ZLinkFrameworkMultipart";
+        public static final String frameworkMultipartContentType = "application/x-zlink-multipart";
         public static final String joinRecoveryPacketName = "__zlink.actor.routed_join.recovery";
         public static final String joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public static final String joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
