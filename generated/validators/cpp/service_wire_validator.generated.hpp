@@ -159,24 +159,23 @@ inline constexpr std::array<RuntimeRuleValue, 4> runtime_rule_26{std::int64_t{49
 inline constexpr std::array<RuntimeRuleValue, 7> runtime_rule_27{std::string_view{"ServiceRecord"}, std::string_view{"preparing"}, std::string_view{"captured"}, std::string_view{"prepared"}, std::string_view{"committed"}, std::string_view{"completed"}, std::string_view{"aborted"}};
 inline constexpr std::array<RuntimeRuleValue, 3> runtime_rule_28{std::string_view{"ServiceRecord"}, std::int64_t{0LL}, std::int64_t{4294967295LL}};
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_29{std::string_view{"RouteMeshAdmission"}, std::string_view{"routeMesh"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_30{std::int64_t{37LL}, std::string_view{"actorJoined"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_31{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_32{std::int64_t{30LL}, std::string_view{"relocationReady"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_33{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_34{std::int64_t{42LL}, std::string_view{"sessionRelocationSeal"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_35{std::string_view{"ServiceAdmission"}, std::string_view{"framework-service-v15"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_36{std::string_view{"FrozenRecord"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_37{std::string_view{"OperationId"}};
-inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_38{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{30000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_30{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_31{std::int64_t{30LL}, std::string_view{"relocationReady"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_32{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_33{std::int64_t{42LL}, std::string_view{"sessionRelocationSeal"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_34{std::string_view{"ServiceAdmission"}, std::string_view{"framework-service-v15"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_35{std::string_view{"FrozenRecord"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_36{std::string_view{"OperationId"}};
+inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_37{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{30000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_38{std::string_view{"ServiceRecord"}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_39{std::string_view{"ServiceRecord"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_40{std::string_view{"ServiceRecord"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_41{std::int64_t{29LL}, std::string_view{"actorLeft"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_42{std::string_view{"StatefulCapabilityVector"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_43{std::string_view{"RelocationParticipantApplicationState"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_44{std::string_view{"ServiceRecord"}, std::string_view{"application/json"}};
-inline constexpr std::array<RuntimeRuleValue, 3> runtime_rule_45{std::int64_t{4LL}, std::string_view{"update"}, std::string_view{"weight"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_40{std::int64_t{29LL}, std::string_view{"actorLeft"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_41{std::string_view{"StatefulCapabilityVector"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_42{std::string_view{"RelocationParticipantApplicationState"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_43{std::string_view{"ServiceRecord"}, std::string_view{"application/json"}};
+inline constexpr std::array<RuntimeRuleValue, 3> runtime_rule_44{std::int64_t{4LL}, std::string_view{"update"}, std::string_view{"weight"}};
 } // namespace detail
-inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
+inline constexpr std::array<RuntimeRule, 45> RUNTIME_RULES{{
     {"checksum-framing", detail::runtime_rule_0},
     {"checksum-order", detail::runtime_rule_1},
     {"replacement-binding-installed-before-send", detail::runtime_rule_2},
@@ -207,22 +206,21 @@ inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
     {"relocation-authority-phase-boundaries", detail::runtime_rule_27},
     {"complete-message-bound-integrity", detail::runtime_rule_28},
     {"route-mesh-message-size-integrity", detail::runtime_rule_29},
-    {"actor-route-transition-integrity", detail::runtime_rule_30},
-    {"relocation-handoff-integrity", detail::runtime_rule_31},
-    {"relocation-target-attempt-integrity", detail::runtime_rule_32},
-    {"relocation-coordinator-authorization-integrity", detail::runtime_rule_33},
-    {"bound-session-relocation-barrier-integrity", detail::runtime_rule_34},
-    {"transport-admission-integrity", detail::runtime_rule_35},
-    {"frozen-record-integrity", detail::runtime_rule_36},
-    {"durable-operation-identity-integrity", detail::runtime_rule_37},
-    {"owner-lease-timing-integrity", detail::runtime_rule_38},
-    {"local-creation-publication-integrity", detail::runtime_rule_39},
-    {"contract-amendment-limit-integrity", detail::runtime_rule_40},
-    {"actor-retire-membership-integrity", detail::runtime_rule_41},
-    {"stateful-capability-integrity", detail::runtime_rule_42},
-    {"relocation-application-state-integrity", detail::runtime_rule_43},
-    {"framework-json-v1-integrity", detail::runtime_rule_44},
-    {"service-admission-update-integrity", detail::runtime_rule_45},
+    {"relocation-handoff-integrity", detail::runtime_rule_30},
+    {"relocation-target-attempt-integrity", detail::runtime_rule_31},
+    {"relocation-coordinator-authorization-integrity", detail::runtime_rule_32},
+    {"bound-session-relocation-barrier-integrity", detail::runtime_rule_33},
+    {"transport-admission-integrity", detail::runtime_rule_34},
+    {"frozen-record-integrity", detail::runtime_rule_35},
+    {"durable-operation-identity-integrity", detail::runtime_rule_36},
+    {"owner-lease-timing-integrity", detail::runtime_rule_37},
+    {"local-creation-publication-integrity", detail::runtime_rule_38},
+    {"contract-amendment-limit-integrity", detail::runtime_rule_39},
+    {"actor-retire-membership-integrity", detail::runtime_rule_40},
+    {"stateful-capability-integrity", detail::runtime_rule_41},
+    {"relocation-application-state-integrity", detail::runtime_rule_42},
+    {"framework-json-v1-integrity", detail::runtime_rule_43},
+    {"service-admission-update-integrity", detail::runtime_rule_44},
 }};
 
 [[nodiscard]] ValidationResult validate(const pb::ServiceRecord& message, const ValidatorContext& context = {});
@@ -242,7 +240,6 @@ inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
 [[nodiscard]] ValidationResult validate(const pb::LogicalMulticast& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorSend& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorRequest& message, const ValidatorContext& context = {});
-[[nodiscard]] ValidationResult validate(const pb::ActorLookup& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorDestroy& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorJoin& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorLeft& message, const ValidatorContext& context = {});
@@ -251,7 +248,6 @@ inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
 [[nodiscard]] ValidationResult validate(const pb::ReplyRelay& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationCutover& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionSend& message, const ValidatorContext& context = {});
-[[nodiscard]] ValidationResult validate(const pb::ActorJoined& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionBind& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::InstanceSpot& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationPrepare& message, const ValidatorContext& context = {});
@@ -280,7 +276,6 @@ inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
 [[nodiscard]] ValidationResult validate(const pb::ActorCreateTerminal::Case3& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::CreationOperationTerminalV2& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::SpotRef& message, const ValidatorContext& context = {});
-[[nodiscard]] ValidationResult validate(const pb::SpotMembership& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionBindingTransition& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionBindingTransition::Case1& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionBindingTransition::Case2& message, const ValidatorContext& context = {});

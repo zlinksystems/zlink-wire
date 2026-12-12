@@ -2,7 +2,7 @@
   "format": "relocation-data-chunk-v2",
   "sourceGolden": "relocation-data-chunk-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "b84a848a2ee3332a2002aa522eab98a2c33325f996ad66798bf97cea7825010f",
+  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
   "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body); data = the whole protobuf relocation stream of relocation-envelope-v2/envelopeStream (chunk 0)",
   "canonical": [
     {

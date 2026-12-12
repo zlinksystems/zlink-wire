@@ -49,7 +49,7 @@ export const BOUNDS = {
   uint32Max: 4294967295,
   textVectorItemsMax: 1024,
 } as const;
-export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replacement-binding-installed-before-send":[51,"boundSessionReplaced"],"one-way-does-not-delay-bind-terminal":[51,"boundSessionReplaced"],"transport-source-matches-actor-authority-target":[51,"boundSessionReplaced"],"receiver-applies-only-to-exact-retired-binding":[51,"boundSessionReplaced"],"same-current-physical-session-is-idempotent-and-does-not-self-notify":[51,"boundSessionReplaced"],"receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch":[51,"boundSessionReplaced"],"callback-terminal-then-fixed-100ms-delay-then-framework-close":[51,"boundSessionReplaced",100],"delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation":[51,"boundSessionReplaced"],"timer-revalidates-exact-retired-session-before-close":[51,"boundSessionReplaced"],"replacement-notification-one-way-submit":[51,"boundSessionReplaced"],"physical-close-cleans-other-bindings-without-removing-replacement":[51,"boundSessionReplaced"],"callback-notification-or-close-failure-does-not-rollback-replacement":[51,"boundSessionReplaced"],"reply-only-to-matching-relocationPrepare":[53,"relocationFailed"],"target-cleans-partial-chunks-and-prepared-resources-before-send":[53,"relocationFailed"],"source-restores-captured-payload-and-finishes-operation-failure":[53,"relocationFailed"],"authority-operation-state-integrity":["InstanceActivationRecoveryV2"],"spot-authority-aggregate-integrity":["ServiceRecord"],"relocation-saved-work-integrity":["SavedWorkEntry"],"location-relocation-storage-integrity":["ServiceRecord"],"reply-relay-context-integrity":[33,"replyRelay","terminalReceived","alreadyTerminal"],"instance-placement-authority-fence":[39,"instanceSpot"],"actor-route-authority-fence":["ActorRouteFence"],"instance-operation-timeout-ownership":[39,"instanceSpot"],"user-spot-terminal-operation-integrity":[47,"userSpotCreate"],"actor-create-terminal-operation-integrity":[49,"actorCreate",1048576,300000],"relocation-authority-phase-boundaries":["ServiceRecord","preparing","captured","prepared","committed","completed","aborted"],"complete-message-bound-integrity":["ServiceRecord",0,4294967295],"route-mesh-message-size-integrity":["RouteMeshAdmission","routeMesh"],"actor-route-transition-integrity":[37,"actorJoined"],"relocation-handoff-integrity":[40,"relocationPrepare"],"relocation-target-attempt-integrity":[30,"relocationReady"],"relocation-coordinator-authorization-integrity":[40,"relocationPrepare"],"bound-session-relocation-barrier-integrity":[42,"sessionRelocationSeal"],"transport-admission-integrity":["ServiceAdmission","framework-service-v15"],"frozen-record-integrity":["FrozenRecord"],"durable-operation-identity-integrity":["OperationId"],"owner-lease-timing-integrity":["ServiceRecord",5000,30000,3000,5000],"local-creation-publication-integrity":["ServiceRecord"],"contract-amendment-limit-integrity":["ServiceRecord"],"actor-retire-membership-integrity":[29,"actorLeft"],"stateful-capability-integrity":["StatefulCapabilityVector"],"relocation-application-state-integrity":["RelocationParticipantApplicationState"],"framework-json-v1-integrity":["ServiceRecord","application/json"],"service-admission-update-integrity":[4,"update","weight"]} as const;
+export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replacement-binding-installed-before-send":[51,"boundSessionReplaced"],"one-way-does-not-delay-bind-terminal":[51,"boundSessionReplaced"],"transport-source-matches-actor-authority-target":[51,"boundSessionReplaced"],"receiver-applies-only-to-exact-retired-binding":[51,"boundSessionReplaced"],"same-current-physical-session-is-idempotent-and-does-not-self-notify":[51,"boundSessionReplaced"],"receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch":[51,"boundSessionReplaced"],"callback-terminal-then-fixed-100ms-delay-then-framework-close":[51,"boundSessionReplaced",100],"delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation":[51,"boundSessionReplaced"],"timer-revalidates-exact-retired-session-before-close":[51,"boundSessionReplaced"],"replacement-notification-one-way-submit":[51,"boundSessionReplaced"],"physical-close-cleans-other-bindings-without-removing-replacement":[51,"boundSessionReplaced"],"callback-notification-or-close-failure-does-not-rollback-replacement":[51,"boundSessionReplaced"],"reply-only-to-matching-relocationPrepare":[53,"relocationFailed"],"target-cleans-partial-chunks-and-prepared-resources-before-send":[53,"relocationFailed"],"source-restores-captured-payload-and-finishes-operation-failure":[53,"relocationFailed"],"authority-operation-state-integrity":["InstanceActivationRecoveryV2"],"spot-authority-aggregate-integrity":["ServiceRecord"],"relocation-saved-work-integrity":["SavedWorkEntry"],"location-relocation-storage-integrity":["ServiceRecord"],"reply-relay-context-integrity":[33,"replyRelay","terminalReceived","alreadyTerminal"],"instance-placement-authority-fence":[39,"instanceSpot"],"actor-route-authority-fence":["ActorRouteFence"],"instance-operation-timeout-ownership":[39,"instanceSpot"],"user-spot-terminal-operation-integrity":[47,"userSpotCreate"],"actor-create-terminal-operation-integrity":[49,"actorCreate",1048576,300000],"relocation-authority-phase-boundaries":["ServiceRecord","preparing","captured","prepared","committed","completed","aborted"],"complete-message-bound-integrity":["ServiceRecord",0,4294967295],"route-mesh-message-size-integrity":["RouteMeshAdmission","routeMesh"],"relocation-handoff-integrity":[40,"relocationPrepare"],"relocation-target-attempt-integrity":[30,"relocationReady"],"relocation-coordinator-authorization-integrity":[40,"relocationPrepare"],"bound-session-relocation-barrier-integrity":[42,"sessionRelocationSeal"],"transport-admission-integrity":["ServiceAdmission","framework-service-v15"],"frozen-record-integrity":["FrozenRecord"],"durable-operation-identity-integrity":["OperationId"],"owner-lease-timing-integrity":["ServiceRecord",5000,30000,3000,5000],"local-creation-publication-integrity":["ServiceRecord"],"contract-amendment-limit-integrity":["ServiceRecord"],"actor-retire-membership-integrity":[29,"actorLeft"],"stateful-capability-integrity":["StatefulCapabilityVector"],"relocation-application-state-integrity":["RelocationParticipantApplicationState"],"framework-json-v1-integrity":["ServiceRecord","application/json"],"service-admission-update-integrity":[4,"update","weight"]} as const;
 
 // -- helpers -----------------------------------------------------------------------------------
 const EMPTY = new Uint8Array(0);
@@ -166,7 +166,6 @@ function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.logicalMulticast != null) { const e = v_LogicalMulticast(m.logicalMulticast, c); if (e !== null) return at(e, "logicalMulticast"); }
   if (m.actorSend != null) { const e = v_ActorSend(m.actorSend, c); if (e !== null) return at(e, "actorSend"); }
   if (m.actorRequest != null) { const e = v_ActorRequest(m.actorRequest, c); if (e !== null) return at(e, "actorRequest"); }
-  if (m.actorLookup != null) { const e = v_ActorLookup(m.actorLookup, c); if (e !== null) return at(e, "actorLookup"); }
   if (m.actorDestroy != null) { const e = v_ActorDestroy(m.actorDestroy, c); if (e !== null) return at(e, "actorDestroy"); }
   if (m.actorJoin != null) { const e = v_ActorJoin(m.actorJoin, c); if (e !== null) return at(e, "actorJoin"); }
   if (m.actorLeft != null) { const e = v_ActorLeft(m.actorLeft, c); if (e !== null) return at(e, "actorLeft"); }
@@ -175,7 +174,6 @@ function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.replyRelay != null) { const e = v_ReplyRelay(m.replyRelay, c); if (e !== null) return at(e, "replyRelay"); }
   if (m.relocationCutover != null) { const e = v_RelocationCutover(m.relocationCutover, c); if (e !== null) return at(e, "relocationCutover"); }
   if (m.boundSessionSend != null) { const e = v_BoundSessionSend(m.boundSessionSend, c); if (e !== null) return at(e, "boundSessionSend"); }
-  if (m.actorJoined != null) { const e = v_ActorJoined(m.actorJoined, c); if (e !== null) return at(e, "actorJoined"); }
   if (m.boundSessionBind != null) { const e = v_BoundSessionBind(m.boundSessionBind, c); if (e !== null) return at(e, "boundSessionBind"); }
   if (m.instanceSpot != null) { const e = v_InstanceSpot(m.instanceSpot, c); if (e !== null) return at(e, "instanceSpot"); }
   if (m.relocationPrepare != null) { const e = v_RelocationPrepare(m.relocationPrepare, c); if (e !== null) return at(e, "relocationPrepare"); }
@@ -192,7 +190,7 @@ function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.relocationFailed != null) { const e = v_RelocationFailed(m.relocationFailed, c); if (e !== null) return at(e, "relocationFailed"); }
   if (m.boundSessionClose != null) { const e = v_BoundSessionClose(m.boundSessionClose, c); if (e !== null) return at(e, "boundSessionClose"); }
   if (m.instanceSpotFollow != null) { const e = v_InstanceSpotFollow(m.instanceSpotFollow, c); if (e !== null) return at(e, "instanceSpotFollow"); }
-  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorLookup != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.actorJoined != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0);
+  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0);
     if (n !== 1) return fail("ServiceRecord", "command");
   }
   return null;
@@ -413,20 +411,6 @@ function v_ActorRequest(m: Msg, c: ValidatorContext): ValidationError | null {
   return null;
 }
 
-function v_ActorLookup(m: Msg, c: ValidatorContext): ValidationError | null {
-  { const v = m.correlation ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "correlation"); }
-  { const s: string = m.actorId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "actorId");
-    if (n < 1) return fail("text8", "actorId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "actorId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "actorId");
-  }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
-  return null;
-}
-
 function v_ActorDestroy(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.correlation ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "correlation"); }
@@ -560,32 +544,6 @@ function v_BoundSessionSend(m: Msg, c: ValidatorContext): ValidationError | null
   }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
   { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
-  return null;
-}
-
-function v_ActorJoined(m: Msg, c: ValidatorContext): ValidationError | null {
-  { const s: string = m.actorId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "actorId");
-    if (n < 1) return fail("text8", "actorId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "actorId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "actorId");
-  }
-  { const v = m.actorObjectGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorObjectGeneration"); }
-  if (m.previousMembership != null) { const e = v_SpotMembership(m.previousMembership, c); if (e !== null) return at(e, "previousMembership"); }
-  { const s: string = m.currentMembershipSpotId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "currentMembershipSpotId");
-    if (n < 1) return fail("text8", "currentMembershipSpotId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "currentMembershipSpotId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "currentMembershipSpotId");
-  }
-  { const v = m.currentMembershipSpotObjectGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "currentMembershipSpotObjectGeneration"); }
-  { const v = m.currentAuthorityOwnerGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "currentAuthorityOwnerGeneration"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
   return null;
 }
 
@@ -1156,19 +1114,6 @@ function v_SpotRef(m: Msg, c: ValidatorContext): ValidationError | null {
   }
   { const v = m.spotObjectGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "spotObjectGeneration"); }
-  return null;
-}
-
-function v_SpotMembership(m: Msg, c: ValidatorContext): ValidationError | null {
-  { const s: string = m.membershipSpotId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "membershipSpotId");
-    if (n < 1) return fail("text8", "membershipSpotId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "membershipSpotId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "membershipSpotId");
-  }
-  { const v = m.membershipSpotObjectGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "membershipSpotObjectGeneration"); }
   return null;
 }
 
@@ -2942,7 +2887,6 @@ export const validators = {
   "LogicalMulticast": (m: Msg, c: ServiceValidatorContext) => v_LogicalMulticast(m, c ?? {}),
   "ActorSend": (m: Msg, c: ServiceValidatorContext) => v_ActorSend(m, c ?? {}),
   "ActorRequest": (m: Msg, c: ServiceValidatorContext) => v_ActorRequest(m, c ?? {}),
-  "ActorLookup": (m: Msg, c: ServiceValidatorContext) => v_ActorLookup(m, c ?? {}),
   "ActorDestroy": (m: Msg, c: ServiceValidatorContext) => v_ActorDestroy(m, c ?? {}),
   "ActorJoin": (m: Msg, c: ServiceValidatorContext) => v_ActorJoin(m, c ?? {}),
   "ActorLeft": (m: Msg, c: ServiceValidatorContext) => v_ActorLeft(m, c ?? {}),
@@ -2951,7 +2895,6 @@ export const validators = {
   "ReplyRelay": (m: Msg, c: ServiceValidatorContext) => v_ReplyRelay(m, c ?? {}),
   "RelocationCutover": (m: Msg, c: ServiceValidatorContext) => v_RelocationCutover(m, c ?? {}),
   "BoundSessionSend": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionSend(m, c ?? {}),
-  "ActorJoined": (m: Msg, c: ServiceValidatorContext) => v_ActorJoined(m, c ?? {}),
   "BoundSessionBind": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionBind(m, c ?? {}),
   "InstanceSpot": (m: Msg, c: ServiceValidatorContext) => v_InstanceSpot(m, c ?? {}),
   "RelocationPrepare": (m: Msg, c: ServiceValidatorContext) => v_RelocationPrepare(m, c ?? {}),
@@ -2980,7 +2923,6 @@ export const validators = {
   "ActorCreateTerminal.Case3": (m: Msg, c: ValidatorContext = {}) => v_ActorCreateTerminal_Case3(m, c ?? {}),
   "CreationOperationTerminalV2": (m: Msg, c: ValidatorContext = {}) => v_CreationOperationTerminalV2(m, c ?? {}),
   "SpotRef": (m: Msg, c: ValidatorContext = {}) => v_SpotRef(m, c ?? {}),
-  "SpotMembership": (m: Msg, c: ValidatorContext = {}) => v_SpotMembership(m, c ?? {}),
   "BoundSessionBindingTransition": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition(m, c ?? {}),
   "BoundSessionBindingTransition.Case1": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition_Case1(m, c ?? {}),
   "BoundSessionBindingTransition.Case2": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionBindingTransition_Case2(m, c ?? {}),
@@ -3101,7 +3043,48 @@ export const validators = {
   "RelocationStreamRoot": (m: Msg, c: ValidatorContext = {}) => v_RelocationStreamRoot(m, c ?? {}),
 };
 /** Commands: ServiceRecord field name -> id, message, payload frame rule. */
-export const COMMANDS = {"hello":{"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden"},"admit":{"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden"},"reject":{"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden"},"update":{"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_probe":{"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden"},"liveness_ack":{"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden"},"node_send":{"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required"},"node_request":{"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required"},"channel_send":{"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required"},"channel_request":{"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required"},"reply":{"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional"},"spot_send":{"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required"},"spot_request":{"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required"},"logical_multicast":{"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required"},"actor_send":{"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required"},"actor_request":{"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required"},"actor_lookup":{"id":26,"message":"ActorLookup","layer":"infrastructure","payloadFrame":"forbidden"},"actor_destroy":{"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden"},"actor_join":{"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional"},"actor_left":{"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_ready":{"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_data":{"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"optional"},"reply_relay":{"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional"},"relocation_cutover":{"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_send":{"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required"},"actor_joined":{"id":37,"message":"ActorJoined","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_bind":{"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot":{"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required"},"relocation_prepare":{"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_seal":{"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_sealed":{"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden"},"session_relocation_route":{"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden"},"reply_relay_ack":{"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_create":{"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden"},"user_spot_close":{"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden"},"actor_create":{"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden"},"message_follow":{"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_replaced":{"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_state":{"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden"},"relocation_failed":{"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden"},"bound_session_close":{"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden"},"instance_spot_follow":{"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required"}} as const;
+export const COMMANDS = {
+  hello: {"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  admit: {"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  reject: {"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  update: {"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  liveness_probe: {"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  liveness_ack: {"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  node_send: {"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  node_request: {"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  channel_send: {"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  channel_request: {"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  reply: {"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional","transfer":"reply"},
+  spot_send: {"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  spot_request: {"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  logical_multicast: {"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required","transfer":"send"},
+  actor_send: {"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  actor_request: {"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  actor_destroy: {"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  actor_join: {"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional","transfer":"request"},
+  actor_left: {"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_ready: {"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
+  relocation_data: {"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
+  reply_relay: {"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
+  relocation_cutover: {"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  bound_session_send: {"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  bound_session_bind: {"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  instance_spot: {"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required","transfer":"operationKind"},
+  relocation_prepare: {"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  session_relocation_seal: {"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  session_relocation_sealed: {"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  session_relocation_route: {"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  reply_relay_ack: {"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  user_spot_create: {"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  user_spot_close: {"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  actor_create: {"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  message_follow: {"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  bound_session_replaced: {"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_state: {"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_failed: {"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
+  bound_session_close: {"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  instance_spot_follow: {"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required","transfer":"send"},
+} as const;
 /** Serialized message limits used by validators and framing. */
 export const ENCODED_LIMITS: { [message: string]: number } = {
   "CreationOperationTerminalV2": 1048576,

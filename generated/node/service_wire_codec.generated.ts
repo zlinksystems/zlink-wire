@@ -87,6 +87,49 @@ function compareResults(results: readonly number[]): number { for (const result 
 function canonicalAuthorityKey(prefix: string, separator: string, wire: string, components: readonly Uint8Array[], minimum: number, maximum: number, maximumEncoded: number): Uint8Array { const parts = [prefix, wire]; for (const component of components) { if (component.length < minimum || component.length > maximum) fail("authority key component length"); let escaped = ""; for (const byte of component) escaped += (byte >= 0x41 && byte <= 0x5a) || (byte >= 0x61 && byte <= 0x7a) || (byte >= 0x30 && byte <= 0x39) || byte === 0x2d || byte === 0x2e || byte === 0x5f || byte === 0x7e ? String.fromCharCode(byte) : "%" + byte.toString(16).toUpperCase().padStart(2, "0"); parts.push(String(component.length), escaped); } const result = utf8(parts.join(separator)); if (result.length > maximumEncoded) fail("authority key maximum"); return result; }
 function crc32c(bytes: Uint8Array): number { let crc = 0xffffffff; for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; ++bit) crc = (crc >>> 1) ^ ((crc & 1) ? 0x82f63b78 : 0); } return (~crc) >>> 0; }
 
+export const COMMANDS = {
+  hello: {"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  admit: {"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  reject: {"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  update: {"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  liveness_probe: {"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  liveness_ack: {"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  node_send: {"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  node_request: {"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  channel_send: {"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  channel_request: {"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  reply: {"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional","transfer":"reply"},
+  spot_send: {"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  spot_request: {"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  logical_multicast: {"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required","transfer":"send"},
+  actor_send: {"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  actor_request: {"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required","transfer":"request"},
+  actor_destroy: {"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  actor_join: {"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional","transfer":"request"},
+  actor_left: {"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_ready: {"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
+  relocation_data: {"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
+  reply_relay: {"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
+  relocation_cutover: {"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  bound_session_send: {"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required","transfer":"send"},
+  bound_session_bind: {"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  instance_spot: {"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required","transfer":"operationKind"},
+  relocation_prepare: {"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  session_relocation_seal: {"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  session_relocation_sealed: {"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  session_relocation_route: {"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  reply_relay_ack: {"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  user_spot_create: {"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  user_spot_close: {"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  actor_create: {"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  message_follow: {"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  bound_session_replaced: {"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_state: {"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
+  relocation_failed: {"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
+  bound_session_close: {"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  instance_spot_follow: {"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required","transfer":"send"},
+} as const;
+
 export type U8 = number;
 
 function readU8(reader: Reader, context: ServiceWireDecoderContext, enclosing: any, flags: number): U8 {
@@ -2201,45 +2244,6 @@ function writeSpotMembership(input: SpotMembership, writer: Writer, context: Ser
 }
 export function decodeSpotMembership(bytes: Uint8Array, context: ServiceWireDecoderContext): SpotMembership { const reader = new Reader(bytes); const value = readSpotMembership(reader, context, {}, 0); reader.done("spot-membership"); return value; }
 export function encodeSpotMembership(value: SpotMembership, context: ServiceWireDecoderContext): Uint8Array { const writer = new Writer(); writeSpotMembership(value, writer, context, {}, 0); return writer.result(); }
-
-export type OptionalSpotMembership = { readonly hasMembership: "false" } | { readonly hasMembership: "true"; readonly membership: SpotMembership };
-
-function readOptionalSpotMembership(reader: Reader, context: ServiceWireDecoderContext, enclosing: any, flags: number): OptionalSpotMembership {
-  void context; void enclosing; void flags;
-  const value: any = {};
-  value["hasMembership"] = readBool8(reader, context, enclosing, flags);
-  const body = reader.bounded(Number(readU16(reader, context, enclosing, flags)));
-  if (same(value["hasMembership"], "false")) {
-
-  } else if (same(value["hasMembership"], "true")) {
-    value["membership"] = readSpotMembership(body, context, value, flags);
-
-
-  } else fail("optional-spot-membership discriminator");
-  body.done("optional-spot-membership");
-
-  return value;
-}
-
-function writeOptionalSpotMembership(input: OptionalSpotMembership, writer: Writer, context: ServiceWireDecoderContext, enclosing: any, flags: number): void {
-  void context; void enclosing; void flags; const value: any = input;
-
-  writeBool8(value["hasMembership"], writer, context, enclosing, flags);
-  const body = new Writer();
-  if (same(value["hasMembership"], "false")) {
-    if (value["membership"] !== undefined) fail("optional-spot-membership discriminator agreement");
-
-  } else if (same(value["hasMembership"], "true")) {
-
-    if (value["membership"] === undefined) fail("membership required");
-
-
-    writeSpotMembership(value["membership"], body, context, value, flags);
-  } else fail("optional-spot-membership discriminator");
-  const bytes = body.result(); writeU16(bytes.length, writer, context, enclosing, flags); writer.put(bytes);
-}
-export function decodeOptionalSpotMembership(bytes: Uint8Array, context: ServiceWireDecoderContext): OptionalSpotMembership { const reader = new Reader(bytes); const value = readOptionalSpotMembership(reader, context, {}, 0); reader.done("optional-spot-membership"); return value; }
-export function encodeOptionalSpotMembership(value: OptionalSpotMembership, context: ServiceWireDecoderContext): Uint8Array { const writer = new Writer(); writeOptionalSpotMembership(value, writer, context, {}, 0); return writer.result(); }
 
 export type BoundSessionBindingTransition = { readonly bindingState: "active"; readonly bindingGeneration: NonzeroU64 } | { readonly bindingState: "tombstone"; readonly retiredBindingGeneration: NonzeroU64 };
 
@@ -8384,33 +8388,6 @@ const frames: Uint8Array[] = [writer.result()];
 return frames; }
 export function validateActorRequestCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
 
-export type ActorLookupCommand = { readonly command: "actorLookup"; readonly flags: number; readonly correlation: NonzeroU64; readonly actorId: Text8; };
-export function decodeActorLookupCommand(frames: readonly Uint8Array[], context: ServiceWireDecoderContext): ActorLookupCommand { if (!frames.length) fail("actorLookup frames"); const reader = new Reader(frames[0]); if (reader.u8() !== 90 || reader.u8() !== 77 || reader.u8() !== 1 || reader.u8() !== 26) fail("actorLookup header"); const flags = reader.u8(); if ((flags & ~0) !== 0 || (flags & 0) !== 0) fail("actorLookup flags"); const value: any = { command: "actorLookup", flags };
-  value["correlation"] = readNonzeroU64(reader, context, value, flags);
-
-
-  value["actorId"] = readText8(reader, context, value, flags);
-
-
-reader.done("actorLookup"); let frameIndex = 1;
-
-if (frameIndex !== frames.length) fail("actorLookup frames");
-
-return value; }
-export function encodeActorLookupCommand(value: ActorLookupCommand, context: ServiceWireDecoderContext): readonly Uint8Array[] { if ((value.flags & ~0) !== 0 || (value.flags & 0) !== 0) fail("actorLookup flags");  const writer = new Writer(); writer.put([90,77, 1, 26, value.flags]);
-  if (value["correlation"] === undefined) fail("correlation required");
-
-
-  writeNonzeroU64(numeric(value["correlation"]), writer, context, value, value.flags);
-  if (value["actorId"] === undefined) fail("actorId required");
-
-
-  writeText8(value["actorId"], writer, context, value, value.flags);
-const frames: Uint8Array[] = [writer.result()];
-
-return frames; }
-export function validateActorLookupCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
-
 export type ActorDestroyCommand = { readonly command: "actorDestroy"; readonly flags: number; readonly correlation: NonzeroU64; readonly actor: ActorRouteFence; };
 export function decodeActorDestroyCommand(frames: readonly Uint8Array[], context: ServiceWireDecoderContext): ActorDestroyCommand { if (!frames.length) fail("actorDestroy frames"); const reader = new Reader(frames[0]); if (reader.u8() !== 90 || reader.u8() !== 77 || reader.u8() !== 1 || reader.u8() !== 27) fail("actorDestroy header"); const flags = reader.u8(); if ((flags & ~0) !== 0 || (flags & 0) !== 0) fail("actorDestroy flags"); const value: any = { command: "actorDestroy", flags };
   value["correlation"] = readNonzeroU64(reader, context, value, flags);
@@ -8773,47 +8750,6 @@ const frames: Uint8Array[] = [writer.result()];
   if (value.payload === undefined) fail("boundSessionSend payload"); frames.push(encodeApplicationPayloadEnvelopeV1(value.payload, context));
 return frames; }
 export function validateBoundSessionSendCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
-
-export type ActorJoinedCommand = { readonly command: "actorJoined"; readonly flags: number; readonly actor: ActorRef; readonly previousMembership: OptionalSpotMembership; readonly currentMembership: SpotMembership; readonly currentAuthorityOwnerGeneration: NonzeroU64; };
-export function decodeActorJoinedCommand(frames: readonly Uint8Array[], context: ServiceWireDecoderContext): ActorJoinedCommand { if (!frames.length) fail("actorJoined frames"); const reader = new Reader(frames[0]); if (reader.u8() !== 90 || reader.u8() !== 77 || reader.u8() !== 1 || reader.u8() !== 37) fail("actorJoined header"); const flags = reader.u8(); if ((flags & ~0) !== 0 || (flags & 0) !== 0) fail("actorJoined flags"); const value: any = { command: "actorJoined", flags };
-  value["actor"] = readActorRef(reader, context, value, flags);
-
-
-  value["previousMembership"] = readOptionalSpotMembership(reader, context, value, flags);
-
-
-  value["currentMembership"] = readSpotMembership(reader, context, value, flags);
-
-
-  value["currentAuthorityOwnerGeneration"] = readNonzeroU64(reader, context, value, flags);
-
-
-reader.done("actorJoined"); let frameIndex = 1;
-
-if (frameIndex !== frames.length) fail("actorJoined frames");
-
-return value; }
-export function encodeActorJoinedCommand(value: ActorJoinedCommand, context: ServiceWireDecoderContext): readonly Uint8Array[] { if ((value.flags & ~0) !== 0 || (value.flags & 0) !== 0) fail("actorJoined flags");  const writer = new Writer(); writer.put([90,77, 1, 37, value.flags]);
-  if (value["actor"] === undefined) fail("actor required");
-
-
-  writeActorRef(value["actor"], writer, context, value, value.flags);
-  if (value["previousMembership"] === undefined) fail("previousMembership required");
-
-
-  writeOptionalSpotMembership(value["previousMembership"], writer, context, value, value.flags);
-  if (value["currentMembership"] === undefined) fail("currentMembership required");
-
-
-  writeSpotMembership(value["currentMembership"], writer, context, value, value.flags);
-  if (value["currentAuthorityOwnerGeneration"] === undefined) fail("currentAuthorityOwnerGeneration required");
-
-
-  writeNonzeroU64(numeric(value["currentAuthorityOwnerGeneration"]), writer, context, value, value.flags);
-const frames: Uint8Array[] = [writer.result()];
-
-return frames; }
-export function validateActorJoinedCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
 
 export type BoundSessionBindCommand = { readonly command: "boundSessionBind"; readonly flags: number; readonly correlation: NonzeroU64; readonly actor: ActorRouteFence; readonly sessionRid: Rid; readonly binding: BoundSessionBindingTransition; };
 export function decodeBoundSessionBindCommand(frames: readonly Uint8Array[], context: ServiceWireDecoderContext): BoundSessionBindCommand { if (!frames.length) fail("boundSessionBind frames"); const reader = new Reader(frames[0]); if (reader.u8() !== 90 || reader.u8() !== 77 || reader.u8() !== 1 || reader.u8() !== 38) fail("boundSessionBind header"); const flags = reader.u8(); if ((flags & ~0) !== 0 || (flags & 0) !== 0) fail("boundSessionBind flags"); const value: any = { command: "boundSessionBind", flags };
@@ -9811,7 +9747,7 @@ const frames: Uint8Array[] = [writer.result()];
 return frames; }
 export function validateInstanceSpotFollowCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
 
-export type ServiceWireCommand = HelloCommand | AdmitCommand | RejectCommand | UpdateCommand | LivenessProbeCommand | LivenessAckCommand | NodeSendCommand | NodeRequestCommand | ChannelSendCommand | ChannelRequestCommand | ReplyCommand | SpotSendCommand | SpotRequestCommand | LogicalMulticastCommand | ActorSendCommand | ActorRequestCommand | ActorLookupCommand | ActorDestroyCommand | ActorJoinCommand | ActorLeftCommand | RelocationReadyCommand | RelocationDataCommand | ReplyRelayCommand | RelocationCutoverCommand | BoundSessionSendCommand | ActorJoinedCommand | BoundSessionBindCommand | InstanceSpotCommand | RelocationPrepareCommand | SessionRelocationSealCommand | SessionRelocationSealedCommand | SessionRelocationRouteCommand | ReplyRelayAckCommand | UserSpotCreateCommand | UserSpotCloseCommand | ActorCreateCommand | MessageFollowCommand | BoundSessionReplacedCommand | RelocationStateCommand | RelocationFailedCommand | BoundSessionCloseCommand | InstanceSpotFollowCommand;
+export type ServiceWireCommand = HelloCommand | AdmitCommand | RejectCommand | UpdateCommand | LivenessProbeCommand | LivenessAckCommand | NodeSendCommand | NodeRequestCommand | ChannelSendCommand | ChannelRequestCommand | ReplyCommand | SpotSendCommand | SpotRequestCommand | LogicalMulticastCommand | ActorSendCommand | ActorRequestCommand | ActorDestroyCommand | ActorJoinCommand | ActorLeftCommand | RelocationReadyCommand | RelocationDataCommand | ReplyRelayCommand | RelocationCutoverCommand | BoundSessionSendCommand | BoundSessionBindCommand | InstanceSpotCommand | RelocationPrepareCommand | SessionRelocationSealCommand | SessionRelocationSealedCommand | SessionRelocationRouteCommand | ReplyRelayAckCommand | UserSpotCreateCommand | UserSpotCloseCommand | ActorCreateCommand | MessageFollowCommand | BoundSessionReplacedCommand | RelocationStateCommand | RelocationFailedCommand | BoundSessionCloseCommand | InstanceSpotFollowCommand;
 
 export function decodeAuthorityPayloadV1DurableFormat(bytes: Uint8Array, context: ServiceWireDecoderContext): AuthorityPayloadV1 { if (bytes.length > 1048576) fail("authority-payload-v1 maximum"); const reader = new Reader(bytes); if (reader.u8() !== 90 || reader.u8() !== 76 || reader.u8() !== 65 || reader.u8() !== 85 || reader.u8() !== 1) fail("authority-payload-v1 header"); const flags = readU16(reader, context, {}, 0); if (!same(flags, 0)) fail("authority-payload-v1 flags"); const length = Number(readU32(reader, context, {}, 0)); const body = reader.take(length); const checksumOffset = reader.offset; const declared = reader.u32(); reader.done("authority-payload-v1"); if (crc32c(bytes.slice(0, checksumOffset)) !== declared) fail("authority-payload-v1 checksum"); return decodeAuthorityPayloadV1(body, context); }
 export function encodeAuthorityPayloadV1DurableFormat(value: AuthorityPayloadV1, context: ServiceWireDecoderContext): Uint8Array { const body = encodeAuthorityPayloadV1(value, context); const writer = new Writer(); writer.put([90,76,65,85, 1]); writeU16(0, writer, context, {}, 0); writeU32(body.length, writer, context, {}, 0); writer.put(body); writer.u32(crc32c(writer.result())); const bytes = writer.result(); if (bytes.length > 1048576) fail("authority-payload-v1 maximum"); return bytes; }

@@ -111,7 +111,6 @@ internal static class ServiceWireValidator
         new("relocation-authority-phase-boundaries", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord"), new("preparing"), new("captured"), new("prepared"), new("committed"), new("completed"), new("aborted")])),
         new("complete-message-bound-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceRecord"), new(0), new(4294967295U)])),
         new("route-mesh-message-size-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("RouteMeshAdmission"), new("routeMesh")])),
-        new("actor-route-transition-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(37), new("actorJoined")])),
         new("relocation-handoff-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(40), new("relocationPrepare")])),
         new("relocation-target-attempt-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(30), new("relocationReady")])),
         new("relocation-coordinator-authorization-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(40), new("relocationPrepare")])),
@@ -660,11 +659,6 @@ internal static class ServiceWireValidator
             if (Validate(m.ActorRequest, c) is { } error)
                 return At(error, "actorRequest");
         }
-        if (m.ActorLookup != null)
-        {
-            if (Validate(m.ActorLookup, c) is { } error)
-                return At(error, "actorLookup");
-        }
         if (m.ActorDestroy != null)
         {
             if (Validate(m.ActorDestroy, c) is { } error)
@@ -704,11 +698,6 @@ internal static class ServiceWireValidator
         {
             if (Validate(m.BoundSessionSend, c) is { } error)
                 return At(error, "boundSessionSend");
-        }
-        if (m.ActorJoined != null)
-        {
-            if (Validate(m.ActorJoined, c) is { } error)
-                return At(error, "actorJoined");
         }
         if (m.BoundSessionBind != null)
         {
@@ -1122,17 +1111,6 @@ internal static class ServiceWireValidator
         return null;
     }
 
-    public static ValidationError? Validate(Pb.ActorLookup m, ValidatorContext c = default)
-    {
-        if (m.Correlation < 1 || m.Correlation > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "correlation");
-        {
-            var byteCount = Utf8Length(m.ActorId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
-        }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
-        return null;
-    }
-
     public static ValidationError? Validate(Pb.ActorDestroy m, ValidatorContext c = default)
     {
         if (m.Correlation < 1 || m.Correlation > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "correlation");
@@ -1352,28 +1330,6 @@ internal static class ServiceWireValidator
                 return At(error, "payloadDescriptor");
         }
         if (PayloadFrameError(c, FramePolicy.Required, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
-        return null;
-    }
-
-    public static ValidationError? Validate(Pb.ActorJoined m, ValidatorContext c = default)
-    {
-        {
-            var byteCount = Utf8Length(m.ActorId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
-        }
-        if (m.ActorObjectGeneration < 1 || m.ActorObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorObjectGeneration");
-        if (m.PreviousMembership != null)
-        {
-            if (Validate(m.PreviousMembership, c) is { } error)
-                return At(error, "previousMembership");
-        }
-        {
-            var byteCount = Utf8Length(m.CurrentMembershipSpotId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.CurrentMembershipSpotId.Contains('\0')) return new ValidationError("text8", "currentMembershipSpotId");
-        }
-        if (m.CurrentMembershipSpotObjectGeneration < 1 || m.CurrentMembershipSpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "currentMembershipSpotObjectGeneration");
-        if (m.CurrentAuthorityOwnerGeneration < 1 || m.CurrentAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "currentAuthorityOwnerGeneration");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
         return null;
     }
 
@@ -2040,16 +1996,6 @@ internal static class ServiceWireValidator
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.SpotId.Contains('\0')) return new ValidationError("text8", "spotId");
         }
         if (m.SpotObjectGeneration < 1 || m.SpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "spotObjectGeneration");
-        return null;
-    }
-
-    public static ValidationError? Validate(Pb.SpotMembership m, ValidatorContext c = default)
-    {
-        {
-            var byteCount = Utf8Length(m.MembershipSpotId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.MembershipSpotId.Contains('\0')) return new ValidationError("text8", "membershipSpotId");
-        }
-        if (m.MembershipSpotObjectGeneration < 1 || m.MembershipSpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "membershipSpotObjectGeneration");
         return null;
     }
 

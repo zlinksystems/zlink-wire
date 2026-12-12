@@ -2,7 +2,7 @@
   "format": "actor-join-request-v2",
   "sourceGolden": "actor-join-request-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "b84a848a2ee3332a2002aa522eab98a2c33325f996ad66798bf97cea7825010f",
+  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
   "encoding": "framesHex = [head frame ServiceRecord protobuf (field 28 actor_join), optional raw payload frame]",
   "canonical": [
     {

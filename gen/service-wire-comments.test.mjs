@@ -32,7 +32,11 @@ function fixture(t, edit) {
 }
 
 const hello = /    (\/\/ [^\n]+; rules: -\n    Hello hello = 1;)/;
+const helloTransfer = /(?:\/\/ transfer: [^\n]+\n)?(?=message Hello \{)/;
 const invalid = [
+  ['missing transfer', helloTransfer, '// Connection admission command.\n', /Hello: missing transfer annotation/],
+  ['invalid transfer value', helloTransfer, '// transfer: broadcast\n', /Hello: invalid transfer annotation/],
+  ['transfer differing from the command table', helloTransfer, '// transfer: request\n', /Hello: command transfer differs from 06 §3/],
   ['invalid source path', / — [^;]+; rules: wire-major/, ' — framework/languages/cpp/../invalid.cpp:1; rules: wire-major', /invalid source path/],
   ['spec citation', / — [^;]+; rules: wire-major/, ' — framework/doc/spec.md:159; rules: wire-major', /not a framework code file/],
   ['missing integer citation', /small value — [^;]+; rules: wire-major/, 'small value; rules: wire-major', /requires a production citation/],

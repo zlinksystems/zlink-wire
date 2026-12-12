@@ -2,7 +2,7 @@
   "format": "session-relocation-barrier-v2",
   "sourceGolden": "session-relocation-barrier-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "b84a848a2ee3332a2002aa522eab98a2c33325f996ad66798bf97cea7825010f",
+  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
   "encoding": "head frame = ServiceRecord protobuf (commands 42/43/44)",
   "passthrough": {
     "identity": {

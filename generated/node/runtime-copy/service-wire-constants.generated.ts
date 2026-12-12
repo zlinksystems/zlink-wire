@@ -22,7 +22,6 @@ export const ServiceWireCommand = {
   logicalMulticast: 23,
   actorSend: 24,
   actorRequest: 25,
-  actorLookup: 26,
   actorDestroy: 27,
   actorJoin: 28,
   actorLeft: 29,
@@ -31,7 +30,6 @@ export const ServiceWireCommand = {
   replyRelay: 33,
   relocationCutover: 34,
   boundSessionSend: 36,
-  actorJoined: 37,
   boundSessionBind: 38,
   instanceSpot: 39,
   relocationPrepare: 40,
@@ -137,7 +135,7 @@ export function recoverRequestCorrelation(bytes: Uint8Array): bigint | undefined
   if (bytes.length < 13
       || bytes[0] !== 90 || bytes[1] !== 77
       || bytes[2] !== 1
-      || ![17, 19, 22, 25, 26, 27, 28, 38, 47, 48, 49, 54].includes(bytes[3]!)) return undefined;
+      || ![17, 19, 22, 25, 27, 28, 38, 47, 48, 49, 54].includes(bytes[3]!)) return undefined;
   let correlation = 0n;
   for (let index = 5; index < 13; ++index)
     correlation = (correlation << 8n) | BigInt(bytes[index]!);

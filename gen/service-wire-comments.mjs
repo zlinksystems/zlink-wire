@@ -4,7 +4,8 @@ import { bounds, constants, durableProtocol, fieldRules, limitsByName, messageRu
 
 const namePattern = '[A-Za-z][A-Za-z0-9-]*';
 const namesPattern = `(?:-|${namePattern}(?:, ${namePattern})*)`;
-const annotationEdge = /(?:^\s*(?:rules|frame|layer|case|runtime):| — .*; rules:)/m;
+const annotationEdge = /(?:^\s*(?:rules|frame|layer|transfer|case|runtime):| — .*; rules:)/m;
+export const commandTransfers = Object.freeze(['request', 'send', 'reply', 'operationKind']);
 const fieldPattern = new RegExp(`^([a-z ]+)(?: — ([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+):([1-9][0-9]*))?; rules: (${namesPattern})$`);
 const messagePattern = new RegExp(`^rules: (${namesPattern})$`);
 const runtimePattern = new RegExp(`^runtime: (${namesPattern})$`);
@@ -25,8 +26,8 @@ const reservedIds = reservedRow.slice('reserved '.length).split(',').flatMap((pa
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 });
 const expectedCommands = new Map(commandRows.map((row) => {
-  const [id, name, layer, frame, metadata] = row.split(' ');
-  return [Number(id), { name, layer, frame: frame === 'none' ? 'forbidden' : frame, metadata: metadata === 'allowed' }];
+  const [id, name, layer, frame, metadata, transfer] = row.split(' ');
+  return [Number(id), { name, layer, frame: frame === 'none' ? 'forbidden' : frame, metadata: metadata === 'allowed', transfer }];
 }));
 
 const camel = (value) => value.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -115,11 +116,15 @@ function annotations(node, subject, kind, visited, checkCitation) {
     }
     const frame = /^frame: (forbidden|optional|required)$/.exec(line);
     const layer = /^layer: (application|infrastructure)$/.exec(line);
+    const transfer = /^transfer: (\S+)$/.exec(line);
     const runtime = runtimePattern.exec(line);
     const condition = /^case: (.+)$/.exec(line);
     if (kind === 'message' && frame) set('frame', frame[1]);
     else if (kind === 'message' && layer) set('layer', layer[1]);
-    else if (kind === 'message' && runtime) (result.runtime ??= []).push(...readNames(runtime[1]));
+    else if (kind === 'message' && line.startsWith('transfer:')) {
+      if (!transfer || !commandTransfers.includes(transfer[1])) bad('invalid transfer annotation');
+      set('transfer', transfer[1]);
+    } else if (kind === 'message' && runtime) (result.runtime ??= []).push(...readNames(runtime[1]));
     else if (kind === 'field' && condition && node.oneof) {
       const terms = condition[1] === 'otherwise' ? [] : condition[1].split(', ').map((part) => {
         const matched = casePart.exec(part);
@@ -217,6 +222,8 @@ export function readServiceWireAnnotations(desc) {
       throw locationError(f, subject, 'command identity or oneof differs from 06 §3');
     }
     const body = desc.messages.get(f.type);
+    if (!a.transfer) throw locationError(body, message, 'missing transfer annotation');
+    if (a.transfer !== command.transfer) throw locationError(body, message, 'command transfer differs from 06 §3');
     const descriptor = body.fields.find((field) => field.name === 'payload_descriptor');
     const nestedFrame = result.messages[message].frameDescriptorBody;
     const metadata = body.fields.find((field) => field.name === 'metadata');
@@ -227,7 +234,7 @@ export function readServiceWireAnnotations(desc) {
       throw locationError(body, message, 'command layer, frame policy, or metadata differs from 06 §3');
     }
     covered.add(f.number);
-    result.commands[f.name] = { id: f.number, message, name, layer: a.layer, payloadFrame: a.frame };
+    result.commands[f.name] = { id: f.number, message, name, layer: a.layer, payloadFrame: a.frame, transfer: a.transfer };
     if (descriptor || nestedFrame) {
       result.messages[message].payload = { descriptor: descriptor?.name, body: nestedFrame, frame: a.frame, kind: 'frame', name: 'payload-descriptor-frame' };
     }
@@ -235,7 +242,7 @@ export function readServiceWireAnnotations(desc) {
   if (covered.size !== 255) throw locationError(service, 'ServiceRecord', 'command table has missing IDs');
   const commandMessages = new Set(Object.values(result.commands).map((command) => command.message));
   for (const [name, a] of messageAnnotations) {
-    if ((a.frame || a.layer) && !commandMessages.has(name)) {
+    if ((a.frame || a.layer || a.transfer) && !commandMessages.has(name)) {
       throw locationError(desc.messages.get(prefix + name), name, 'command annotation on a non-command message');
     }
   }

@@ -11,6 +11,52 @@ internal static class ServiceWireCodec
 {
     internal sealed record DecodeContext(MeshOperationKind? OriginalOperationKind,bool? DurableRelocationPresent,bool? ApplicationSnapshotPresent,long? EffectiveCompleteMessageBytesMinusActualEnvelopeOverhead,long? EffectiveCompleteMessageBytes){internal static readonly DecodeContext Empty=new(null,null,null,null,null);}
 
+    internal enum CommandTransfer { Request, Send, Reply, OperationKind }
+    internal readonly record struct CommandInfo(byte Id, string Field, string Message, string Layer, string PayloadFrame, CommandTransfer Transfer);
+    internal static readonly IReadOnlyList<CommandInfo> Commands = Array.AsReadOnly(new CommandInfo[]
+    {
+        new(1, "hello", "Hello", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(2, "admit", "Admit", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(3, "reject", "Reject", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(4, "update", "Update", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(5, "liveness_probe", "LivenessProbe", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(6, "liveness_ack", "LivenessAck", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(16, "node_send", "NodeSend", "application", "required", CommandTransfer.Send),
+        new(17, "node_request", "NodeRequest", "application", "required", CommandTransfer.Request),
+        new(18, "channel_send", "ChannelSend", "application", "required", CommandTransfer.Send),
+        new(19, "channel_request", "ChannelRequest", "application", "required", CommandTransfer.Request),
+        new(20, "reply", "Reply", "infrastructure", "optional", CommandTransfer.Reply),
+        new(21, "spot_send", "SpotSend", "application", "required", CommandTransfer.Send),
+        new(22, "spot_request", "SpotRequest", "application", "required", CommandTransfer.Request),
+        new(23, "logical_multicast", "LogicalMulticast", "application", "required", CommandTransfer.Send),
+        new(24, "actor_send", "ActorSend", "application", "required", CommandTransfer.Send),
+        new(25, "actor_request", "ActorRequest", "application", "required", CommandTransfer.Request),
+        new(27, "actor_destroy", "ActorDestroy", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(28, "actor_join", "ActorJoin", "infrastructure", "optional", CommandTransfer.Request),
+        new(29, "actor_left", "ActorLeft", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(30, "relocation_ready", "RelocationReady", "infrastructure", "forbidden", CommandTransfer.Reply),
+        new(31, "relocation_data", "RelocationData", "infrastructure", "optional", CommandTransfer.Send),
+        new(33, "reply_relay", "ReplyRelay", "infrastructure", "optional", CommandTransfer.Send),
+        new(34, "relocation_cutover", "RelocationCutover", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(36, "bound_session_send", "BoundSessionSend", "application", "required", CommandTransfer.Send),
+        new(38, "bound_session_bind", "BoundSessionBind", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(39, "instance_spot", "InstanceSpot", "application", "required", CommandTransfer.OperationKind),
+        new(40, "relocation_prepare", "RelocationPrepare", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(42, "session_relocation_seal", "SessionRelocationSeal", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(49, "actor_create", "ActorCreate", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(50, "message_follow", "MessageFollow", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(52, "relocation_state", "RelocationState", "infrastructure", "forbidden", CommandTransfer.Send),
+        new(53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", CommandTransfer.Reply),
+        new(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.Send),
+    });
+
     internal readonly record struct U8(byte Value);
 
     internal readonly record struct U16(ushort Value);
@@ -426,10 +472,6 @@ internal static class ServiceWireCodec
 
     internal readonly record struct SpotMembership(SpotRef Spot);
 
-    internal abstract record OptionalSpotMembership;
-    internal sealed record OptionalSpotMembershipCase0(Bool8 HasMembership) : OptionalSpotMembership;
-    internal sealed record OptionalSpotMembershipCase1(Bool8 HasMembership, SpotMembership Membership) : OptionalSpotMembership;
-
     internal abstract record BoundSessionBindingTransition;
     internal sealed record BoundSessionBindingTransitionCase0(BoundSessionBindingState BindingState, NonzeroU64 BindingGeneration) : BoundSessionBindingTransition;
     internal sealed record BoundSessionBindingTransitionCase1(BoundSessionBindingState BindingState, NonzeroU64 RetiredBindingGeneration) : BoundSessionBindingTransition;
@@ -721,8 +763,6 @@ internal static class ServiceWireCodec
 
     internal readonly record struct ActorRequest25(byte Flags,NonzeroU64 Correlation,OperationId Operation,U8 MessageFollowHopCount,OptionalActorRef SourceActor,ActorRouteFence TargetActor,OptionalBoundSessionTail? BoundSessionTail,MetadataFrame? Metadata,ApplicationPayloadEnvelopeV1 Payload);
 
-    internal readonly record struct ActorLookup26(byte Flags,NonzeroU64 Correlation,Text8 ActorId);
-
     internal readonly record struct ActorDestroy27(byte Flags,NonzeroU64 Correlation,ActorRouteFence Actor);
 
     internal readonly record struct ActorJoin28(byte Flags,NonzeroU64 Correlation,ActorRouteFence Actor,Bool8 Entry,SpotRouteFence TargetSpot,ApplicationPayloadEnvelopeV1? Payload);
@@ -738,8 +778,6 @@ internal static class ServiceWireCodec
     internal readonly record struct RelocationCutover34(byte Flags,RelocationId Relocation,NonzeroU64 TargetAttemptGeneration,RelocationCoordinatorFence Coordinator,RelocationRole SenderRole,RelocationObjectIdentity Object,OrdinalOrZero BoundaryRecordCount,U32 BoundaryChecksumCrc32c);
 
     internal readonly record struct BoundSessionSend36(byte Flags,ActorRouteFence Actor,NonzeroU64 ExpectedBindingGeneration,U8? Channel,ApplicationPayloadEnvelopeV1 Payload);
-
-    internal readonly record struct ActorJoined37(byte Flags,ActorRef Actor,OptionalSpotMembership PreviousMembership,SpotMembership CurrentMembership,NonzeroU64 CurrentAuthorityOwnerGeneration);
 
     internal readonly record struct BoundSessionBind38(byte Flags,NonzeroU64 Correlation,ActorRouteFence Actor,Rid SessionRid,BoundSessionBindingTransition Binding);
 
@@ -2168,60 +2206,6 @@ internal static class ServiceWireCodec
     private static void WriteSpotMembership(ref Writer writer, SpotMembership value, DecodeContext context)
     {
         WriteSpotRef(ref writer, value.Spot, context);
-    }
-
-    internal static OptionalSpotMembership DecodeOptionalSpotMembership(byte[] bytes, DecodeContext context) { var reader = new Reader(bytes); var value = ReadOptionalSpotMembership(ref reader, context); reader.End("optional-spot-membership"); return value; }
-    internal static byte[] EncodeOptionalSpotMembership(OptionalSpotMembership value, DecodeContext context) { var writer = new Writer(); WriteOptionalSpotMembership(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteOptionalSpotMembership(ref writer, value, context); return bytes; }
-    private static OptionalSpotMembership ReadOptionalSpotMembership(ref Reader reader, DecodeContext context)
-    {
-        var HasMembership = ReadBool8(ref reader, context);
-        var selected = reader.Slice(checked((int)ReadU16(ref reader, context).Value));
-        if (HasMembership == Bool8.False)
-        {
-            selected.End("optional-spot-membership");
-            var caseValue = new OptionalSpotMembershipCase0(HasMembership);
-            OptionalSpotMembership value = caseValue;
-            return value;
-        }
-        else if (HasMembership == Bool8.True)
-        {
-            var Membership = ReadSpotMembership(ref selected, context);
-            selected.End("optional-spot-membership");
-            var caseValue = new OptionalSpotMembershipCase1(HasMembership, Membership);
-            OptionalSpotMembership value = caseValue;
-            return value;
-        }
-        throw Error("optional-spot-membership: discriminator");
-    }
-    private static void WriteOptionalSpotMembership(ref Writer writer, OptionalSpotMembership value, DecodeContext context)
-    {
-        switch (value)
-        {
-        case OptionalSpotMembershipCase0 item:
-        {
-            if (item.HasMembership != Bool8.False) throw Error("optional-spot-membership: discriminator");
-            WriteBool8(ref writer, item.HasMembership, context);
-            var bodyOffset = writer.Length;
-            writer.Reserve(2);
-            var bodyStart = writer.Length;
-            var bodyWriter = writer.At(bodyOffset);
-            WriteU16(ref bodyWriter, new U16(checked((ushort)(writer.Length - bodyStart))), context);
-            break;
-        }
-        case OptionalSpotMembershipCase1 item:
-        {
-            if (item.HasMembership != Bool8.True) throw Error("optional-spot-membership: discriminator");
-            WriteBool8(ref writer, item.HasMembership, context);
-            var bodyOffset = writer.Length;
-            writer.Reserve(2);
-            var bodyStart = writer.Length;
-            WriteSpotMembership(ref writer, item.Membership, context);
-            var bodyWriter = writer.At(bodyOffset);
-            WriteU16(ref bodyWriter, new U16(checked((ushort)(writer.Length - bodyStart))), context);
-            break;
-        }
-        default: throw Error("optional-spot-membership: variant");
-        }
     }
 
     internal static BoundSessionBindingTransition DecodeBoundSessionBindingTransition(byte[] bytes, DecodeContext context) { var reader = new Reader(bytes); var value = ReadBoundSessionBindingTransition(ref reader, context); reader.End("bound-session-binding-transition"); return value; }
@@ -6778,45 +6762,6 @@ internal static class ServiceWireCodec
         frames[index++]=EncodeApplicationPayloadEnvelopeV1(value.Payload,context);
         return frames;
     }
-    internal static ActorLookup26 DecodeActorLookup26Header(ReadOnlySpan<byte> frame,DecodeContext context)
-    {
-        var body = new Reader(frame);
-        if(body.U8()!=90)throw Error("magic");
-        if(body.U8()!=77)throw Error("magic");
-        if(body.U8()!=1||body.U8()!=26)throw Error("header");
-        var flags=body.U8();
-        if((flags&~0)!=0||(flags&0)!=0)throw Error("flags");
-        var Correlation = ReadNonzeroU64(ref body, context);
-        var ActorId = ReadText8(ref body, context);
-        body.End("body");
-        var value=new ActorLookup26(flags,Correlation,ActorId);
-        return value;
-    }
-    internal static byte[] EncodeActorLookup26Header(ActorLookup26 value,DecodeContext context) { var writer = new Writer(); WriteActorLookup26Header(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteActorLookup26Header(ref writer, value, context); return bytes; }
-    private static void WriteActorLookup26Header(ref Writer body, ActorLookup26 value, DecodeContext context)
-    {
-        if((value.Flags&~0)!=0||(value.Flags&0)!=0)throw Error("flags");
-        body.U8(90);
-        body.U8(77);
-        body.U8(1);body.U8(26);body.U8(value.Flags);
-        WriteNonzeroU64(ref body, value.Correlation, context);
-        WriteText8(ref body, value.ActorId, context);
-    }
-    internal static ActorLookup26 DecodeActorLookup26(IReadOnlyList<byte[]> frames,DecodeContext context)
-    {
-        if(frames.Count==0)throw Error("frames");
-        var value=DecodeActorLookup26Header(frames[0],context);
-        var index=1;
-        if(index!=frames.Count)throw Error("extra frame");
-        return value;
-    }
-    internal static ActorLookup26 DecodeActorLookup26(byte[] frame,DecodeContext context)=>DecodeActorLookup26(new[]{frame},context);
-    internal static byte[][] EncodeActorLookup26(ActorLookup26 value,DecodeContext context)
-    {
-        var frames=new byte[1][];
-        frames[0]=EncodeActorLookup26Header(value,context);
-        return frames;
-    }
     internal static ActorDestroy27 DecodeActorDestroy27Header(ReadOnlySpan<byte> frame,DecodeContext context)
     {
         var body = new Reader(frame);
@@ -7189,49 +7134,6 @@ internal static class ServiceWireCodec
         frames[0]=EncodeBoundSessionSend36Header(value,context);
         var index=1;
         frames[index++]=EncodeApplicationPayloadEnvelopeV1(value.Payload,context);
-        return frames;
-    }
-    internal static ActorJoined37 DecodeActorJoined37Header(ReadOnlySpan<byte> frame,DecodeContext context)
-    {
-        var body = new Reader(frame);
-        if(body.U8()!=90)throw Error("magic");
-        if(body.U8()!=77)throw Error("magic");
-        if(body.U8()!=1||body.U8()!=37)throw Error("header");
-        var flags=body.U8();
-        if((flags&~0)!=0||(flags&0)!=0)throw Error("flags");
-        var Actor = ReadActorRef(ref body, context);
-        var PreviousMembership = ReadOptionalSpotMembership(ref body, context);
-        var CurrentMembership = ReadSpotMembership(ref body, context);
-        var CurrentAuthorityOwnerGeneration = ReadNonzeroU64(ref body, context);
-        body.End("body");
-        var value=new ActorJoined37(flags,Actor,PreviousMembership,CurrentMembership,CurrentAuthorityOwnerGeneration);
-        return value;
-    }
-    internal static byte[] EncodeActorJoined37Header(ActorJoined37 value,DecodeContext context) { var writer = new Writer(); WriteActorJoined37Header(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteActorJoined37Header(ref writer, value, context); return bytes; }
-    private static void WriteActorJoined37Header(ref Writer body, ActorJoined37 value, DecodeContext context)
-    {
-        if((value.Flags&~0)!=0||(value.Flags&0)!=0)throw Error("flags");
-        body.U8(90);
-        body.U8(77);
-        body.U8(1);body.U8(37);body.U8(value.Flags);
-        WriteActorRef(ref body, value.Actor, context);
-        WriteOptionalSpotMembership(ref body, value.PreviousMembership, context);
-        WriteSpotMembership(ref body, value.CurrentMembership, context);
-        WriteNonzeroU64(ref body, value.CurrentAuthorityOwnerGeneration, context);
-    }
-    internal static ActorJoined37 DecodeActorJoined37(IReadOnlyList<byte[]> frames,DecodeContext context)
-    {
-        if(frames.Count==0)throw Error("frames");
-        var value=DecodeActorJoined37Header(frames[0],context);
-        var index=1;
-        if(index!=frames.Count)throw Error("extra frame");
-        return value;
-    }
-    internal static ActorJoined37 DecodeActorJoined37(byte[] frame,DecodeContext context)=>DecodeActorJoined37(new[]{frame},context);
-    internal static byte[][] EncodeActorJoined37(ActorJoined37 value,DecodeContext context)
-    {
-        var frames=new byte[1][];
-        frames[0]=EncodeActorJoined37Header(value,context);
         return frames;
     }
     internal static BoundSessionBind38 DecodeBoundSessionBind38Header(ReadOnlySpan<byte> frame,DecodeContext context)

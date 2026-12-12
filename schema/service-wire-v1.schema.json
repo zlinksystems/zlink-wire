@@ -705,13 +705,6 @@
       "spotRefType": "spot-ref",
       "optionalSpotRefType": "optional-spot-ref",
       "membershipType": "spot-membership",
-      "optionalMembershipType": "optional-spot-membership",
-      "actorJoined": {
-        "previous": "optional",
-        "current": "required",
-        "currentAuthorityOwnerGeneration": "exact-current-authority",
-        "existingPreviousOwnerOrder": "current-greater-than-previous"
-      },
       "actorLeft": {
         "previous": "required",
         "currentAuthorityOwnerGeneration": "exact-current-authority",
@@ -3229,42 +3222,6 @@
           "$ref": "spot-ref"
         }
       ]
-    },
-    {
-      "name": "optional-spot-membership",
-      "kind": "conditional-union",
-      "discriminators": [
-        {
-          "name": "hasMembership",
-          "source": "wire",
-          "$ref": "bool8"
-        }
-      ],
-      "bodyLengthType": {
-        "$ref": "u16"
-      },
-      "bodyLengthCovers": "selected-case",
-      "cases": [
-        {
-          "when": {
-            "hasMembership": "false"
-          },
-          "fields": []
-        },
-        {
-          "when": {
-            "hasMembership": "true"
-          },
-          "fields": [
-            {
-              "name": "membership",
-              "$ref": "spot-membership"
-            }
-          ]
-        }
-      ],
-      "otherwise": "protocol-error",
-      "trailingBytes": "forbidden"
     },
     {
       "name": "bound-session-binding-transition",
@@ -7393,24 +7350,6 @@
       }
     },
     {
-      "id": 26,
-      "name": "actorLookup",
-      "domain": "infrastructure",
-      "allowedFlags": [],
-      "requiredFlags": [],
-      "body": [
-        {
-          "name": "correlation",
-          "$ref": "nonzero-u64"
-        },
-        {
-          "name": "actorId",
-          "$ref": "text8"
-        }
-      ],
-      "payload": "forbidden"
-    },
-    {
       "id": 27,
       "name": "actorDestroy",
       "domain": "infrastructure",
@@ -7650,32 +7589,6 @@
       "payloadType": {
         "$ref": "application-payload-envelope-v1"
       }
-    },
-    {
-      "id": 37,
-      "name": "actorJoined",
-      "domain": "infrastructure",
-      "allowedFlags": [],
-      "requiredFlags": [],
-      "body": [
-        {
-          "name": "actor",
-          "$ref": "actor-ref"
-        },
-        {
-          "name": "previousMembership",
-          "$ref": "optional-spot-membership"
-        },
-        {
-          "name": "currentMembership",
-          "$ref": "spot-membership"
-        },
-        {
-          "name": "currentAuthorityOwnerGeneration",
-          "$ref": "nonzero-u64"
-        }
-      ],
-      "payload": "forbidden"
     },
     {
       "id": 38,
@@ -8599,12 +8512,20 @@
       "last": 15
     },
     {
+      "first": 26,
+      "last": 26
+    },
+    {
       "first": 32,
       "last": 32
     },
     {
       "first": 35,
       "last": 35
+    },
+    {
+      "first": 37,
+      "last": 37
     },
     {
       "first": 41,

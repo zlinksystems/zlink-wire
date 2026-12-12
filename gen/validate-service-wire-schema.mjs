@@ -1405,13 +1405,6 @@ function validateSemanticConstraints(constraints, contexts, fail) {
       spotRefType: "spot-ref",
       optionalSpotRefType: "optional-spot-ref",
       membershipType: "spot-membership",
-      optionalMembershipType: "optional-spot-membership",
-      actorJoined: {
-        previous: "optional",
-        current: "required",
-        currentAuthorityOwnerGeneration: "exact-current-authority",
-        existingPreviousOwnerOrder: "current-greater-than-previous",
-      },
       actorLeft: {
         previous: "required",
         currentAuthorityOwnerGeneration: "exact-current-authority",
@@ -4920,8 +4913,8 @@ function validateServiceInvariants(schema, types, fail) {
       .map((range) => range.first),
   );
   if (JSON.stringify([...reservedSingletons].sort((left, right) => left - right))
-      !== JSON.stringify([32, 35, 41, 45])) {
-    fail("$.reservedCommandRanges", "must reserve removed relocation command IDs 32, 35, 41 and 45 as singletons");
+      !== JSON.stringify([26, 32, 35, 37, 41, 45])) {
+    fail("$.reservedCommandRanges", "must reserve removed command IDs 26, 32, 35, 37, 41 and 45 as singletons");
   }
   const obsoleteFenceNames = new Set([
     "transactionGeneration", "authorityTransactionGeneration",
@@ -5535,20 +5528,15 @@ function validateServiceInvariants(schema, types, fail) {
   requireFields(types.get("spot-membership")?.fields, [
     { name: "spot", $ref: "spot-ref" },
   ], "$.types", "Spot membership must carry exactly one shared Spot generation fence");
-  for (const [typeName, discriminator, presentField, presentType] of [
-    ["optional-spot-ref", "hasSpot", "spot", "spot-ref"],
-    ["optional-spot-membership", "hasMembership", "membership", "spot-membership"],
-  ]) {
-    const optional = types.get(typeName);
-    const absent = optional?.cases?.find((entry) => entry.when?.[discriminator] === "false");
-    const present = optional?.cases?.find((entry) => entry.when?.[discriminator] === "true");
-    if (optional?.bodyLengthType?.$ref !== "u16"
-        || JSON.stringify(absent?.fields) !== "[]"
-        || JSON.stringify(fieldShape(present?.fields)) !== JSON.stringify([
-          { name: presentField, $ref: presentType },
-        ])) {
-      fail("$.types", `${typeName} must have one canonical absent or complete present representation`);
-    }
+  const optionalSpot = types.get("optional-spot-ref");
+  const absentSpot = optionalSpot?.cases?.find((entry) => entry.when?.hasSpot === "false");
+  const presentSpot = optionalSpot?.cases?.find((entry) => entry.when?.hasSpot === "true");
+  if (optionalSpot?.bodyLengthType?.$ref !== "u16"
+      || JSON.stringify(absentSpot?.fields) !== "[]"
+      || JSON.stringify(fieldShape(presentSpot?.fields)) !== JSON.stringify([
+        { name: "spot", $ref: "spot-ref" },
+      ])) {
+    fail("$.types", "optional-spot-ref must have one canonical absent or complete present representation");
   }
   const bindingTransition = types.get("bound-session-binding-transition");
   const activeBinding = bindingTransition?.cases?.find(
@@ -5672,12 +5660,6 @@ function validateServiceInvariants(schema, types, fail) {
     { name: "previousMembership", $ref: "spot-membership" },
     { name: "currentAuthorityOwnerGeneration", $ref: "nonzero-u64" },
   ], "$.commands", "actorLeft must carry one complete previous membership and current authority owner generation");
-  requireFields(commands.get("actorJoined")?.body, [
-    { name: "actor", $ref: "actor-ref" },
-    { name: "previousMembership", $ref: "optional-spot-membership" },
-    { name: "currentMembership", $ref: "spot-membership" },
-    { name: "currentAuthorityOwnerGeneration", $ref: "nonzero-u64" },
-  ], "$.commands", "actorJoined must carry canonical memberships and the current authority owner generation");
   requireFields(types.get("optional-bound-session-tail")?.fields, [
     { name: "sourceSessionRid", $ref: "rid" },
     { name: "sourceBindingGeneration", $ref: "nonzero-u64" },

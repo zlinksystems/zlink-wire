@@ -10,7 +10,7 @@
 //             const, itemRule: Limits|null, constraints }
 //   Limits = { ruleName, kind, min, max, minBytes, maxBytes, noNul, utf8 }     numbers are number or bigint
 //   Oneof = { name, members: [fieldName], required, ruleName, contexts: [{name, source, enumName, caseValues:{member: [enumNumber]}}] }
-//   ir.commands: [{ field, id, message, name, payloadFrame }]    ir.durable: [...]   ir.runtimeRules: [...]
+//   ir.commands: [{ field, id, message, name, layer, payloadFrame, transfer }]    ir.durable: [...]   ir.runtimeRules: [...]
 import path from 'node:path';
 import { compileProto } from './proto-descriptor.mjs';
 import { locationError, readServiceWireAnnotations } from './service-wire-comments.mjs';

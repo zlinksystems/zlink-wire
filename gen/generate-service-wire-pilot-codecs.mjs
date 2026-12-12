@@ -116,7 +116,6 @@ const mechanicalCommands = [
   [18, "channelSend", ["text8"]],
   [19, "channelRequest", ["nonzero-u64", "text8"]],
   [23, "logicalMulticast", ["text8", "text8", "text8"]],
-  [26, "actorLookup", ["nonzero-u64", "text8"]],
   [27, "actorDestroy", ["nonzero-u64", "actor-route-fence"]],
 ].map(([id, name, expected]) => {
   const cmd = getCommand(id, name);

@@ -21,8 +21,10 @@ option csharp_namespace = "Zlink.Framework.Runtime.Protocol.ServiceWireV1";
 // runtime: framework-json-v1-integrity
 message ServiceRecord {
   reserved 7 to 15;
+  reserved 26;
   reserved 32;
   reserved 35;
+  reserved 37;
   reserved 41;
   reserved 45;
   reserved 56 to 255;
@@ -60,8 +62,6 @@ message ServiceRecord {
     // oneof case; rules: -
     ActorRequest actor_request = 25;
     // oneof case; rules: -
-    ActorLookup actor_lookup = 26;
-    // oneof case; rules: -
     ActorDestroy actor_destroy = 27;
     // oneof case; rules: -
     ActorJoin actor_join = 28;
@@ -77,8 +77,6 @@ message ServiceRecord {
     RelocationCutover relocation_cutover = 34;
     // oneof case; rules: -
     BoundSessionSend bound_session_send = 36;
-    // oneof case; rules: -
-    ActorJoined actor_joined = 37;
     // oneof case; rules: -
     BoundSessionBind bound_session_bind = 38;
     // oneof case; rules: -
@@ -116,6 +114,7 @@ message ServiceRecord {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message Hello {
   // wire_major is a validator/spec constant: the only accepted value is 2 (bytes changed without compatibility in 0.38.0).
   // Capability string "framework-service-v15" is likewise a validator/spec constant checked at admission; it is not a field.
@@ -127,6 +126,7 @@ message Hello {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message Admit {
   // message; rules: required
   ServiceAdmission admission = 1;
@@ -135,6 +135,7 @@ message Admit {
 // frame: forbidden
 // layer: infrastructure
 // rules: admission-reject-integrity
+// transfer: send
 message Reject {
   // enum; rules: reject-reason
   RejectReason reason = 1;
@@ -143,6 +144,7 @@ message Reject {
 // frame: forbidden
 // layer: infrastructure
 // runtime: service-admission-update-integrity
+// transfer: send
 message Update {
   // message; rules: required
   ServiceAdmission admission = 1;
@@ -150,6 +152,7 @@ message Update {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message LivenessProbe {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/service_liveness_registry.cpp:207; rules: nonzero-u64
   uint64 probe_id = 1;
@@ -157,6 +160,7 @@ message LivenessProbe {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message LivenessAck {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/service_liveness_registry.cpp:207; rules: nonzero-u64
   uint64 probe_id = 1;
@@ -164,6 +168,7 @@ message LivenessAck {
 
 // frame: required
 // layer: application
+// transfer: send
 message NodeSend {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
@@ -175,6 +180,7 @@ message NodeSend {
 
 // frame: required
 // layer: application
+// transfer: request
 message NodeRequest {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -188,6 +194,7 @@ message NodeRequest {
 
 // frame: required
 // layer: application
+// transfer: send
 message ChannelSend {
   // text; rules: text8
   string channel_name = 1;
@@ -198,6 +205,7 @@ message ChannelSend {
 
 // frame: required
 // layer: application
+// transfer: request
 message ChannelRequest {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -211,6 +219,7 @@ message ChannelRequest {
 // rules: terminal-failure-integrity, reply-existing-has-no-application-payload
 // frame: optional
 // layer: infrastructure
+// transfer: reply
 message Reply {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -227,6 +236,7 @@ message Reply {
 
 // frame: required
 // layer: application
+// transfer: send
 message SpotSend {
   // message; rules: required
   OperationId operation = 1;
@@ -243,6 +253,7 @@ message SpotSend {
 
 // frame: required
 // layer: application
+// transfer: request
 message SpotRequest {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -261,6 +272,7 @@ message SpotRequest {
 
 // frame: required
 // layer: application
+// transfer: send
 message LogicalMulticast {
   // text; rules: text8
   string channel_name = 1;
@@ -278,6 +290,7 @@ message LogicalMulticast {
 
 // frame: required
 // layer: application
+// transfer: send
 message ActorSend {
   // message; rules: required
   OperationId operation = 1;
@@ -300,6 +313,7 @@ message ActorSend {
 
 // frame: required
 // layer: application
+// transfer: request
 message ActorRequest {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -324,15 +338,7 @@ message ActorRequest {
 
 // frame: forbidden
 // layer: infrastructure
-message ActorLookup {
-  // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
-  uint64 correlation = 1;
-  // text; rules: text8
-  string actor_id = 2;
-}
-
-// frame: forbidden
-// layer: infrastructure
+// transfer: send
 message ActorDestroy {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -342,6 +348,7 @@ message ActorDestroy {
 
 // frame: optional
 // layer: infrastructure
+// transfer: request
 message ActorJoin {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -359,6 +366,7 @@ message ActorJoin {
 // frame: forbidden
 // layer: infrastructure
 // runtime: actor-retire-membership-integrity
+// transfer: send
 message ActorLeft {
   // text; rules: text8
   string actor_id = 1;
@@ -376,6 +384,7 @@ message ActorLeft {
 // layer: infrastructure
 // runtime: relocation-target-attempt-integrity
 // rules: relocation-target-sender
+// transfer: reply
 message RelocationReady {
   // message; rules: required
   RelocationId relocation = 1;
@@ -394,6 +403,7 @@ message RelocationReady {
 // frame: optional
 // layer: infrastructure
 // rules: relocation-source-sender, relocation-data-excludes-join-attachment, relocation-data-payload-frame
+// transfer: send
 message RelocationData {
   // message; rules: required
   RelocationId relocation = 1;
@@ -414,6 +424,7 @@ message RelocationData {
 // layer: infrastructure
 // runtime: reply-relay-context-integrity
 // rules: terminal-failure-integrity, cold-activation-failure-only
+// transfer: send
 message ReplyRelay {
   // message; rules: required
   OperationId operation = 1;
@@ -433,6 +444,7 @@ message ReplyRelay {
 // frame: forbidden
 // layer: infrastructure
 // rules: relocation-source-sender
+// transfer: send
 message RelocationCutover {
   // message; rules: required
   RelocationId relocation = 1;
@@ -452,6 +464,7 @@ message RelocationCutover {
 
 // frame: required
 // layer: application
+// transfer: send
 message BoundSessionSend {
   // The unreliable-send flag is not a field: channel is present exactly when the send is unreliable (spec 07 §6, no bool copy of a fact that presence carries).
   // message; rules: required
@@ -467,24 +480,7 @@ message BoundSessionSend {
 
 // frame: forbidden
 // layer: infrastructure
-// runtime: actor-route-transition-integrity
-message ActorJoined {
-  // text; rules: text8
-  string actor_id = 1;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
-  uint64 actor_object_generation = 2;
-  // message; rules: -
-  SpotMembership previous_membership = 3;
-  // text; rules: text8
-  string current_membership_spot_id = 4;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
-  uint64 current_membership_spot_object_generation = 5;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
-  uint64 current_authority_owner_generation = 6;
-}
-
-// frame: forbidden
-// layer: infrastructure
+// transfer: request
 message BoundSessionBind {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -501,6 +497,7 @@ message BoundSessionBind {
 // runtime: instance-placement-authority-fence
 // runtime: instance-operation-timeout-ownership
 // rules: instance-reply-route, ready-send-operation-id-zero, ready-request-operation-id-nonzero, cold-activation-operation-id-nonzero-for-send-and-request
+// transfer: operationKind
 message InstanceSpot {
   // message; rules: required
   InstanceRouteV1 route = 1;
@@ -529,6 +526,7 @@ message InstanceSpot {
 // runtime: relocation-handoff-integrity
 // runtime: relocation-coordinator-authorization-integrity
 // rules: relocation-source-initiator
+// transfer: request
 message RelocationPrepare {
   // message; rules: required
   RelocationId relocation = 1;
@@ -561,6 +559,7 @@ message RelocationPrepare {
 // frame: forbidden
 // layer: infrastructure
 // runtime: bound-session-relocation-barrier-integrity
+// transfer: send
 message SessionRelocationSeal {
   // message; rules: required
   RelocationId relocation = 1;
@@ -590,6 +589,7 @@ message SessionRelocationSeal {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message SessionRelocationSealed {
   // message; rules: required
   RelocationId relocation = 1;
@@ -615,6 +615,7 @@ message SessionRelocationSealed {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message SessionRelocationRoute {
   // message; rules: required
   RelocationId relocation = 1;
@@ -644,6 +645,7 @@ message SessionRelocationRoute {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message ReplyRelayAck {
   // message; rules: required
   RelocationId relocation = 1;
@@ -662,6 +664,7 @@ message ReplyRelayAck {
 // frame: forbidden
 // layer: infrastructure
 // runtime: user-spot-terminal-operation-integrity
+// transfer: request
 message UserSpotCreate {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -683,6 +686,7 @@ message UserSpotCreate {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: request
 message UserSpotClose {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -701,6 +705,7 @@ message UserSpotClose {
 // frame: forbidden
 // layer: infrastructure
 // runtime: actor-create-terminal-operation-integrity
+// transfer: request
 message ActorCreate {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -722,6 +727,7 @@ message ActorCreate {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: send
 message MessageFollow {
   // message; rules: required
   MessageFollowRouteV1 route = 1;
@@ -741,6 +747,7 @@ message MessageFollow {
 // runtime: physical-close-cleans-other-bindings-without-removing-replacement
 // runtime: callback-notification-or-close-failure-does-not-rollback-replacement
 // runtime: replacement-notification-one-way-submit
+// transfer: send
 message BoundSessionReplaced {
   // message; rules: required
   ActorRouteFence actor_authority = 1;
@@ -751,6 +758,7 @@ message BoundSessionReplaced {
 // frame: forbidden
 // layer: infrastructure
 // rules: relocation-source-sender
+// transfer: send
 message RelocationState {
   // message; rules: required
   RelocationId relocation = 1;
@@ -774,6 +782,7 @@ message RelocationState {
 // runtime: reply-only-to-matching-relocationPrepare
 // runtime: target-cleans-partial-chunks-and-prepared-resources-before-send
 // runtime: source-restores-captured-payload-and-finishes-operation-failure
+// transfer: reply
 message RelocationFailed {
   // message; rules: required
   RelocationId relocation = 1;
@@ -793,6 +802,7 @@ message RelocationFailed {
 
 // frame: forbidden
 // layer: infrastructure
+// transfer: request
 message BoundSessionClose {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
@@ -806,6 +816,7 @@ message BoundSessionClose {
 
 // frame: required
 // layer: application
+// transfer: send
 message InstanceSpotFollow {
   // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
   fixed64 source_node_generation = 1;
@@ -1087,13 +1098,6 @@ message SpotRef {
   string spot_id = 1;
   // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
   uint64 spot_object_generation = 2;
-}
-
-message SpotMembership {
-  // text; rules: text8
-  string membership_spot_id = 1;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
-  uint64 membership_spot_object_generation = 2;
 }
 
 // rules: bound-session-binding-transition

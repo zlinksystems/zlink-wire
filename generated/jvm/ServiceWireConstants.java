@@ -25,7 +25,6 @@ public final class ServiceWireConstants {
     public static final int COMMAND_LOGICAL_MULTICAST = 23;
     public static final int COMMAND_ACTOR_SEND = 24;
     public static final int COMMAND_ACTOR_REQUEST = 25;
-    public static final int COMMAND_ACTOR_LOOKUP = 26;
     public static final int COMMAND_ACTOR_DESTROY = 27;
     public static final int COMMAND_ACTOR_JOIN = 28;
     public static final int COMMAND_ACTOR_LEFT = 29;
@@ -34,7 +33,6 @@ public final class ServiceWireConstants {
     public static final int COMMAND_REPLY_RELAY = 33;
     public static final int COMMAND_RELOCATION_CUTOVER = 34;
     public static final int COMMAND_BOUND_SESSION_SEND = 36;
-    public static final int COMMAND_ACTOR_JOINED = 37;
     public static final int COMMAND_BOUND_SESSION_BIND = 38;
     public static final int COMMAND_INSTANCE_SPOT = 39;
     public static final int COMMAND_RELOCATION_PREPARE = 40;
@@ -149,7 +147,6 @@ public final class ServiceWireConstants {
             case COMMAND_CHANNEL_REQUEST:
             case COMMAND_SPOT_REQUEST:
             case COMMAND_ACTOR_REQUEST:
-            case COMMAND_ACTOR_LOOKUP:
             case COMMAND_ACTOR_DESTROY:
             case COMMAND_ACTOR_JOIN:
             case COMMAND_BOUND_SESSION_BIND:
