@@ -52,6 +52,8 @@ export const constants = {
   "wireMajor": 2,
   frameworkMultipartPacketName: 'ZLinkFrameworkMultipart',
   frameworkMultipartContentType: 'application/x-zlink-multipart',
+  nodeActiveCapacityDefault: 10000,
+  nodePendingCapacityDefault: 128,
   joinRecoveryPacketName: '__zlink.actor.routed_join.recovery',
   joinRecoveryContentType: 'application/x-zlink-actor-routed-join-recovery-v2',
   joinRelocationRecreateContentType: 'application/vnd.zlink.actor-relocation.recreate',
