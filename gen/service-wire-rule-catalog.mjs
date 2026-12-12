@@ -45,6 +45,7 @@ export const bounds = {
   "weightMax": 10000,
   uint32Max,
   "textVectorItemsMax": 1024,
+  statefulCapabilityVectorItemsMax: 1024,
 };
 
 export const constants = {
@@ -54,6 +55,7 @@ export const constants = {
   frameworkMultipartContentType: 'application/x-zlink-multipart',
   nodeActiveCapacityDefault: 10000,
   nodePendingCapacityDefault: 128,
+  descriptorPageBytes: 4194304,
   joinRecoveryPacketName: '__zlink.actor.routed_join.recovery',
   joinRecoveryContentType: 'application/x-zlink-actor-routed-join-recovery-v2',
   joinRelocationRecreateContentType: 'application/vnd.zlink.actor-relocation.recreate',
@@ -130,7 +132,7 @@ export const fieldRules = {
   "metadata-entry-total": {"metadataTotal": {"max": {"$bound": "metadataBytes"}, "key": "key", "value": "value", "entryTag": 13}},
   "relocation-chunk-limit": {"rule": "relocation-chunk-limit"},
   "complete-message-size": {"rule": "complete-message-size"},
-  "stateful-capability-vector-count": {"maxItems": {"$bound": "textVectorItemsMax"}},
+  "stateful-capability-vector-count": {"maxItems": {"$bound": "statefulCapabilityVectorItemsMax"}},
   "stateful-capability-vector-items-order": {"constraints": [{"comparison": "wire-value-then-utf-8-bytes", "fields": ["object_kind", "type"], "kind": "sorted"}, {"fields": ["object_kind", "type"], "kind": "unique"}]},
   "sorted-text8-vector-count": {"maxItems": {"$bound": "textVectorItemsMax"}},
   "sorted-text8-vector-items-order": {"constraints": [{"comparison": "utf-8-bytes", "kind": "sorted"}, {"comparison": "utf-8-bytes", "kind": "unique"}]},

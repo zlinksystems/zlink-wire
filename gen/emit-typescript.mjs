@@ -179,7 +179,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
     return lines;
   };
 
-  const emitMessage = (m, terminalResults) => {
+  const emitMessage = (m) => {
     const L = [];
     const p = (s) => L.push('  ' + s);
     L.push(`function ${fn(m.name)}(m: Msg, c: ValidatorContext${m.oneofs.some((o) => o.contexts.length) ? ', cv?: { [name: string]: number | undefined }' : ''}): ValidationError | null {`);
@@ -249,14 +249,11 @@ function keyString(parts: any[], c: ValidatorContext): string {
       p(`if (${access(record)} != null && (${access(length)} ?? 0n) > 0n && !(${withDescriptor})) return fail(${S(rule)}, ${S(js(length))});`);
     }
     if (m.terminal) {
-      const { result, failure, payload, success, noCode } = m.terminal;
+      const { result, failure, payload, success } = m.terminal;
       const value = `m.${js(result)}`;
       const code = `m.${js(failure)}`;
       const rule = m.terminal.ruleName;
-      const codeAbsent = noCode.map((n) => `${value} === ${n}`).join(' || ');
-      p(`if (${codeAbsent}) {`);
-      p(`  if (${code} != null) return fail(${S(rule)}, ${S(js(failure))});`);
-      p(`} else if ((${terminalResults} as Record<number, number>)[${code} ?? 0] !== ${value}) return fail(${S(rule)}, ${S(js(failure))});`);
+      p(`if (!validTerminalFailure(${value}, ${code})) return fail(${S(rule)}, ${S(js(failure))});`);
       if (payload) p(`if (${value} !== ${success} && m.${js(payload)} != null) return fail(${S(rule)}, ${S(js(payload))});`);
     }
     for (const { rule, when, must, field } of m.checks) {
@@ -284,7 +281,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
       const name = js(f.name);
       const a = `m.${name}`;
       const field = S(name);
-      if (f.maxItems !== null) p(`if ((${a}?.length ?? 0) > ${f.maxItems}) return fail(${S(f.ruleNames.maxItems)}, ${field});`);
+      if (f.maxItems !== null) p(`if ((${a}?.length ?? 0) > ${boundLit(f.maxItems.$bound, f.maxItems, false)}) return fail(${S(f.ruleNames.maxItems)}, ${field});`);
       if (f.metadataTotal) {
         const { key, value, tagSize, max } = f.metadataTotal;
         p(`if (!${a}?.length) return fail(${S(f.ruleNames.metadataTotal)}, ${field});`);
@@ -374,16 +371,19 @@ function keyString(parts: any[], c: ValidatorContext): string {
 
   w('// -- message validators -------------------------------------------------------------------------');
   const order = [...ir.messages.values()];
-  const terminalTables = new Map();
-  for (const m of order) if (m.terminal) {
-    const pairing = S(m.terminal.pairing);
-    if (!terminalTables.has(pairing)) {
-      const name = terminalTables.size ? 'TERMINAL_RESULTS_' + terminalTables.size : 'TERMINAL_RESULTS';
-      terminalTables.set(pairing, name);
-      w(`const ${name} = ${pairing} as const;`);
-    }
+  if (ir.terminalFailure) {
+    const { noCode, pairing } = ir.terminalFailure;
+    w(`const TERMINAL_RESULTS: Readonly<Partial<Record<number, number>>> = ${S(pairing)};
+
+// An absent failure code is represented by null or undefined.
+export function validTerminalFailure(terminal: number, failure: number | null | undefined): boolean {
+  if (failure == null) return ${noCode.map((n) => `terminal === ${n}`).join(' || ')};
+  const expected = TERMINAL_RESULTS[failure];
+  return expected !== undefined && expected === terminal;
+}
+`);
   }
-  for (const m of order) { w(emitMessage(m, m.terminal && terminalTables.get(S(m.terminal.pairing)))); w(''); }
+  for (const m of order) { w(emitMessage(m)); w(''); }
 
   w('// -- entry points -------------------------------------------------------------------------------');
   w('export const validators = {');

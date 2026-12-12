@@ -3,8 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { repositoryRoot } from './paths.mjs';
+import { terminalFailureFixtures } from './terminal-failure-fixtures.mjs';
 
 export const golden = path.join(repositoryRoot, 'golden');
+
+export function writeTerminalFailureFixtures(buildDir, ir) {
+  const fixtureFile = path.join(buildDir, 'terminal-failure.json');
+  writeFileSync(fixtureFile, JSON.stringify(terminalFailureFixtures(ir)));
+  return fixtureFile;
+}
 
 // Runtime checksum vectors can name a rule but have no protobuf, durable or stream input.
 const validatorFixture = (row) => 'framesHex' in row || 'streamHex' in row || ('message' in row && 'hex' in row);

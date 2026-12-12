@@ -442,6 +442,33 @@ void FieldPath::prepend(std::string_view field, int index) {
 static ValidationResult validate(const pb::RequestSpecificTail&, const ValidatorContext&, const ValidatorContext&);
 static ValidationResult validate(const pb::FrozenReplyRoute&, const ValidatorContext&, const ValidatorContext&);
 
+bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept {
+    switch (terminal) {
+    case 1:
+    case 102:
+    case 104:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+    case 114:
+        return !failure.has_value();
+    case 103:
+        return failure == 2 || failure == 7 || failure == 9 || failure == 10 || failure == 11 || failure == 12 || failure == 15;
+    case 106:
+        return failure == 3 || failure == 6 || failure == 14 || failure == 18 || failure == 20 || failure == 21 || failure == 36;
+    case 108:
+        return failure == 4 || failure == 5 || failure == 8 || failure == 22 || failure == 34 || failure == 35;
+    case 105:
+        return failure == 13 || failure == 17;
+    case 107:
+        return failure == 16 || failure == 19 || failure == 23;
+    default:
+        return false;
+    }
+}
+
 ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.has_hello()) {
         if (auto error = validate(m.hello(), c)) return at(*error, "hello");
@@ -668,15 +695,7 @@ ValidationResult validate([[maybe_unused]] const pb::Reply& m, [[maybe_unused]] 
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
-    if (m.terminal_result() == 1 || m.terminal_result() == 102 || m.terminal_result() == 104 || m.terminal_result() == 109 || m.terminal_result() == 110 || m.terminal_result() == 111 || m.terminal_result() == 112 || m.terminal_result() == 113 || m.terminal_result() == 114) {
-        if (m.has_failure_code()) return fail("terminal-failure-integrity", "failureCode");
-    } else if (!((m.terminal_result() == 103 && (m.failure_code() == 2 || m.failure_code() == 7 || m.failure_code() == 9 || m.failure_code() == 10 || m.failure_code() == 11 || m.failure_code() == 12 || m.failure_code() == 15))
-                 || (m.terminal_result() == 106 && (m.failure_code() == 3 || m.failure_code() == 6 || m.failure_code() == 14 || m.failure_code() == 18 || m.failure_code() == 20 || m.failure_code() == 21 || m.failure_code() == 36))
-                 || (m.terminal_result() == 108 && (m.failure_code() == 4 || m.failure_code() == 5 || m.failure_code() == 8 || m.failure_code() == 22 || m.failure_code() == 34 || m.failure_code() == 35))
-                 || (m.terminal_result() == 105 && (m.failure_code() == 13 || m.failure_code() == 17))
-                 || (m.terminal_result() == 107 && (m.failure_code() == 16 || m.failure_code() == 19 || m.failure_code() == 23)))) {
-        return fail("terminal-failure-integrity", "failureCode");
-    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     if (((m.has_tail() && m.tail().has_case_5() && m.tail().case_5().create_result() == 2LL) || (m.has_tail() && m.tail().has_case_7() && m.tail().case_7().has_creation() && m.tail().case_7().creation().has_case_1())) && !(!(m.has_payload_descriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
     if (auto error = payload_frame_error(c, FramePolicy::optional, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
@@ -893,15 +912,7 @@ ValidationResult validate([[maybe_unused]] const pb::ReplyRelay& m, [[maybe_unus
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
-    if (m.terminal_result() == 1 || m.terminal_result() == 102 || m.terminal_result() == 104 || m.terminal_result() == 109 || m.terminal_result() == 110 || m.terminal_result() == 111 || m.terminal_result() == 112 || m.terminal_result() == 113 || m.terminal_result() == 114) {
-        if (m.has_failure_code()) return fail("terminal-failure-integrity", "failureCode");
-    } else if (!((m.terminal_result() == 103 && (m.failure_code() == 2 || m.failure_code() == 7 || m.failure_code() == 9 || m.failure_code() == 10 || m.failure_code() == 11 || m.failure_code() == 12 || m.failure_code() == 15))
-                 || (m.terminal_result() == 106 && (m.failure_code() == 3 || m.failure_code() == 6 || m.failure_code() == 14 || m.failure_code() == 18 || m.failure_code() == 20 || m.failure_code() == 21 || m.failure_code() == 36))
-                 || (m.terminal_result() == 108 && (m.failure_code() == 4 || m.failure_code() == 5 || m.failure_code() == 8 || m.failure_code() == 22 || m.failure_code() == 34 || m.failure_code() == 35))
-                 || (m.terminal_result() == 105 && (m.failure_code() == 13 || m.failure_code() == 17))
-                 || (m.terminal_result() == 107 && (m.failure_code() == 16 || m.failure_code() == 19 || m.failure_code() == 23)))) {
-        return fail("terminal-failure-integrity", "failureCode");
-    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     if ((m.has_context() && m.context().has_case_1()) && !(!((m.terminal_result() == 1LL)))) return fail("cold-activation-failure-only", "terminalResult");
     if (auto error = payload_frame_error(c, FramePolicy::optional, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
@@ -1385,15 +1396,7 @@ ValidationResult validate([[maybe_unused]] const pb::CreationOperationTerminalV2
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
-    if (m.terminal_result() == 1 || m.terminal_result() == 102 || m.terminal_result() == 104 || m.terminal_result() == 109 || m.terminal_result() == 110 || m.terminal_result() == 111 || m.terminal_result() == 112 || m.terminal_result() == 113 || m.terminal_result() == 114) {
-        if (m.has_failure_code()) return fail("terminal-failure-integrity", "failureCode");
-    } else if (!((m.terminal_result() == 103 && (m.failure_code() == 2 || m.failure_code() == 7 || m.failure_code() == 9 || m.failure_code() == 10 || m.failure_code() == 11 || m.failure_code() == 12 || m.failure_code() == 15))
-                 || (m.terminal_result() == 106 && (m.failure_code() == 3 || m.failure_code() == 6 || m.failure_code() == 14 || m.failure_code() == 18 || m.failure_code() == 20 || m.failure_code() == 21 || m.failure_code() == 36))
-                 || (m.terminal_result() == 108 && (m.failure_code() == 4 || m.failure_code() == 5 || m.failure_code() == 8 || m.failure_code() == 22 || m.failure_code() == 34 || m.failure_code() == 35))
-                 || (m.terminal_result() == 105 && (m.failure_code() == 13 || m.failure_code() == 17))
-                 || (m.terminal_result() == 107 && (m.failure_code() == 16 || m.failure_code() == 19 || m.failure_code() == 23)))) {
-        return fail("terminal-failure-integrity", "failureCode");
-    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     if (m.has_payload_descriptor() != m.has_payload()) return fail("payload-descriptor-inline", "payload");
     if ((m.terminal_result() == 1) && (!m.has_creation())) return fail("creation-terminal-shape", "");
@@ -1710,7 +1713,7 @@ ValidationResult validate([[maybe_unused]] const pb::SortedText8Vector& m, [[may
         const auto& item = m.items(i);
         if (item.size() < 1LL || item.size() > BOUNDS.shortTextBytes || !valid_utf8(item) || std::string_view(item).find('\0') != std::string_view::npos) return at(fail("text8-items", ""), "items", i);
     }
-    if (m.items_size() > 1024) return fail("sorted-text8-vector-count", "items");
+    if (static_cast<std::uint64_t>(m.items_size()) > BOUNDS.textVectorItemsMax) return fail("sorted-text8-vector-count", "items");
     for (int i = 1; i < m.items_size(); ++i) {
         const auto& current = m.items(i);
         const auto& previous = m.items(i - 1);
@@ -1731,7 +1734,7 @@ ValidationResult validate([[maybe_unused]] const pb::StatefulCapabilityVector& m
     for (int i = 0; i < m.items_size(); ++i) {
         if (auto error = validate(m.items(i), c)) return at(*error, "items", i);
     }
-    if (m.items_size() > 1024) return fail("stateful-capability-vector-count", "items");
+    if (static_cast<std::uint64_t>(m.items_size()) > BOUNDS.statefulCapabilityVectorItemsMax) return fail("stateful-capability-vector-count", "items");
     for (int i = 1; i < m.items_size(); ++i) {
         const auto& current = m.items(i);
         const auto& previous = m.items(i - 1);
@@ -2062,15 +2065,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationControlData& m, [
     }
     if (m.terminal_result() != 1 && m.terminal_result() != 102 && m.terminal_result() != 103 && m.terminal_result() != 104 && m.terminal_result() != 105 && m.terminal_result() != 106 && m.terminal_result() != 107 && m.terminal_result() != 108 && m.terminal_result() != 109 && m.terminal_result() != 110 && m.terminal_result() != 111 && m.terminal_result() != 112 && m.terminal_result() != 113 && m.terminal_result() != 114) return fail("request-terminal-result", "terminalResult");
     if (m.has_failure_code() && (m.failure_code() != 2 && m.failure_code() != 3 && m.failure_code() != 4 && m.failure_code() != 5 && m.failure_code() != 6 && m.failure_code() != 7 && m.failure_code() != 8 && m.failure_code() != 9 && m.failure_code() != 10 && m.failure_code() != 11 && m.failure_code() != 12 && m.failure_code() != 13 && m.failure_code() != 14 && m.failure_code() != 15 && m.failure_code() != 16 && m.failure_code() != 17 && m.failure_code() != 18 && m.failure_code() != 19 && m.failure_code() != 20 && m.failure_code() != 21 && m.failure_code() != 22 && m.failure_code() != 23 && m.failure_code() != 34 && m.failure_code() != 35 && m.failure_code() != 36)) return fail("framework-error-code", "failureCode");
-    if (m.terminal_result() == 1 || m.terminal_result() == 102 || m.terminal_result() == 104 || m.terminal_result() == 109 || m.terminal_result() == 110 || m.terminal_result() == 111 || m.terminal_result() == 112 || m.terminal_result() == 113 || m.terminal_result() == 114) {
-        if (m.has_failure_code()) return fail("terminal-failure-integrity", "failureCode");
-    } else if (!((m.terminal_result() == 103 && (m.failure_code() == 2 || m.failure_code() == 7 || m.failure_code() == 9 || m.failure_code() == 10 || m.failure_code() == 11 || m.failure_code() == 12 || m.failure_code() == 15))
-                 || (m.terminal_result() == 106 && (m.failure_code() == 3 || m.failure_code() == 6 || m.failure_code() == 14 || m.failure_code() == 18 || m.failure_code() == 20 || m.failure_code() == 21 || m.failure_code() == 36))
-                 || (m.terminal_result() == 108 && (m.failure_code() == 4 || m.failure_code() == 5 || m.failure_code() == 8 || m.failure_code() == 22 || m.failure_code() == 34 || m.failure_code() == 35))
-                 || (m.terminal_result() == 105 && (m.failure_code() == 13 || m.failure_code() == 17))
-                 || (m.terminal_result() == 107 && (m.failure_code() == 16 || m.failure_code() == 19 || m.failure_code() == 23)))) {
-        return fail("terminal-failure-integrity", "failureCode");
-    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     return std::nullopt;
 }
 
@@ -2390,15 +2385,7 @@ ValidationResult validate([[maybe_unused]] const pb::FrozenRecordBody::Case11& m
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
-    if (m.terminal_result() == 1 || m.terminal_result() == 102 || m.terminal_result() == 104 || m.terminal_result() == 109 || m.terminal_result() == 110 || m.terminal_result() == 111 || m.terminal_result() == 112 || m.terminal_result() == 113 || m.terminal_result() == 114) {
-        if (m.has_failure_code()) return fail("terminal-failure-integrity", "failureCode");
-    } else if (!((m.terminal_result() == 103 && (m.failure_code() == 2 || m.failure_code() == 7 || m.failure_code() == 9 || m.failure_code() == 10 || m.failure_code() == 11 || m.failure_code() == 12 || m.failure_code() == 15))
-                 || (m.terminal_result() == 106 && (m.failure_code() == 3 || m.failure_code() == 6 || m.failure_code() == 14 || m.failure_code() == 18 || m.failure_code() == 20 || m.failure_code() == 21 || m.failure_code() == 36))
-                 || (m.terminal_result() == 108 && (m.failure_code() == 4 || m.failure_code() == 5 || m.failure_code() == 8 || m.failure_code() == 22 || m.failure_code() == 34 || m.failure_code() == 35))
-                 || (m.terminal_result() == 105 && (m.failure_code() == 13 || m.failure_code() == 17))
-                 || (m.terminal_result() == 107 && (m.failure_code() == 16 || m.failure_code() == 19 || m.failure_code() == 23)))) {
-        return fail("terminal-failure-integrity", "failureCode");
-    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     return std::nullopt;
 }
@@ -2651,7 +2638,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationChunkVectorV1& m,
     for (int i = 0; i < m.items_size(); ++i) {
         if (auto error = validate(m.items(i), c)) return at(*error, "items", i);
     }
-    if (m.items_size() > 4096) return fail("relocation-chunk-vector-v1-count", "items");
+    if (static_cast<std::uint64_t>(m.items_size()) > BOUNDS.relocationChunkCount) return fail("relocation-chunk-vector-v1-count", "items");
     for (int i = 1; i < m.items_size(); ++i) {
         const auto& current = m.items(i);
         const auto& previous = m.items(i - 1);

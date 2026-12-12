@@ -43,6 +43,7 @@ internal static class ServiceWireValidator
         public const string frameworkMultipartContentType = "application/x-zlink-multipart";
         public const int nodeActiveCapacityDefault = 10000;
         public const int nodePendingCapacityDefault = 128;
+        public const int descriptorPageBytes = 4194304;
         public const string joinRecoveryPacketName = "__zlink.actor.routed_join.recovery";
         public const string joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public const string joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
@@ -89,6 +90,7 @@ internal static class ServiceWireValidator
         public const int weightMax = 10000;
         public const uint uint32Max = 4294967295U;
         public const int textVectorItemsMax = 1024;
+        public const int statefulCapabilityVectorItemsMax = 1024;
     }
 
     public enum CommandTransfer { Request, Send, Reply, OperationKind }
@@ -636,6 +638,18 @@ internal static class ServiceWireValidator
         return null;
     }
 
+    // Pass null when the protobuf failure code is absent.
+    public static bool ValidTerminalFailure(int terminal, int? failure) => terminal switch
+    {
+        1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114 => failure is null,
+        103 => failure is 2 or 7 or 9 or 10 or 11 or 12 or 15,
+        106 => failure is 3 or 6 or 14 or 18 or 20 or 21 or 36,
+        108 => failure is 4 or 5 or 8 or 22 or 34 or 35,
+        105 => failure is 13 or 17,
+        107 => failure is 16 or 19 or 23,
+        _ => false,
+    };
+
     public static ValidationError? Validate(Pb.ServiceRecord m, ValidatorContext c = default)
     {
         if (m.Hello != null)
@@ -984,18 +998,7 @@ internal static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
-        if ((int)m.TerminalResult is 1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114)
-        {
-            if (m.HasFailureCode) return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
-        else if (!(((int)m.TerminalResult == 103 && ((int)m.FailureCode is 2 or 7 or 9 or 10 or 11 or 12 or 15))
-                   || ((int)m.TerminalResult == 106 && ((int)m.FailureCode is 3 or 6 or 14 or 18 or 20 or 21 or 36))
-                   || ((int)m.TerminalResult == 108 && ((int)m.FailureCode is 4 or 5 or 8 or 22 or 34 or 35))
-                   || ((int)m.TerminalResult == 105 && ((int)m.FailureCode is 13 or 17))
-                   || ((int)m.TerminalResult == 107 && ((int)m.FailureCode is 16 or 19 or 23))))
-        {
-            return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         if (((m.Tail?.Case5 != null && (int)m.Tail.Case5.CreateResult == 2) || (m.Tail?.Case7?.Creation?.Case1 != null)) && !(!(m.PayloadDescriptor != null))) return new ValidationError("reply-existing-has-no-application-payload", "payloadDescriptor");
         if (PayloadFrameError(c, FramePolicy.Optional, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
@@ -1325,18 +1328,7 @@ internal static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
-        if ((int)m.TerminalResult is 1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114)
-        {
-            if (m.HasFailureCode) return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
-        else if (!(((int)m.TerminalResult == 103 && ((int)m.FailureCode is 2 or 7 or 9 or 10 or 11 or 12 or 15))
-                   || ((int)m.TerminalResult == 106 && ((int)m.FailureCode is 3 or 6 or 14 or 18 or 20 or 21 or 36))
-                   || ((int)m.TerminalResult == 108 && ((int)m.FailureCode is 4 or 5 or 8 or 22 or 34 or 35))
-                   || ((int)m.TerminalResult == 105 && ((int)m.FailureCode is 13 or 17))
-                   || ((int)m.TerminalResult == 107 && ((int)m.FailureCode is 16 or 19 or 23))))
-        {
-            return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         if ((m.Context?.Case1 != null) && !(!(((int)m.TerminalResult == 1)))) return new ValidationError("cold-activation-failure-only", "terminalResult");
         if (PayloadFrameError(c, FramePolicy.Optional, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
@@ -2027,18 +2019,7 @@ internal static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
-        if ((int)m.TerminalResult is 1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114)
-        {
-            if (m.HasFailureCode) return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
-        else if (!(((int)m.TerminalResult == 103 && ((int)m.FailureCode is 2 or 7 or 9 or 10 or 11 or 12 or 15))
-                   || ((int)m.TerminalResult == 106 && ((int)m.FailureCode is 3 or 6 or 14 or 18 or 20 or 21 or 36))
-                   || ((int)m.TerminalResult == 108 && ((int)m.FailureCode is 4 or 5 or 8 or 22 or 34 or 35))
-                   || ((int)m.TerminalResult == 105 && ((int)m.FailureCode is 13 or 17))
-                   || ((int)m.TerminalResult == 107 && ((int)m.FailureCode is 16 or 19 or 23))))
-        {
-            return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         if ((m.PayloadDescriptor != null) != (m.HasPayload)) return new ValidationError("payload-descriptor-inline", "payload");
         if (((int)m.TerminalResult == 1) && (!(m.Creation != null))) return new ValidationError("creation-terminal-shape", "");
@@ -2508,7 +2489,7 @@ internal static class ServiceWireValidator
             var byteCount = Utf8Length(item);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || item.Contains('\0')) return At(new ValidationError("text8-items", ""), "items", i);
         }
-        if (m.Items.Count > 1024) return new ValidationError("sorted-text8-vector-count", "items");
+        if (m.Items.Count > BOUNDS.textVectorItemsMax) return new ValidationError("sorted-text8-vector-count", "items");
         for (var i = 1; i < m.Items.Count; i++)
         {
             var current = m.Items[i];
@@ -2538,7 +2519,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Items[i], c) is { } error)
                 return At(error, "items", i);
         }
-        if (m.Items.Count > 1024) return new ValidationError("stateful-capability-vector-count", "items");
+        if (m.Items.Count > BOUNDS.statefulCapabilityVectorItemsMax) return new ValidationError("stateful-capability-vector-count", "items");
         for (var i = 1; i < m.Items.Count; i++)
         {
             var current = m.Items[i];
@@ -3021,18 +3002,7 @@ internal static class ServiceWireValidator
         }
         if ((int)m.TerminalResult is not (1 or 102 or 103 or 104 or 105 or 106 or 107 or 108 or 109 or 110 or 111 or 112 or 113 or 114)) return new ValidationError("request-terminal-result", "terminalResult");
         if (m.HasFailureCode && (int)m.FailureCode is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 34 or 35 or 36)) return new ValidationError("framework-error-code", "failureCode");
-        if ((int)m.TerminalResult is 1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114)
-        {
-            if (m.HasFailureCode) return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
-        else if (!(((int)m.TerminalResult == 103 && ((int)m.FailureCode is 2 or 7 or 9 or 10 or 11 or 12 or 15))
-                   || ((int)m.TerminalResult == 106 && ((int)m.FailureCode is 3 or 6 or 14 or 18 or 20 or 21 or 36))
-                   || ((int)m.TerminalResult == 108 && ((int)m.FailureCode is 4 or 5 or 8 or 22 or 34 or 35))
-                   || ((int)m.TerminalResult == 105 && ((int)m.FailureCode is 13 or 17))
-                   || ((int)m.TerminalResult == 107 && ((int)m.FailureCode is 16 or 19 or 23))))
-        {
-            return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         return null;
     }
 
@@ -3518,18 +3488,7 @@ internal static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
-        if ((int)m.TerminalResult is 1 or 102 or 104 or 109 or 110 or 111 or 112 or 113 or 114)
-        {
-            if (m.HasFailureCode) return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
-        else if (!(((int)m.TerminalResult == 103 && ((int)m.FailureCode is 2 or 7 or 9 or 10 or 11 or 12 or 15))
-                   || ((int)m.TerminalResult == 106 && ((int)m.FailureCode is 3 or 6 or 14 or 18 or 20 or 21 or 36))
-                   || ((int)m.TerminalResult == 108 && ((int)m.FailureCode is 4 or 5 or 8 or 22 or 34 or 35))
-                   || ((int)m.TerminalResult == 105 && ((int)m.FailureCode is 13 or 17))
-                   || ((int)m.TerminalResult == 107 && ((int)m.FailureCode is 16 or 19 or 23))))
-        {
-            return new ValidationError("terminal-failure-integrity", "failureCode");
-        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         return null;
     }
@@ -3891,7 +3850,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Items[i], c) is { } error)
                 return At(error, "items", i);
         }
-        if (m.Items.Count > 4096) return new ValidationError("relocation-chunk-vector-v1-count", "items");
+        if (m.Items.Count > BOUNDS.relocationChunkCount) return new ValidationError("relocation-chunk-vector-v1-count", "items");
         for (var i = 1; i < m.Items.Count; i++)
         {
             var current = m.Items[i];

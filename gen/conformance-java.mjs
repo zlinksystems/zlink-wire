@@ -6,7 +6,7 @@ import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { repositoryRoot } from './paths.mjs';
-import { checkConformance, golden } from './conformance-common.mjs';
+import { checkConformance, golden, writeTerminalFailureFixtures } from './conformance-common.mjs';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 
 const buildDir = mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-java-'));
@@ -115,7 +115,7 @@ ${rows.join(',\n')}
     ...['ServiceWireValidator.java', 'RelocationStreamValidator.java'].map((file) => path.join(generated, file)),
     dispatch, path.join(gen, 'ConformanceJava.java')]);
   const java = build('Java golden conformance', jdkTool('java'), ['-cp', cp,
-    'systems.zlink.framework.runtime.internal.service.ConformanceJava', golden], true);
+    'systems.zlink.framework.runtime.internal.service.ConformanceJava', golden, writeTerminalFailureFixtures(buildDir, ir)], true);
   checkConformance('Java', java, 'java');
 } finally {
   rmSync(buildDir, { recursive: true, force: true });

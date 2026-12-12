@@ -13,6 +13,7 @@ import { generate } from './generate-service-wire-validators.mjs';
 import { repositoryRoot } from './paths.mjs';
 import { encodeFixture, protobufFixture, verifyZljrV2 } from './zljr-v2-fixture.mjs';
 import { runtimeRules } from './service-wire-rule-catalog.mjs';
+import { terminalFailureFixtures } from './terminal-failure-fixtures.mjs';
 
 const ir = loadIr(defaultPaths(repositoryRoot));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zlink-wire-validator-test-'));
@@ -650,6 +651,55 @@ const nodeCapacityDefaults = {
   nodeActiveCapacityDefault: 10000,
   nodePendingCapacityDefault: 128,
 };
+
+const descriptorLimitExports = [
+  ['BOUNDS', 'statefulCapabilityVectorItemsMax', 1_024],
+  ['CONSTANTS', 'descriptorPageBytes', 4_194_304],
+];
+
+test('ts validator exports descriptor limits and uses the named vector bound', () => {
+  for (const [table, name, value] of descriptorLimitExports) {
+    assert.equal(V[table][name], value, `${table}.${name}`);
+  }
+  assert.match(fs.readFileSync(file, 'utf8'), /> BOUNDS\.statefulCapabilityVectorItemsMax\b/);
+});
+
+test('ts standalone terminal/failure predicate agrees with golden cases', () => {
+  assert.equal(typeof V.validTerminalFailure, 'function');
+  assert.match(fs.readFileSync(file, 'utf8'), /!validTerminalFailure\(m\.terminalResult, m\.failureCode\)/);
+  for (const { id, terminal, failure, valid } of terminalFailureFixtures(ir)) {
+    assert.equal(V.validTerminalFailure(terminal, failure), valid, id);
+  }
+});
+
+for (const [lang, signature, call, numberSuffix] of [
+  ['cpp', /\bbool valid_terminal_failure\(/, /!valid_terminal_failure\(/, 'LL'],
+  ['java', /public static boolean validTerminalFailure\(/, /!validTerminalFailure\(/, 'L'],
+  ['cs', /public static bool ValidTerminalFailure\(/, /!ValidTerminalFailure\(/, ''],
+]) {
+  test(`${lang} validator exports and delegates to the terminal/failure predicate`, () => {
+    const [{ text }, implementation] = generate(lang).outputs;
+    assert.match(text, signature);
+    assert.match(lang === 'cpp' ? implementation.text : text, call);
+  });
+  test(`${lang} validator exports descriptor limits and uses the named vector bound`, () => {
+    const [{ text }, implementation] = generate(lang).outputs;
+    const source = lang === 'cpp' ? implementation.text : text;
+    for (const [table, name, value] of descriptorLimitExports) {
+      if (lang === 'cpp') {
+        const structs = text.match(new RegExp(`inline constexpr struct \\{([^}]+)\\} ${table} = \\{([^}]+)\\};`));
+        assert.ok(structs, table);
+        const members = [...structs[1].matchAll(/^    \S+ (\w+);$/gm)].map((m) => m[1]);
+        assert.equal(structs[2].trim().split(/,\s*/)[members.indexOf(name)], `${value}${numberSuffix}`, name);
+      } else {
+        const declaration = text.match(new RegExp(`class ${table}\\s*\\{(?:\\s*private ${table}\\(\\) \\{\\})?([^}]+)\\}`));
+        assert.ok(declaration, table);
+        assert.match(declaration[1], new RegExp(`\\b${name} = ${value}${numberSuffix};`));
+      }
+    }
+    assert.match(source, /> BOUNDS\.statefulCapabilityVectorItemsMax\b/);
+  });
+}
 
 test('ts validator exports the node capacity defaults', () => {
   for (const [name, value] of Object.entries(nodeCapacityDefaults)) {

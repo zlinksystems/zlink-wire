@@ -74,6 +74,7 @@ inline constexpr struct {
     std::uint64_t weightMax;
     std::uint64_t uint32Max;
     std::uint64_t textVectorItemsMax;
+    std::uint64_t statefulCapabilityVectorItemsMax;
 } BOUNDS = {
     9007199254740991LL,
     262144LL,
@@ -104,6 +105,7 @@ inline constexpr struct {
     255LL,
     10000LL,
     4294967295LL,
+    1024LL,
     1024LL,
 };
 
@@ -268,6 +270,7 @@ inline constexpr struct {
     std::string_view frameworkMultipartContentType;
     std::uint64_t nodeActiveCapacityDefault;
     std::uint64_t nodePendingCapacityDefault;
+    std::uint64_t descriptorPageBytes;
     std::string_view joinRecoveryPacketName;
     std::string_view joinRecoveryContentType;
     std::string_view joinRelocationRecreateContentType;
@@ -287,11 +290,16 @@ inline constexpr struct {
     "application/x-zlink-multipart",
     10000LL,
     128LL,
+    4194304LL,
     "__zlink.actor.routed_join.recovery",
     "application/x-zlink-actor-routed-join-recovery-v2",
     "application/vnd.zlink.actor-relocation.recreate",
     "application/vnd.zlink.actor-relocation.snapshot",
 };
+
+// Pass std::nullopt when the protobuf failure code is absent.
+bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
+
 
 [[nodiscard]] ValidationResult validate(const pb::ServiceRecord& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::Hello& message, const ValidatorContext& context = {});

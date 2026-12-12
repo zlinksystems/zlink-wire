@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { csType } from './emit-cs.mjs';
 import { repositoryRoot } from './paths.mjs';
-import { checkConformance, golden } from './conformance-common.mjs';
+import { checkConformance, golden, writeTerminalFailureFixtures } from './conformance-common.mjs';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 
 const main = path.join(repositoryRoot, 'gen');
@@ -82,7 +82,8 @@ ${contextEnum.values.map(({ name, number }) => `        "${name}" => ${number},`
 `);
   run('.NET SDK version', dotnet, ['--version']);
   run('validator, protobuf messages and conformance build', dotnet, ['build', project, '-c', 'Release', '--nologo']);
-  const cs = run('C# golden conformance', dotnet, [path.join(buildDir, 'bin/Release/net10.0/Conformance.dll'), golden], true);
+  const cs = run('C# golden conformance', dotnet,
+    [path.join(buildDir, 'bin/Release/net10.0/Conformance.dll'), golden, writeTerminalFailureFixtures(buildDir, ir)], true);
   checkConformance('C#', cs, 'cs');
 } finally {
   rmSync(buildDir, { recursive: true, force: true });
