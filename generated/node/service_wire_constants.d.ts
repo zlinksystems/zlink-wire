@@ -21,7 +21,6 @@ export declare const ServiceWireCommand: {
     readonly logicalMulticast: 23;
     readonly actorSend: 24;
     readonly actorRequest: 25;
-    readonly actorLookup: 26;
     readonly actorDestroy: 27;
     readonly actorJoin: 28;
     readonly actorLeft: 29;
@@ -30,7 +29,6 @@ export declare const ServiceWireCommand: {
     readonly replyRelay: 33;
     readonly relocationCutover: 34;
     readonly boundSessionSend: 36;
-    readonly actorJoined: 37;
     readonly boundSessionBind: 38;
     readonly instanceSpot: 39;
     readonly relocationPrepare: 40;

@@ -94,7 +94,6 @@ public final class ServiceWireValidator {
         new RuntimeRule("relocation-authority-phase-boundaries", List.of("ServiceRecord", "preparing", "captured", "prepared", "committed", "completed", "aborted")),
         new RuntimeRule("complete-message-bound-integrity", List.of("ServiceRecord", 0L, 4294967295L)),
         new RuntimeRule("route-mesh-message-size-integrity", List.of("RouteMeshAdmission", "routeMesh")),
-        new RuntimeRule("actor-route-transition-integrity", List.of(37L, "actorJoined")),
         new RuntimeRule("relocation-handoff-integrity", List.of(40L, "relocationPrepare")),
         new RuntimeRule("relocation-target-attempt-integrity", List.of(30L, "relocationReady")),
         new RuntimeRule("relocation-coordinator-authorization-integrity", List.of(40L, "relocationPrepare")),
@@ -560,10 +559,6 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getActorRequest(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "actorRequest");
         }
-        if (m.hasActorLookup()) {
-            ValidationError error = validate(m.getActorLookup(), c, originalOperationKind, terminalResult);
-            if (error != null) return at(error, "actorLookup");
-        }
         if (m.hasActorDestroy()) {
             ValidationError error = validate(m.getActorDestroy(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "actorDestroy");
@@ -595,10 +590,6 @@ public final class ServiceWireValidator {
         if (m.hasBoundSessionSend()) {
             ValidationError error = validate(m.getBoundSessionSend(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "boundSessionSend");
-        }
-        if (m.hasActorJoined()) {
-            ValidationError error = validate(m.getActorJoined(), c, originalOperationKind, terminalResult);
-            if (error != null) return at(error, "actorJoined");
         }
         if (m.hasBoundSessionBind()) {
             ValidationError error = validate(m.getBoundSessionBind(), c, originalOperationKind, terminalResult);
@@ -1065,22 +1056,6 @@ public final class ServiceWireValidator {
         return null;
     }
 
-    public static ValidationError validate(ServiceWireV1.ActorLookup m) {
-        return validate(m, ValidatorContext.EMPTY);
-    }
-
-    public static ValidationError validate(ServiceWireV1.ActorLookup m, ValidatorContext c) {
-        return validate(m, c, c.originalOperationKind(), c.terminalResult());
-    }
-
-    private static ValidationError validate(ServiceWireV1.ActorLookup m, ValidatorContext c, int originalOperationKind, int terminalResult) {
-        if (m.getCorrelation() == 0 || Long.compareUnsigned(m.getCorrelation(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "correlation");
-        if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
-        if (frameError != null) return frameError;
-        return null;
-    }
-
     public static ValidationError validate(ServiceWireV1.ActorDestroy m) {
         return validate(m, ValidatorContext.EMPTY);
     }
@@ -1323,29 +1298,6 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "payloadDescriptor");
         }
         ValidationError frameError = payloadFrameError(c, FramePolicy.REQUIRED, (m.hasPayloadDescriptor()), "payloadDescriptor");
-        if (frameError != null) return frameError;
-        return null;
-    }
-
-    public static ValidationError validate(ServiceWireV1.ActorJoined m) {
-        return validate(m, ValidatorContext.EMPTY);
-    }
-
-    public static ValidationError validate(ServiceWireV1.ActorJoined m, ValidatorContext c) {
-        return validate(m, c, c.originalOperationKind(), c.terminalResult());
-    }
-
-    private static ValidationError validate(ServiceWireV1.ActorJoined m, ValidatorContext c, int originalOperationKind, int terminalResult) {
-        if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
-        if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
-        if (m.hasPreviousMembership()) {
-            ValidationError error = validate(m.getPreviousMembership(), c, originalOperationKind, terminalResult);
-            if (error != null) return at(error, "previousMembership");
-        }
-        if (invalidTextLength(m.getCurrentMembershipSpotId(), 1L, BOUNDS.shortTextBytes) || m.getCurrentMembershipSpotId().indexOf(0) >= 0) return fail("text8", "currentMembershipSpotId");
-        if (m.getCurrentMembershipSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getCurrentMembershipSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "currentMembershipSpotObjectGeneration");
-        if (m.getCurrentAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getCurrentAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "currentAuthorityOwnerGeneration");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
         if (frameError != null) return frameError;
         return null;
     }
@@ -2104,20 +2056,6 @@ public final class ServiceWireValidator {
     private static ValidationError validate(ServiceWireV1.SpotRef m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (invalidTextLength(m.getSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSpotId().indexOf(0) >= 0) return fail("text8", "spotId");
         if (m.getSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "spotObjectGeneration");
-        return null;
-    }
-
-    public static ValidationError validate(ServiceWireV1.SpotMembership m) {
-        return validate(m, ValidatorContext.EMPTY);
-    }
-
-    public static ValidationError validate(ServiceWireV1.SpotMembership m, ValidatorContext c) {
-        return validate(m, c, c.originalOperationKind(), c.terminalResult());
-    }
-
-    private static ValidationError validate(ServiceWireV1.SpotMembership m, ValidatorContext c, int originalOperationKind, int terminalResult) {
-        if (invalidTextLength(m.getMembershipSpotId(), 1L, BOUNDS.shortTextBytes) || m.getMembershipSpotId().indexOf(0) >= 0) return fail("text8", "membershipSpotId");
-        if (m.getMembershipSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getMembershipSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "membershipSpotObjectGeneration");
         return null;
     }
 

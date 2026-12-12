@@ -428,7 +428,6 @@ export const runtimeRules = {
   "relocation-authority-phase-boundaries": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#44-ordered-relay-and-one-way-cutover", "tuple": ["preparing", "captured", "prepared", "committed", "completed", "aborted"]},
   "complete-message-bound-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#decode-validation-and-size-limits", "tuple": [0, {"$bound": "uint32Max"}]},
   "route-mesh-message-size-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#decode-validation-and-size-limits", "tuple": ["routeMesh"]},
-  "actor-route-transition-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#10-relocation-actor-membership-and-ready", "tuple": []},
   "relocation-handoff-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
   "relocation-target-attempt-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#44-ordered-relay-and-one-way-cutover", "tuple": []},
   "relocation-coordinator-authorization-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#45-only-the-prepared-target-changes-the-location-store", "tuple": []},

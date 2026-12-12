@@ -102,7 +102,7 @@ test('every message has a valid sample the emitted validator accepts', () => {
     assert.equal(V.validators[m.name](obj, ctx), null, `${m.name} sample rejected: ${JSON.stringify(V.validators[m.name](obj, ctx))}`);
     n++;
   }
-  assert.equal(n, 172, `validated ${n} messages`);
+  assert.equal(n, 169, `validated ${n} messages`);
 });
 
 test('field rules reject their violations (per rule, derived from the IR)', () => {
@@ -211,9 +211,12 @@ test('durable envelope seal/open and CRC-32C vector', () => {
   ran += 6;
 });
 
-test('command table: 42 commands, payload frame kinds match the proto', () => {
+test('command table matches the proto and excludes reserved command IDs', () => {
   const c = Object.values(V.COMMANDS);
-  assert.equal(c.length, 42);
+  assert.equal(c.length, 40);
+  assert.deepEqual(c.map(({ id }) => id), ir.commands.map(({ id }) => id));
+  assert.ok(c.every(({ id }) => id !== 26 && id !== 37));
+  assert.deepEqual(c.map(({ transfer }) => transfer), ir.commands.map(({ transfer }) => transfer));
   for (const x of c) assert.equal(ir.messages.get(x.message).payload?.kind === 'frame', x.payloadFrame !== 'forbidden');
   assert.equal(V.CONSTANTS.wireMajor, 2);
   assert.equal(V.BOUNDS.relocationRecordHeaderBytes, 16384);
@@ -540,8 +543,8 @@ test('stream checks order, cross-vector order and framing before consuming paylo
 });
 
 test('runtime rules export literal tuples, each with a normative owner in the IR', () => {
-  assert.equal(Object.keys(V.RUNTIME_RULES).length, 46);
-  assert.equal(ir.runtimeRules.length, 46);
+  assert.equal(Object.keys(V.RUNTIME_RULES).length, 45);
+  assert.equal(ir.runtimeRules.length, 45);
   for (const { name, owner, tuple } of ir.runtimeRules) {
     assert.match(owner, /^framework\/doc\/.*\.en\.md#[a-z0-9-]+$/);
     assert.deepEqual(V.RUNTIME_RULES[name], tuple);
@@ -711,7 +714,6 @@ test('optional references validate a present message and accept omission', () =>
     ['ActorSend', 'boundSessionTail', 'BoundSessionTail'],
     ['ActorRequest', 'boundSessionTail', 'BoundSessionTail'],
     ['ActorJoinReplyTail.Case2', 'spot', 'SpotRef'],
-    ['ActorJoined', 'previousMembership', 'SpotMembership'],
     ['ActorControlData.Case2', 'previous', 'ActorMembershipSnapshot'],
   ];
   for (const [message, field, type] of cases) {

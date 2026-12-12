@@ -55,7 +55,6 @@ internal static class ServiceWireConstants
         LogicalMulticast = 23,
         ActorSend = 24,
         ActorRequest = 25,
-        ActorLookup = 26,
         ActorDestroy = 27,
         ActorJoin = 28,
         ActorLeft = 29,
@@ -64,7 +63,6 @@ internal static class ServiceWireConstants
         ReplyRelay = 33,
         RelocationCutover = 34,
         BoundSessionSend = 36,
-        ActorJoined = 37,
         BoundSessionBind = 38,
         InstanceSpot = 39,
         RelocationPrepare = 40,
@@ -189,7 +187,6 @@ internal static class ServiceWireConstants
             case Command.ChannelRequest:
             case Command.SpotRequest:
             case Command.ActorRequest:
-            case Command.ActorLookup:
             case Command.ActorDestroy:
             case Command.ActorJoin:
             case Command.BoundSessionBind:

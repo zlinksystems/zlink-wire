@@ -29,7 +29,6 @@ enum class command : std::uint8_t {
     logicalMulticast = 23,
     actorSend = 24,
     actorRequest = 25,
-    actorLookup = 26,
     actorDestroy = 27,
     actorJoin = 28,
     actorLeft = 29,
@@ -38,7 +37,6 @@ enum class command : std::uint8_t {
     replyRelay = 33,
     relocationCutover = 34,
     boundSessionSend = 36,
-    actorJoined = 37,
     boundSessionBind = 38,
     instanceSpot = 39,
     relocationPrepare = 40,
@@ -203,7 +201,6 @@ inline std::optional<std::uint64_t> recover_request_correlation(std::span<const 
         case command::channelRequest:
         case command::spotRequest:
         case command::actorRequest:
-        case command::actorLookup:
         case command::actorDestroy:
         case command::actorJoin:
         case command::boundSessionBind:

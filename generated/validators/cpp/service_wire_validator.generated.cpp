@@ -491,9 +491,6 @@ ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_u
     if (m.has_actor_request()) {
         if (auto error = validate(m.actor_request(), c)) return at(*error, "actorRequest");
     }
-    if (m.has_actor_lookup()) {
-        if (auto error = validate(m.actor_lookup(), c)) return at(*error, "actorLookup");
-    }
     if (m.has_actor_destroy()) {
         if (auto error = validate(m.actor_destroy(), c)) return at(*error, "actorDestroy");
     }
@@ -517,9 +514,6 @@ ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_u
     }
     if (m.has_bound_session_send()) {
         if (auto error = validate(m.bound_session_send(), c)) return at(*error, "boundSessionSend");
-    }
-    if (m.has_actor_joined()) {
-        if (auto error = validate(m.actor_joined(), c)) return at(*error, "actorJoined");
     }
     if (m.has_bound_session_bind()) {
         if (auto error = validate(m.bound_session_bind(), c)) return at(*error, "boundSessionBind");
@@ -797,13 +791,6 @@ ValidationResult validate([[maybe_unused]] const pb::ActorRequest& m, [[maybe_un
     return std::nullopt;
 }
 
-ValidationResult validate([[maybe_unused]] const pb::ActorLookup& m, [[maybe_unused]] const ValidatorContext& c) {
-    if (m.correlation() < 1LL || m.correlation() > BOUNDS.signed64Max) return fail("nonzero-u64", "correlation");
-    if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
-    return std::nullopt;
-}
-
 ValidationResult validate([[maybe_unused]] const pb::ActorDestroy& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.correlation() < 1LL || m.correlation() > BOUNDS.signed64Max) return fail("nonzero-u64", "correlation");
     if (!m.has_actor()) return fail("required", "actor");
@@ -955,19 +942,6 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionSend& m, [[mayb
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
     if (auto error = payload_frame_error(c, FramePolicy::required, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
-    return std::nullopt;
-}
-
-ValidationResult validate([[maybe_unused]] const pb::ActorJoined& m, [[maybe_unused]] const ValidatorContext& c) {
-    if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
-    if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
-    if (m.has_previous_membership()) {
-        if (auto error = validate(m.previous_membership(), c)) return at(*error, "previousMembership");
-    }
-    if (m.current_membership_spot_id().size() < 1LL || m.current_membership_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.current_membership_spot_id()) || std::string_view(m.current_membership_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "currentMembershipSpotId");
-    if (m.current_membership_spot_object_generation() < 1LL || m.current_membership_spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "currentMembershipSpotObjectGeneration");
-    if (m.current_authority_owner_generation() < 1LL || m.current_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "currentAuthorityOwnerGeneration");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
     return std::nullopt;
 }
 
@@ -1432,12 +1406,6 @@ ValidationResult validate([[maybe_unused]] const pb::CreationOperationTerminalV2
 ValidationResult validate([[maybe_unused]] const pb::SpotRef& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.spot_id().size() < 1LL || m.spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.spot_id()) || std::string_view(m.spot_id()).find('\0') != std::string_view::npos) return fail("text8", "spotId");
     if (m.spot_object_generation() < 1LL || m.spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "spotObjectGeneration");
-    return std::nullopt;
-}
-
-ValidationResult validate([[maybe_unused]] const pb::SpotMembership& m, [[maybe_unused]] const ValidatorContext& c) {
-    if (m.membership_spot_id().size() < 1LL || m.membership_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.membership_spot_id()) || std::string_view(m.membership_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "membershipSpotId");
-    if (m.membership_spot_object_generation() < 1LL || m.membership_spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "membershipSpotObjectGeneration");
     return std::nullopt;
 }
 
