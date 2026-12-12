@@ -264,6 +264,8 @@ inline constexpr std::array<RuntimeRule, 45> RUNTIME_RULES{{
 inline constexpr struct {
     std::string_view requiredCapability;
     std::uint64_t wireMajor;
+    std::string_view frameworkMultipartPacketName;
+    std::string_view frameworkMultipartContentType;
     std::string_view joinRecoveryPacketName;
     std::string_view joinRecoveryContentType;
     std::string_view joinRelocationRecreateContentType;
@@ -279,6 +281,8 @@ inline constexpr struct {
 } CONSTANTS = {
     "framework-service-v15",
     2LL,
+    "ZLinkFrameworkMultipart",
+    "application/x-zlink-multipart",
     "__zlink.actor.routed_join.recovery",
     "application/x-zlink-actor-routed-join-recovery-v2",
     "application/vnd.zlink.actor-relocation.recreate",

@@ -52,6 +52,8 @@ export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replace
 export const CONSTANTS = {
   requiredCapability: "framework-service-v15",
   wireMajor: 2,
+  frameworkMultipartPacketName: "ZLinkFrameworkMultipart",
+  frameworkMultipartContentType: "application/x-zlink-multipart",
   joinRecoveryPacketName: "__zlink.actor.routed_join.recovery",
   joinRecoveryContentType: "application/x-zlink-actor-routed-join-recovery-v2",
   joinRelocationRecreateContentType: "application/vnd.zlink.actor-relocation.recreate",
