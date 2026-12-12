@@ -9,6 +9,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { loadIr, defaultPaths } from './service-wire-ir.mjs';
 import { emitTypeScript } from './emit-typescript.mjs';
+import { generate } from './generate-service-wire-validators.mjs';
 import { repositoryRoot } from './paths.mjs';
 import { encodeFixture, protobufFixture, verifyZljrV2 } from './zljr-v2-fixture.mjs';
 import { runtimeRules } from './service-wire-rule-catalog.mjs';
@@ -225,6 +226,24 @@ test('command table matches the proto and excludes reserved command IDs', () => 
   console.log(`negative cases executed: ${ran}`);
   assert.equal(V.validators.Hello({ wireMajor: 1, admission: sample('ServiceAdmission').obj }).rule, 'wire-major');
 });
+
+for (const [lang, declaration, row, transfer] of [
+  ['cpp', /constexpr std::array<command_info_t, \d+> COMMANDS/, /\{(\d+), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", command_transfer::(\w+)\}/g,
+    (value) => value.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())],
+  ['cs', /IReadOnlyList<CommandInfo> Commands/, /new\((\d+), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", CommandTransfer\.(\w+)\)/g,
+    (value) => value[0].toLowerCase() + value.slice(1)],
+  ['java', /List<CommandInfo> COMMANDS/, /new CommandInfo\((\d+), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", CommandTransfer\.(\w+)\)/g,
+    (value) => js(value.toLowerCase())],
+]) {
+  test(`${lang} validator exports the complete command table`, () => {
+    const [{ text }] = generate(lang).outputs;
+    assert.ok(declaration.test(text), `${lang} command table declaration is missing`);
+    const commands = Array.from(text.matchAll(row), ([, id, field, message, layer, payloadFrame, kind]) =>
+      [Number(id), field, message, layer, payloadFrame, transfer(kind)]);
+    assert.deepEqual(commands, Object.entries(V.COMMANDS).map(([field, info]) =>
+      [info.id, field, info.message, info.layer, info.payloadFrame, info.transfer]));
+  });
+}
 
 const boundaryGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-validator-boundaries-v2.json', import.meta.url)));
 const payloadDescriptor = { packetName: 'p', contentType: 'application/octet-stream' };

@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <any>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -15,67 +14,12 @@
 #include <span>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
 
 namespace zlink::framework::runtime::protocol::generated::detail {
-
-enum class command_transfer : std::uint8_t { request, send, reply, operation_kind };
-
-struct command_info_t {
-    std::uint8_t id;
-    std::string_view field;
-    std::string_view message;
-    std::string_view layer;
-    std::string_view payload_frame;
-    command_transfer transfer;
-};
-
-inline constexpr std::array<command_info_t, 40> COMMANDS{{
-    {1, "hello", "Hello", "infrastructure", "forbidden", command_transfer::send},
-    {2, "admit", "Admit", "infrastructure", "forbidden", command_transfer::send},
-    {3, "reject", "Reject", "infrastructure", "forbidden", command_transfer::send},
-    {4, "update", "Update", "infrastructure", "forbidden", command_transfer::send},
-    {5, "liveness_probe", "LivenessProbe", "infrastructure", "forbidden", command_transfer::send},
-    {6, "liveness_ack", "LivenessAck", "infrastructure", "forbidden", command_transfer::send},
-    {16, "node_send", "NodeSend", "application", "required", command_transfer::send},
-    {17, "node_request", "NodeRequest", "application", "required", command_transfer::request},
-    {18, "channel_send", "ChannelSend", "application", "required", command_transfer::send},
-    {19, "channel_request", "ChannelRequest", "application", "required", command_transfer::request},
-    {20, "reply", "Reply", "infrastructure", "optional", command_transfer::reply},
-    {21, "spot_send", "SpotSend", "application", "required", command_transfer::send},
-    {22, "spot_request", "SpotRequest", "application", "required", command_transfer::request},
-    {23, "logical_multicast", "LogicalMulticast", "application", "required", command_transfer::send},
-    {24, "actor_send", "ActorSend", "application", "required", command_transfer::send},
-    {25, "actor_request", "ActorRequest", "application", "required", command_transfer::request},
-    {27, "actor_destroy", "ActorDestroy", "infrastructure", "forbidden", command_transfer::send},
-    {28, "actor_join", "ActorJoin", "infrastructure", "optional", command_transfer::request},
-    {29, "actor_left", "ActorLeft", "infrastructure", "forbidden", command_transfer::send},
-    {30, "relocation_ready", "RelocationReady", "infrastructure", "forbidden", command_transfer::reply},
-    {31, "relocation_data", "RelocationData", "infrastructure", "optional", command_transfer::send},
-    {33, "reply_relay", "ReplyRelay", "infrastructure", "optional", command_transfer::send},
-    {34, "relocation_cutover", "RelocationCutover", "infrastructure", "forbidden", command_transfer::send},
-    {36, "bound_session_send", "BoundSessionSend", "application", "required", command_transfer::send},
-    {38, "bound_session_bind", "BoundSessionBind", "infrastructure", "forbidden", command_transfer::request},
-    {39, "instance_spot", "InstanceSpot", "application", "required", command_transfer::operation_kind},
-    {40, "relocation_prepare", "RelocationPrepare", "infrastructure", "forbidden", command_transfer::request},
-    {42, "session_relocation_seal", "SessionRelocationSeal", "infrastructure", "forbidden", command_transfer::send},
-    {43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", command_transfer::send},
-    {44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", command_transfer::send},
-    {46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", command_transfer::send},
-    {47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", command_transfer::request},
-    {48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", command_transfer::request},
-    {49, "actor_create", "ActorCreate", "infrastructure", "forbidden", command_transfer::request},
-    {50, "message_follow", "MessageFollow", "infrastructure", "forbidden", command_transfer::send},
-    {51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", command_transfer::send},
-    {52, "relocation_state", "RelocationState", "infrastructure", "forbidden", command_transfer::send},
-    {53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", command_transfer::reply},
-    {54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", command_transfer::request},
-    {55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", command_transfer::send},
-}};
 
 enum class error_code : std::uint8_t {
     ok,

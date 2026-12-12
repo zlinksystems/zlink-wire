@@ -87,49 +87,6 @@ function compareResults(results: readonly number[]): number { for (const result 
 function canonicalAuthorityKey(prefix: string, separator: string, wire: string, components: readonly Uint8Array[], minimum: number, maximum: number, maximumEncoded: number): Uint8Array { const parts = [prefix, wire]; for (const component of components) { if (component.length < minimum || component.length > maximum) fail("authority key component length"); let escaped = ""; for (const byte of component) escaped += (byte >= 0x41 && byte <= 0x5a) || (byte >= 0x61 && byte <= 0x7a) || (byte >= 0x30 && byte <= 0x39) || byte === 0x2d || byte === 0x2e || byte === 0x5f || byte === 0x7e ? String.fromCharCode(byte) : "%" + byte.toString(16).toUpperCase().padStart(2, "0"); parts.push(String(component.length), escaped); } const result = utf8(parts.join(separator)); if (result.length > maximumEncoded) fail("authority key maximum"); return result; }
 function crc32c(bytes: Uint8Array): number { let crc = 0xffffffff; for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; ++bit) crc = (crc >>> 1) ^ ((crc & 1) ? 0x82f63b78 : 0); } return (~crc) >>> 0; }
 
-export const COMMANDS = {
-  hello: {"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  admit: {"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  reject: {"id":3,"message":"Reject","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  update: {"id":4,"message":"Update","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  liveness_probe: {"id":5,"message":"LivenessProbe","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  liveness_ack: {"id":6,"message":"LivenessAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  node_send: {"id":16,"message":"NodeSend","layer":"application","payloadFrame":"required","transfer":"send"},
-  node_request: {"id":17,"message":"NodeRequest","layer":"application","payloadFrame":"required","transfer":"request"},
-  channel_send: {"id":18,"message":"ChannelSend","layer":"application","payloadFrame":"required","transfer":"send"},
-  channel_request: {"id":19,"message":"ChannelRequest","layer":"application","payloadFrame":"required","transfer":"request"},
-  reply: {"id":20,"message":"Reply","layer":"infrastructure","payloadFrame":"optional","transfer":"reply"},
-  spot_send: {"id":21,"message":"SpotSend","layer":"application","payloadFrame":"required","transfer":"send"},
-  spot_request: {"id":22,"message":"SpotRequest","layer":"application","payloadFrame":"required","transfer":"request"},
-  logical_multicast: {"id":23,"message":"LogicalMulticast","layer":"application","payloadFrame":"required","transfer":"send"},
-  actor_send: {"id":24,"message":"ActorSend","layer":"application","payloadFrame":"required","transfer":"send"},
-  actor_request: {"id":25,"message":"ActorRequest","layer":"application","payloadFrame":"required","transfer":"request"},
-  actor_destroy: {"id":27,"message":"ActorDestroy","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  actor_join: {"id":28,"message":"ActorJoin","layer":"infrastructure","payloadFrame":"optional","transfer":"request"},
-  actor_left: {"id":29,"message":"ActorLeft","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  relocation_ready: {"id":30,"message":"RelocationReady","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
-  relocation_data: {"id":31,"message":"RelocationData","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
-  reply_relay: {"id":33,"message":"ReplyRelay","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
-  relocation_cutover: {"id":34,"message":"RelocationCutover","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  bound_session_send: {"id":36,"message":"BoundSessionSend","layer":"application","payloadFrame":"required","transfer":"send"},
-  bound_session_bind: {"id":38,"message":"BoundSessionBind","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  instance_spot: {"id":39,"message":"InstanceSpot","layer":"application","payloadFrame":"required","transfer":"operationKind"},
-  relocation_prepare: {"id":40,"message":"RelocationPrepare","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  session_relocation_seal: {"id":42,"message":"SessionRelocationSeal","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  session_relocation_sealed: {"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  session_relocation_route: {"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  reply_relay_ack: {"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  user_spot_create: {"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  user_spot_close: {"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  actor_create: {"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  message_follow: {"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  bound_session_replaced: {"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  relocation_state: {"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  relocation_failed: {"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
-  bound_session_close: {"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  instance_spot_follow: {"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required","transfer":"send"},
-} as const;
-
 export type U8 = number;
 
 function readU8(reader: Reader, context: ServiceWireDecoderContext, enclosing: any, flags: number): U8 {

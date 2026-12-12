@@ -1,4 +1,6 @@
 import { emitCsRelocation } from './emit-cs-relocation.mjs';
+import { loadCommandTable } from './service-wire-command-table.mjs';
+import { commandTransfers } from './service-wire-comments.mjs';
 
 const quote = JSON.stringify;
 const camel = (name) => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -371,6 +373,8 @@ ${Object.entries(values).map(([key, value]) => `        public const ${constantT
     }`;
   const runtimeRows = ir.runtimeRules.map(({ name, tuple }) =>
     `        new(${quote(name)}, Array.AsReadOnly<RuntimeRuleValue>([${tuple.map((value) => `new(${literal(value)})`).join(', ')}])),`);
+  const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
+    `        new(${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, CommandTransfer.${property(transfer)}),`);
   const durableRows = ir.durable.map((d) =>
     `        public static readonly DurableFormat ${d.message} = new(${quote(d.name)}, ${quote(d.ruleName)}, 0x${d.magic}U, ${d.formatVersion}, ${d.flags}, ${d.maxEnvelopeBytes});`);
 
@@ -413,6 +417,14 @@ internal static class ServiceWireValidator
 ${constants('CONSTANTS', ir.constants)}
 
 ${constants('BOUNDS', ir.bounds)}
+
+    public enum CommandTransfer { ${commandTransfers.map(property).join(', ')} }
+    public readonly record struct CommandInfo(byte Id, string Field, string Message, string Layer, string PayloadFrame, CommandTransfer Transfer);
+
+    public static readonly IReadOnlyList<CommandInfo> Commands = Array.AsReadOnly<CommandInfo>(
+    [
+${commandRows.join('\n')}
+    ]);
 
     private static readonly RuntimeRule[] RuntimeRules =
     [

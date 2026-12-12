@@ -5,8 +5,6 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { loadCommandTable } from "./service-wire-command-table.mjs";
-import { commandTransfers } from "./service-wire-comments.mjs";
 import { lowerSchema, OPERATION_KINDS } from "./service-wire-lowering.mjs";
 import { assertCppCodecOutputSet, cppCodecGroupOutputs } from "./service-wire-output-manifest.mjs";
 
@@ -1900,27 +1898,6 @@ function renderTypes(owners) {
     .join("\n\n");
 }
 
-function renderCommandTable() {
-  const commands = loadCommandTable();
-  const enumMember = (value) => value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-  const entries = commands.map(({ id, field, message, layer, payloadFrame, transfer }) =>
-    `    {${id}, "${field}", "${message}", "${layer}", "${payloadFrame}", command_transfer::${enumMember(transfer)}},`);
-  return `enum class command_transfer : std::uint8_t { ${commandTransfers.map(enumMember).join(", ")} };
-
-struct command_info_t {
-    std::uint8_t id;
-    std::string_view field;
-    std::string_view message;
-    std::string_view layer;
-    std::string_view payload_frame;
-    command_transfer transfer;
-};
-
-inline constexpr std::array<command_info_t, ${commands.length}> COMMANDS{{
-${entries.join("\n")}
-}};`;
-}
-
 function renderCommonPreamble(ir) {
   const decoderContextFields = new Map(
     ir.types.flatMap((owner) =>
@@ -1933,7 +1910,6 @@ function renderCommonPreamble(ir) {
 
 #include <algorithm>
 #include <any>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -1943,15 +1919,12 @@ function renderCommonPreamble(ir) {
 #include <span>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
 
 namespace ${codecNamespace} {
-
-${renderCommandTable()}
 
 enum class error_code : std::uint8_t {
     ok,
