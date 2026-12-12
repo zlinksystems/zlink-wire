@@ -44,22 +44,6 @@ struct ValidatorContext {
 };
 
 inline constexpr struct {
-    std::string_view requiredCapability;
-    std::uint64_t wireMajor;
-    std::string_view joinRecoveryPacketName;
-    std::string_view joinRecoveryContentType;
-    std::string_view joinRelocationRecreateContentType;
-    std::string_view joinRelocationSnapshotContentType;
-} CONSTANTS = {
-    "framework-service-v15",
-    2LL,
-    "__zlink.actor.routed_join.recovery",
-    "application/x-zlink-actor-routed-join-recovery-v2",
-    "application/vnd.zlink.actor-relocation.recreate",
-    "application/vnd.zlink.actor-relocation.snapshot",
-};
-
-inline constexpr struct {
     std::uint64_t maxSafeContextInteger;
     std::uint64_t joinRelocationMetadataBytes;
     std::uint64_t applicationPayloadAbsoluteBytes;
@@ -276,6 +260,30 @@ inline constexpr std::array<RuntimeRule, 45> RUNTIME_RULES{{
     {"framework-json-v1-integrity", detail::runtime_rule_43},
     {"service-admission-update-integrity", detail::runtime_rule_44},
 }};
+
+inline constexpr struct {
+    std::string_view requiredCapability;
+    std::uint64_t wireMajor;
+    std::string_view joinRecoveryPacketName;
+    std::string_view joinRecoveryContentType;
+    std::string_view joinRelocationRecreateContentType;
+    std::string_view joinRelocationSnapshotContentType;
+    std::uint64_t actor_binding_replacement_close_delay_ms = std::get<std::int64_t>(RUNTIME_RULES[8].tuple[2]);
+    std::uint64_t actor_creation_terminal_retention_ms = std::get<std::int64_t>(RUNTIME_RULES[26].tuple[3]);
+    std::uint64_t owner_lease_renew_interval_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[1]);
+    std::uint64_t owner_lease_ttl_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[2]);
+    std::uint64_t owner_lease_renew_timeout_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[3]);
+    std::uint64_t owner_lease_fencing_margin_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[4]);
+    std::uint64_t unspecified_complete_message_bound = std::get<std::int64_t>(RUNTIME_RULES[28].tuple[1]);
+    std::string_view framework_json_content_type = std::get<std::string_view>(RUNTIME_RULES[43].tuple[1]);
+} CONSTANTS = {
+    "framework-service-v15",
+    2LL,
+    "__zlink.actor.routed_join.recovery",
+    "application/x-zlink-actor-routed-join-recovery-v2",
+    "application/vnd.zlink.actor-relocation.recreate",
+    "application/vnd.zlink.actor-relocation.snapshot",
+};
 
 [[nodiscard]] ValidationResult validate(const pb::ServiceRecord& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::Hello& message, const ValidatorContext& context = {});

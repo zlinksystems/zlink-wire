@@ -43,6 +43,14 @@ internal static class ServiceWireValidator
         public const string joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public const string joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
         public const string joinRelocationSnapshotContentType = "application/vnd.zlink.actor-relocation.snapshot";
+        public static readonly long ActorBindingReplacementCloseDelayMs = RUNTIME_RULES[8].Tuple[2].Number!.Value;
+        public static readonly long ActorCreationTerminalRetentionMs = RUNTIME_RULES[26].Tuple[3].Number!.Value;
+        public static readonly long OwnerLeaseRenewIntervalMs = RUNTIME_RULES[37].Tuple[1].Number!.Value;
+        public static readonly long OwnerLeaseTtlMs = RUNTIME_RULES[37].Tuple[2].Number!.Value;
+        public static readonly long OwnerLeaseRenewTimeoutMs = RUNTIME_RULES[37].Tuple[3].Number!.Value;
+        public static readonly long OwnerLeaseFencingMarginMs = RUNTIME_RULES[37].Tuple[4].Number!.Value;
+        public static readonly long UnspecifiedCompleteMessageBound = RUNTIME_RULES[28].Tuple[1].Number!.Value;
+        public static readonly string FrameworkJsonContentType = RUNTIME_RULES[43].Tuple[1].Text!;
     }
 
     public static class BOUNDS

@@ -367,9 +367,15 @@ export function emitCs(ir) {
 
   const stream = messages.find((m) => m.stream);
   const relocation = stream ? emitCsRelocation(ir, stream, { access, csType, property, compareKeys, numericTypes }) : '';
-  const constants = (name, values) => `    public static class ${name}
+  const runtimeConstantMembers = ir.runtimeConstantRefs.map(({ name, row, index, type }) => {
+    const value = `RUNTIME_RULES[${row}].Tuple[${index}]`;
+    return type === 'string'
+      ? `        public static readonly string ${property(name)} = ${value}.Text!;`
+      : `        public static readonly long ${property(name)} = ${value}.Number!.Value;`;
+  });
+  const constants = (name, values, members = []) => `    public static class ${name}
     {
-${Object.entries(values).map(([key, value]) => `        public const ${constantType(value)} ${key} = ${literal(value)};`).join('\n')}
+${Object.entries(values).map(([key, value]) => `        public const ${constantType(value)} ${key} = ${literal(value)};`).concat(members).join('\n')}
     }`;
   const runtimeRows = ir.runtimeRules.map(({ name, tuple }) =>
     `        new(${quote(name)}, Array.AsReadOnly<RuntimeRuleValue>([${tuple.map((value) => `new(${literal(value)})`).join(', ')}])),`);
@@ -414,7 +420,7 @@ internal readonly record struct RuntimeRule(string Name, IReadOnlyList<RuntimeRu
 
 internal static class ServiceWireValidator
 {
-${constants('CONSTANTS', ir.constants)}
+${constants('CONSTANTS', ir.constants, runtimeConstantMembers)}
 
 ${constants('BOUNDS', ir.bounds)}
 

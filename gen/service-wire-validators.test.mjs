@@ -577,6 +577,50 @@ test('runtime rules export literal tuples, each with a normative owner in the IR
   assert.equal(Object.hasOwn(V.RUNTIME_RULES, 'failed-send-admission-retries-asynchronously-by-exact-retired-identity'), false);
 });
 
+const namedRuntimeConstants = [
+  ['actorBindingReplacementCloseDelayMs', 'callback-terminal-then-fixed-100ms-delay-then-framework-close', 2],
+  ['actorCreationTerminalRetentionMs', 'actor-create-terminal-operation-integrity', 3],
+  ['ownerLeaseRenewIntervalMs', 'owner-lease-timing-integrity', 1],
+  ['ownerLeaseTtlMs', 'owner-lease-timing-integrity', 2],
+  ['ownerLeaseRenewTimeoutMs', 'owner-lease-timing-integrity', 3],
+  ['ownerLeaseFencingMarginMs', 'owner-lease-timing-integrity', 4],
+  ['unspecifiedCompleteMessageBound', 'complete-message-bound-integrity', 1],
+  ['frameworkJsonContentType', 'framework-json-v1-integrity', 1],
+];
+
+test('ts validator exports named constants from runtime rule tuple elements', () => {
+  const source = fs.readFileSync(file, 'utf8');
+  for (const [name, rule, index] of namedRuntimeConstants) {
+    assert.ok(Object.hasOwn(V.CONSTANTS, name), `CONSTANTS.${name} is missing`);
+    assert.equal(V.CONSTANTS[name], V.RUNTIME_RULES[rule][index], name);
+    assert.ok(source.includes(`  ${name}: RUNTIME_RULES[${JSON.stringify(rule)}][${index}],`), name);
+  }
+});
+
+const snake = (name) => name.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
+for (const [lang, table, member, initializer] of [
+  ['cpp', /inline constexpr struct \{([^}]+)\} CONSTANTS/, snake,
+    (row, index, isText) => `std::get<${isText ? 'std::string_view' : 'std::int64_t'}>(RUNTIME_RULES[${row}].tuple[${index}])`],
+  ['cs', /public static class CONSTANTS\s*\{([^}]+)\}/, (name) => name[0].toUpperCase() + name.slice(1),
+    (row, index, isText) => `RUNTIME_RULES[${row}].Tuple[${index}].${isText ? 'Text!' : 'Number!.Value'}`],
+  ['java', /public static final class CONSTANTS \{\s*private CONSTANTS\(\) \{\}([^}]+)\}/, (name) => snake(name).toUpperCase(),
+    (row, index, isText) => `(${isText ? 'String' : 'long'}) RUNTIME_RULES.get(${row}).tuple().get(${index})`],
+]) {
+  test(`${lang} validator exports named constants from runtime rule tuple elements`, () => {
+    const [{ text }] = generate(lang).outputs;
+    const declarations = text.match(table)?.[1];
+    assert.ok(declarations, 'CONSTANTS is missing');
+    for (const [name, rule, index] of namedRuntimeConstants) {
+      const field = member(name);
+      const declaration = declarations.split('\n').find((line) => new RegExp(`\\b${field}\\b`).test(line));
+      assert.ok(declaration, `CONSTANTS.${field} is missing`);
+      const row = Object.keys(V.RUNTIME_RULES).indexOf(rule);
+      const isText = typeof V.RUNTIME_RULES[rule][index] === 'string';
+      assert.equal(declaration.split(' = ')[1], initializer(row, index, isText) + ';', field);
+    }
+  });
+}
+
 // Pinned to zlink spec 01-location-runtime.en.md §5 defaults table (renew interval 5 s, owner lease TTL 30 s,
 // renew timeout 3 s, fencing margin 5 s); the spec lives in the zlink repository, not here.
 test('owner lease timing tuple follows the normative Location Runtime defaults', () => {

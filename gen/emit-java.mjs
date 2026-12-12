@@ -343,16 +343,20 @@ export function emitJava(ir) {
   const relocation = stream && emitJavaRelocation(ir, stream, {
     notice, javaPackage, access, javaType, pascal, equality, comparison,
   });
-  const constants = (name, values) => `public static final class ${name} {
+  const upperSnake = (value) => value.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
+  const runtimeConstantMembers = ir.runtimeConstantRefs.map(({ name, row, index, type }) => {
+    const valueType = type === 'string' ? 'String' : 'long';
+    return `    public static final ${valueType} ${upperSnake(name)} = (${valueType}) RUNTIME_RULES.get(${row}).tuple().get(${index});`;
+  });
+  const constants = (name, values, members = []) => `public static final class ${name} {
     private ${name}() {}
 ${Object.entries(values).map(([key, value]) =>
-    `    public static final ${typeof value === 'string' ? 'String' : 'long'} ${key} = ${literal(value)};`).join('\n')}
+    `    public static final ${typeof value === 'string' ? 'String' : 'long'} ${key} = ${literal(value)};`).concat(members).join('\n')}
 }`;
   const runtimeRows = ir.runtimeRules.map(({ name, tuple }) =>
     `    new RuntimeRule(${quote(name)}, List.of(${tuple.map(literal).join(', ')}))`);
-  const transferMember = (value) => value.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
   const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
-    `    new CommandInfo(${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, CommandTransfer.${transferMember(transfer)})`);
+    `    new CommandInfo(${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, CommandTransfer.${upperSnake(transfer)})`);
   const contextParams = [...contextNames].map((name) => `, int ${name}`).join('');
   const defaultContexts = [...contextNames].map(() => ', NO_CONTEXT').join('');
   const body = `private ServiceWireValidator() {}
@@ -366,11 +370,11 @@ public record ValidatorContext(long frameCount, long payloadBytes, boolean hasMa
 }
 public static final int NO_CONTEXT = Integer.MIN_VALUE;
 
-${constants('CONSTANTS', ir.constants)}
+${constants('CONSTANTS', ir.constants, runtimeConstantMembers)}
 
 ${constants('BOUNDS', ir.bounds)}
 
-public enum CommandTransfer { ${commandTransfers.map(transferMember).join(', ')} }
+public enum CommandTransfer { ${commandTransfers.map(upperSnake).join(', ')} }
 public record CommandInfo(int id, String field, String message, String layer, String payloadFrame, CommandTransfer transfer) {}
 
 public static final List<CommandInfo> COMMANDS = List.of(
