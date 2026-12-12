@@ -395,6 +395,19 @@ final class ConformanceJava {
     }
 
     public static void main(String[] args) throws IOException {
+        JsonArray terminalCases;
+        try (var reader = Files.newBufferedReader(Path.of(args[1]))) {
+            terminalCases = JsonParser.parseReader(reader).getAsJsonArray();
+        }
+        for (var entry : terminalCases) {
+            var row = entry.getAsJsonObject();
+            caseId = row.get("id").getAsString();
+            var code = row.get("failure");
+            Integer failure = code.isJsonNull() ? null : code.getAsInt();
+            require(validTerminalFailure(row.get("terminal").getAsInt(), failure) == row.get("valid").getAsBoolean(),
+                "standalone terminal/failure predicate");
+        }
+        System.out.printf("%d standalone terminal/failure cases matched%n", terminalCases.size());
         List<Path> paths;
         try (var listing = Files.list(Path.of(args[0]))) {
             paths = listing.filter(path -> path.getFileName().toString().endsWith("-v2.json")).sorted().toList();

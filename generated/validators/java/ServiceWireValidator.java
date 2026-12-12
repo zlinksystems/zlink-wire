@@ -26,6 +26,7 @@ public final class ServiceWireValidator {
         public static final String frameworkMultipartContentType = "application/x-zlink-multipart";
         public static final long nodeActiveCapacityDefault = 10000L;
         public static final long nodePendingCapacityDefault = 128L;
+        public static final long descriptorPageBytes = 4194304L;
         public static final String joinRecoveryPacketName = "__zlink.actor.routed_join.recovery";
         public static final String joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public static final String joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
@@ -72,6 +73,7 @@ public final class ServiceWireValidator {
         public static final long weightMax = 10000L;
         public static final long uint32Max = 4294967295L;
         public static final long textVectorItemsMax = 1024L;
+        public static final long statefulCapabilityVectorItemsMax = 1024L;
     }
 
     public enum CommandTransfer { REQUEST, SEND, REPLY, OPERATION_KIND }
@@ -544,6 +546,19 @@ public final class ServiceWireValidator {
         return null;
     }
 
+    /** Pass null when the protobuf failure code is absent. */
+    public static boolean validTerminalFailure(int terminal, Integer failure) {
+        return switch (terminal) {
+            case 1, 102, 104, 109, 110, 111, 112, 113, 114 -> failure == null;
+            case 103 -> failure != null && (failure == 2 || failure == 7 || failure == 9 || failure == 10 || failure == 11 || failure == 12 || failure == 15);
+            case 106 -> failure != null && (failure == 3 || failure == 6 || failure == 14 || failure == 18 || failure == 20 || failure == 21 || failure == 36);
+            case 108 -> failure != null && (failure == 4 || failure == 5 || failure == 8 || failure == 22 || failure == 34 || failure == 35);
+            case 105 -> failure != null && (failure == 13 || failure == 17);
+            case 107 -> failure != null && (failure == 16 || failure == 19 || failure == 23);
+            default -> false;
+        };
+    }
+
     public static ValidationError validate(ServiceWireV1.ServiceRecord m) {
         return validate(m, ValidatorContext.EMPTY);
     }
@@ -925,15 +940,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
-        if (m.getTerminalResultValue() == 1 || m.getTerminalResultValue() == 102 || m.getTerminalResultValue() == 104 || m.getTerminalResultValue() == 109 || m.getTerminalResultValue() == 110 || m.getTerminalResultValue() == 111 || m.getTerminalResultValue() == 112 || m.getTerminalResultValue() == 113 || m.getTerminalResultValue() == 114) {
-            if (m.hasFailureCode()) return fail("terminal-failure-integrity", "failureCode");
-        } else if (!((m.getTerminalResultValue() == 103 && (m.getFailureCodeValue() == 2 || m.getFailureCodeValue() == 7 || m.getFailureCodeValue() == 9 || m.getFailureCodeValue() == 10 || m.getFailureCodeValue() == 11 || m.getFailureCodeValue() == 12 || m.getFailureCodeValue() == 15))
-                     || (m.getTerminalResultValue() == 106 && (m.getFailureCodeValue() == 3 || m.getFailureCodeValue() == 6 || m.getFailureCodeValue() == 14 || m.getFailureCodeValue() == 18 || m.getFailureCodeValue() == 20 || m.getFailureCodeValue() == 21 || m.getFailureCodeValue() == 36))
-                     || (m.getTerminalResultValue() == 108 && (m.getFailureCodeValue() == 4 || m.getFailureCodeValue() == 5 || m.getFailureCodeValue() == 8 || m.getFailureCodeValue() == 22 || m.getFailureCodeValue() == 34 || m.getFailureCodeValue() == 35))
-                     || (m.getTerminalResultValue() == 105 && (m.getFailureCodeValue() == 13 || m.getFailureCodeValue() == 17))
-                     || (m.getTerminalResultValue() == 107 && (m.getFailureCodeValue() == 16 || m.getFailureCodeValue() == 19 || m.getFailureCodeValue() == 23)))) {
-            return fail("terminal-failure-integrity", "failureCode");
-        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         if (((m.hasTail() && m.getTail().hasCase5() && m.getTail().getCase5().getCreateResultValue() == 2L) || (m.hasTail() && m.getTail().hasCase7() && m.getTail().getCase7().hasCreation() && m.getTail().getCase7().getCreation().hasCase1())) && !(!(m.hasPayloadDescriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
         ValidationError frameError = payloadFrameError(c, FramePolicy.OPTIONAL, (m.hasPayloadDescriptor()), "payloadDescriptor");
@@ -1284,15 +1291,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
-        if (m.getTerminalResultValue() == 1 || m.getTerminalResultValue() == 102 || m.getTerminalResultValue() == 104 || m.getTerminalResultValue() == 109 || m.getTerminalResultValue() == 110 || m.getTerminalResultValue() == 111 || m.getTerminalResultValue() == 112 || m.getTerminalResultValue() == 113 || m.getTerminalResultValue() == 114) {
-            if (m.hasFailureCode()) return fail("terminal-failure-integrity", "failureCode");
-        } else if (!((m.getTerminalResultValue() == 103 && (m.getFailureCodeValue() == 2 || m.getFailureCodeValue() == 7 || m.getFailureCodeValue() == 9 || m.getFailureCodeValue() == 10 || m.getFailureCodeValue() == 11 || m.getFailureCodeValue() == 12 || m.getFailureCodeValue() == 15))
-                     || (m.getTerminalResultValue() == 106 && (m.getFailureCodeValue() == 3 || m.getFailureCodeValue() == 6 || m.getFailureCodeValue() == 14 || m.getFailureCodeValue() == 18 || m.getFailureCodeValue() == 20 || m.getFailureCodeValue() == 21 || m.getFailureCodeValue() == 36))
-                     || (m.getTerminalResultValue() == 108 && (m.getFailureCodeValue() == 4 || m.getFailureCodeValue() == 5 || m.getFailureCodeValue() == 8 || m.getFailureCodeValue() == 22 || m.getFailureCodeValue() == 34 || m.getFailureCodeValue() == 35))
-                     || (m.getTerminalResultValue() == 105 && (m.getFailureCodeValue() == 13 || m.getFailureCodeValue() == 17))
-                     || (m.getTerminalResultValue() == 107 && (m.getFailureCodeValue() == 16 || m.getFailureCodeValue() == 19 || m.getFailureCodeValue() == 23)))) {
-            return fail("terminal-failure-integrity", "failureCode");
-        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         if ((m.hasContext() && m.getContext().hasCase1()) && !(!((m.getTerminalResultValue() == 1L)))) return fail("cold-activation-failure-only", "terminalResult");
         ValidationError frameError = payloadFrameError(c, FramePolicy.OPTIONAL, (m.hasPayloadDescriptor()), "payloadDescriptor");
@@ -2085,15 +2084,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
-        if (m.getTerminalResultValue() == 1 || m.getTerminalResultValue() == 102 || m.getTerminalResultValue() == 104 || m.getTerminalResultValue() == 109 || m.getTerminalResultValue() == 110 || m.getTerminalResultValue() == 111 || m.getTerminalResultValue() == 112 || m.getTerminalResultValue() == 113 || m.getTerminalResultValue() == 114) {
-            if (m.hasFailureCode()) return fail("terminal-failure-integrity", "failureCode");
-        } else if (!((m.getTerminalResultValue() == 103 && (m.getFailureCodeValue() == 2 || m.getFailureCodeValue() == 7 || m.getFailureCodeValue() == 9 || m.getFailureCodeValue() == 10 || m.getFailureCodeValue() == 11 || m.getFailureCodeValue() == 12 || m.getFailureCodeValue() == 15))
-                     || (m.getTerminalResultValue() == 106 && (m.getFailureCodeValue() == 3 || m.getFailureCodeValue() == 6 || m.getFailureCodeValue() == 14 || m.getFailureCodeValue() == 18 || m.getFailureCodeValue() == 20 || m.getFailureCodeValue() == 21 || m.getFailureCodeValue() == 36))
-                     || (m.getTerminalResultValue() == 108 && (m.getFailureCodeValue() == 4 || m.getFailureCodeValue() == 5 || m.getFailureCodeValue() == 8 || m.getFailureCodeValue() == 22 || m.getFailureCodeValue() == 34 || m.getFailureCodeValue() == 35))
-                     || (m.getTerminalResultValue() == 105 && (m.getFailureCodeValue() == 13 || m.getFailureCodeValue() == 17))
-                     || (m.getTerminalResultValue() == 107 && (m.getFailureCodeValue() == 16 || m.getFailureCodeValue() == 19 || m.getFailureCodeValue() == 23)))) {
-            return fail("terminal-failure-integrity", "failureCode");
-        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         if (m.hasPayloadDescriptor() != m.hasPayload()) return fail("payload-descriptor-inline", "payload");
         if ((m.getTerminalResultValue() == 1) && (!m.hasCreation())) return fail("creation-terminal-shape", "");
@@ -2685,7 +2676,7 @@ public final class ServiceWireValidator {
             String item = m.getItems(i);
             if (invalidTextLength(item, 1L, BOUNDS.shortTextBytes) || item.indexOf(0) >= 0) return at(fail("text8-items", ""), "items", i);
         }
-        if (m.getItemsCount() > 1024) return fail("sorted-text8-vector-count", "items");
+        if (m.getItemsCount() > BOUNDS.textVectorItemsMax) return fail("sorted-text8-vector-count", "items");
         for (int i = 1; i < m.getItemsCount(); ++i) {
             String current = m.getItems(i);
             String previous = m.getItems(i - 1);
@@ -2723,7 +2714,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getItems(i), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "items", i);
         }
-        if (m.getItemsCount() > 1024) return fail("stateful-capability-vector-count", "items");
+        if (m.getItemsCount() > BOUNDS.statefulCapabilityVectorItemsMax) return fail("stateful-capability-vector-count", "items");
         for (int i = 1; i < m.getItemsCount(); ++i) {
             ServiceWireV1.StatefulCapabilityEntry current = m.getItems(i);
             ServiceWireV1.StatefulCapabilityEntry previous = m.getItems(i - 1);
@@ -3337,15 +3328,7 @@ public final class ServiceWireValidator {
         }
         if (m.getTerminalResultValue() != 1 && m.getTerminalResultValue() != 102 && m.getTerminalResultValue() != 103 && m.getTerminalResultValue() != 104 && m.getTerminalResultValue() != 105 && m.getTerminalResultValue() != 106 && m.getTerminalResultValue() != 107 && m.getTerminalResultValue() != 108 && m.getTerminalResultValue() != 109 && m.getTerminalResultValue() != 110 && m.getTerminalResultValue() != 111 && m.getTerminalResultValue() != 112 && m.getTerminalResultValue() != 113 && m.getTerminalResultValue() != 114) return fail("request-terminal-result", "terminalResult");
         if (m.hasFailureCode() && (m.getFailureCodeValue() != 2 && m.getFailureCodeValue() != 3 && m.getFailureCodeValue() != 4 && m.getFailureCodeValue() != 5 && m.getFailureCodeValue() != 6 && m.getFailureCodeValue() != 7 && m.getFailureCodeValue() != 8 && m.getFailureCodeValue() != 9 && m.getFailureCodeValue() != 10 && m.getFailureCodeValue() != 11 && m.getFailureCodeValue() != 12 && m.getFailureCodeValue() != 13 && m.getFailureCodeValue() != 14 && m.getFailureCodeValue() != 15 && m.getFailureCodeValue() != 16 && m.getFailureCodeValue() != 17 && m.getFailureCodeValue() != 18 && m.getFailureCodeValue() != 19 && m.getFailureCodeValue() != 20 && m.getFailureCodeValue() != 21 && m.getFailureCodeValue() != 22 && m.getFailureCodeValue() != 23 && m.getFailureCodeValue() != 34 && m.getFailureCodeValue() != 35 && m.getFailureCodeValue() != 36)) return fail("framework-error-code", "failureCode");
-        if (m.getTerminalResultValue() == 1 || m.getTerminalResultValue() == 102 || m.getTerminalResultValue() == 104 || m.getTerminalResultValue() == 109 || m.getTerminalResultValue() == 110 || m.getTerminalResultValue() == 111 || m.getTerminalResultValue() == 112 || m.getTerminalResultValue() == 113 || m.getTerminalResultValue() == 114) {
-            if (m.hasFailureCode()) return fail("terminal-failure-integrity", "failureCode");
-        } else if (!((m.getTerminalResultValue() == 103 && (m.getFailureCodeValue() == 2 || m.getFailureCodeValue() == 7 || m.getFailureCodeValue() == 9 || m.getFailureCodeValue() == 10 || m.getFailureCodeValue() == 11 || m.getFailureCodeValue() == 12 || m.getFailureCodeValue() == 15))
-                     || (m.getTerminalResultValue() == 106 && (m.getFailureCodeValue() == 3 || m.getFailureCodeValue() == 6 || m.getFailureCodeValue() == 14 || m.getFailureCodeValue() == 18 || m.getFailureCodeValue() == 20 || m.getFailureCodeValue() == 21 || m.getFailureCodeValue() == 36))
-                     || (m.getTerminalResultValue() == 108 && (m.getFailureCodeValue() == 4 || m.getFailureCodeValue() == 5 || m.getFailureCodeValue() == 8 || m.getFailureCodeValue() == 22 || m.getFailureCodeValue() == 34 || m.getFailureCodeValue() == 35))
-                     || (m.getTerminalResultValue() == 105 && (m.getFailureCodeValue() == 13 || m.getFailureCodeValue() == 17))
-                     || (m.getTerminalResultValue() == 107 && (m.getFailureCodeValue() == 16 || m.getFailureCodeValue() == 19 || m.getFailureCodeValue() == 23)))) {
-            return fail("terminal-failure-integrity", "failureCode");
-        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         return null;
     }
 
@@ -3908,15 +3891,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
-        if (m.getTerminalResultValue() == 1 || m.getTerminalResultValue() == 102 || m.getTerminalResultValue() == 104 || m.getTerminalResultValue() == 109 || m.getTerminalResultValue() == 110 || m.getTerminalResultValue() == 111 || m.getTerminalResultValue() == 112 || m.getTerminalResultValue() == 113 || m.getTerminalResultValue() == 114) {
-            if (m.hasFailureCode()) return fail("terminal-failure-integrity", "failureCode");
-        } else if (!((m.getTerminalResultValue() == 103 && (m.getFailureCodeValue() == 2 || m.getFailureCodeValue() == 7 || m.getFailureCodeValue() == 9 || m.getFailureCodeValue() == 10 || m.getFailureCodeValue() == 11 || m.getFailureCodeValue() == 12 || m.getFailureCodeValue() == 15))
-                     || (m.getTerminalResultValue() == 106 && (m.getFailureCodeValue() == 3 || m.getFailureCodeValue() == 6 || m.getFailureCodeValue() == 14 || m.getFailureCodeValue() == 18 || m.getFailureCodeValue() == 20 || m.getFailureCodeValue() == 21 || m.getFailureCodeValue() == 36))
-                     || (m.getTerminalResultValue() == 108 && (m.getFailureCodeValue() == 4 || m.getFailureCodeValue() == 5 || m.getFailureCodeValue() == 8 || m.getFailureCodeValue() == 22 || m.getFailureCodeValue() == 34 || m.getFailureCodeValue() == 35))
-                     || (m.getTerminalResultValue() == 105 && (m.getFailureCodeValue() == 13 || m.getFailureCodeValue() == 17))
-                     || (m.getTerminalResultValue() == 107 && (m.getFailureCodeValue() == 16 || m.getFailureCodeValue() == 19 || m.getFailureCodeValue() == 23)))) {
-            return fail("terminal-failure-integrity", "failureCode");
-        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         return null;
     }
@@ -4363,7 +4338,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getItems(i), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "items", i);
         }
-        if (m.getItemsCount() > 4096) return fail("relocation-chunk-vector-v1-count", "items");
+        if (m.getItemsCount() > BOUNDS.relocationChunkCount) return fail("relocation-chunk-vector-v1-count", "items");
         for (int i = 1; i < m.getItemsCount(); ++i) {
             ServiceWireV1.RelocationChunkEntryV1 current = m.getItems(i);
             ServiceWireV1.RelocationChunkEntryV1 previous = m.getItems(i - 1);

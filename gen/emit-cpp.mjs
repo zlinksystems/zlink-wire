@@ -178,15 +178,9 @@ export function emitCpp(ir) {
       check(`${access(m, record).present} && ${get(length)} > 0 && !(${withDescriptor})`, rule, fieldPath(length));
     }
     if (m.terminal) {
-      const { result, failure: code, payload, success, noCode, pairedResults, ruleName } = m.terminal;
-      const codeAbsent = noCode.map((n) => `${get(result)} == ${n}`).join(' || ');
-      const pairs = [...pairedResults].map(([terminal, codes]) =>
-        `(${get(result)} == ${terminal} && (${codes.map((n) => `${get(code)} == ${n}`).join(' || ')}))`);
-      w(`if (${codeAbsent}) {`);
-      w(`    if (${present(code)}) return ${failure(ruleName, fieldPath(code))};`);
-      w(`} else if (!(${pairs.join('\n                 || ')})) {`);
-      w(`    return ${failure(ruleName, fieldPath(code))};`);
-      w('}');
+      const { result, failure: code, payload, success, ruleName } = m.terminal;
+      check(`!valid_terminal_failure(${get(result)}, ${present(code)} ? std::optional<int>{${get(code)}} : std::nullopt)`,
+        ruleName, fieldPath(code));
       if (payload) check(`${get(result)} != ${success} && ${present(payload)}`, ruleName, fieldPath(payload));
     }
     for (const { rule, when, must, field } of m.checks) {
@@ -217,7 +211,12 @@ export function emitCpp(ir) {
 
     for (const f of m.fields) {
       const path = fieldPath(f.name), a = get(f.name);
-      if (f.maxItems !== null) check(`m.${f.name}_size() > ${f.maxItems}`, f.ruleNames.maxItems, path);
+      if (f.maxItems !== null) {
+        // Protobuf repeated sizes are nonnegative signed ints.
+        const size = f.maxItems.$bound ? `static_cast<std::uint64_t>(m.${f.name}_size())` : `m.${f.name}_size()`;
+        const max = f.maxItems.$bound ? `BOUNDS.${f.maxItems.$bound}` : f.maxItems;
+        check(`${size} > ${max}`, f.ruleNames.maxItems, path);
+      }
       if (f.metadataTotal) {
         const { key, value, tagSize, max } = f.metadataTotal;
         check(`${a}.empty()`, f.ruleNames.metadataTotal, path);
@@ -318,6 +317,7 @@ ${Object.values(values).map((value) => `    ${literal(value)},`).join('\n')}
   const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
     `    {${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, command_transfer::${snake(transfer)}},`);
 
+  const terminalSignature = 'bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept';
   const header = `${notice}
 #pragma once
 
@@ -393,6 +393,10 @@ ${runtimeRows.join('\n')}
 
 ${structs('CONSTANTS', ir.constants, runtimeConstantMembers)}
 
+${ir.terminalFailure ? `// Pass std::nullopt when the protobuf failure code is absent.
+${terminalSignature};
+` : ''}
+
 ${messages.map((m) => `[[nodiscard]] ValidationResult validate(const ${cppType(m.name)}& message, const ValidatorContext& context = {});`).join('\n')}
 
 struct DurableFormat {
@@ -417,6 +421,17 @@ using ByteView = std::span<const std::byte>;
     DurableFormat format, ByteView body, std::span<std::byte> output);
 ${relocation.header}
 } // namespace ${namespace}
+`;
+  const terminalFailure = ir.terminalFailure && `${terminalSignature} {
+    switch (terminal) {
+${ir.terminalFailure.noCode.map((n) => `    case ${n}:`).join('\n')}
+        return !failure.has_value();
+${[...ir.terminalFailure.pairedResults].map(([terminal, codes]) =>
+    `    case ${terminal}:\n        return ${codes.map((code) => `failure == ${code}`).join(' || ')};`).join('\n')}
+    default:
+        return false;
+    }
+}
 `;
   const source = `${notice}
 #include "service_wire_validator.generated.hpp"
@@ -544,6 +559,7 @@ void FieldPath::prepend(std::string_view field, int index) {
 ${messages.filter((m) => m.hasEnclosingContext).map((m) =>
   `static ValidationResult validate(const ${cppType(m.name)}&, const ValidatorContext&, const ValidatorContext&);`).join('\n')}
 
+${terminalFailure ?? ''}
 ${messages.map(emitMessage).join('\n\n')}
 
 std::uint32_t crc32c(ByteView bytes) noexcept { return update_crc32c(0xffffffffU, bytes) ^ 0xffffffffU; }

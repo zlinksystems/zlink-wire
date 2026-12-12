@@ -476,7 +476,17 @@ internal static partial class Conformance
     {
         try
         {
-            var directory = args.Single();
+            var directory = args[0];
+            using var terminalCases = JsonDocument.Parse(File.ReadAllText(args[1]));
+            foreach (var row in terminalCases.RootElement.EnumerateArray())
+            {
+                _caseId = Text(row, "id")!;
+                var code = row.GetProperty("failure");
+                int? failure = code.ValueKind == JsonValueKind.Null ? null : code.GetInt32();
+                Require(ValidTerminalFailure(row.GetProperty("terminal").GetInt32(), failure) == row.GetProperty("valid").GetBoolean(),
+                    "standalone terminal/failure predicate");
+            }
+            Console.WriteLine($"{terminalCases.RootElement.GetArrayLength()} standalone terminal/failure cases matched");
             var paths = Directory.GetFiles(directory, "*-v2.json");
             Array.Sort(paths, StringComparer.Ordinal);
             foreach (var path in paths) CheckFile(path);

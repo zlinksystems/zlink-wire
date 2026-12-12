@@ -203,15 +203,8 @@ export function emitJava(ir) {
       check(`${access(m, record).present} && ${get(length)} != 0 && !(${withDescriptor})`, rule, fieldPath(length));
     }
     if (m.terminal) {
-      const { result, failure: code, payload, success, noCode, pairedResults, ruleName } = m.terminal;
-      const codeAbsent = noCode.map((n) => `${get(result)} == ${n}`).join(' || ');
-      const pairs = [...pairedResults].map(([terminal, codes]) =>
-        `(${get(result)} == ${terminal} && (${codes.map((n) => `${get(code)} == ${n}`).join(' || ')}))`);
-      w(`if (${codeAbsent}) {`);
-      w(`    if (${present(code)}) return ${failure(ruleName, fieldPath(code))};`);
-      w(`} else if (!(${pairs.join('\n                 || ')})) {`);
-      w(`    return ${failure(ruleName, fieldPath(code))};`);
-      w('}');
+      const { result, failure: code, payload, success, ruleName } = m.terminal;
+      check(`!validTerminalFailure(${get(result)}, ${present(code)} ? ${get(code)} : null)`, ruleName, fieldPath(code));
       if (payload) check(`${get(result)} != ${success} && ${present(payload)}`, ruleName, fieldPath(payload));
     }
     for (const { rule, when, must, field } of m.checks) {
@@ -243,7 +236,10 @@ export function emitJava(ir) {
 
     for (const f of m.fields) {
       const path = fieldPath(f.name), a = get(f.name);
-      if (f.maxItems !== null) check(`${count('m', f.name)} > ${f.maxItems}`, f.ruleNames.maxItems, path);
+      if (f.maxItems !== null) {
+        const max = f.maxItems.$bound ? `BOUNDS.${f.maxItems.$bound}` : f.maxItems;
+        check(`${count('m', f.name)} > ${max}`, f.ruleNames.maxItems, path);
+      }
       if (f.metadataTotal) {
         const { key, value, tagSize, max } = f.metadataTotal;
         check(`${count('m', f.name)} == 0`, f.ruleNames.metadataTotal, path);
@@ -466,6 +462,16 @@ private static ValidationError payloadFrameError(ValidatorContext c, FramePolicy
     return null;
 }
 
+${ir.terminalFailure ? `/** Pass null when the protobuf failure code is absent. */
+public static boolean validTerminalFailure(int terminal, Integer failure) {
+    return switch (terminal) {
+        case ${ir.terminalFailure.noCode.join(', ')} -> failure == null;
+${[...ir.terminalFailure.pairedResults].map(([terminal, codes]) =>
+    `        case ${terminal} -> failure != null && (${codes.map((code) => `failure == ${code}`).join(' || ')});`).join('\n')}
+        default -> false;
+    };
+}
+` : ''}
 ${messages.map(emitMessage).join('\n\n')}
 
 public record DurableFormat(String name, String rule, int magic, int formatVersion, int flags, long maxEnvelopeBytes) {}

@@ -441,7 +441,16 @@ void check_file(const fs::path& path, Counts& counts) {
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 2) throw std::runtime_error("expected path to golden directory");
+        if (argc != 3) throw std::runtime_error("expected golden directory and terminal/failure fixture paths");
+        const auto terminal_cases = Json::parse(std::ifstream(argv[2]));
+        for (const auto& row : terminal_cases) {
+            case_id = row.at("id").get<std::string>();
+            const auto& code = row.at("failure");
+            const auto failure = code.is_null() ? std::nullopt : std::optional<int>{code.get<int>()};
+            require(wire::valid_terminal_failure(row.at("terminal").get<int>(), failure) == row.at("valid").get<bool>(),
+                    "standalone terminal/failure predicate");
+        }
+        std::cout << terminal_cases.size() << " standalone terminal/failure cases matched\n";
         Counts counts;
         std::vector<fs::path> paths;
         for (const auto& entry : fs::directory_iterator(argv[1])) {

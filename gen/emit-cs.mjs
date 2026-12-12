@@ -235,17 +235,8 @@ export function emitCs(ir) {
             return ${failure(rule, fieldPath(length))};`);
     }
     if (m.terminal) {
-      const { result, failure: code, payload, success, noCode, pairedResults, ruleName } = m.terminal;
-      const pairs = [...pairedResults].map(([terminal, codes]) =>
-        `(${num(result)} == ${terminal} && (${num(code)} is ${codes.join(' or ')}))`);
-      w(`if (${num(result)} is ${noCode.join(' or ')})`);
-      w('{');
-      w(`    if (${present(code)}) return ${failure(ruleName, fieldPath(code))};`);
-      w('}');
-      w(`else if (!(${pairs.join('\n                   || ')}))`);
-      w('{');
-      w(`    return ${failure(ruleName, fieldPath(code))};`);
-      w('}');
+      const { result, failure: code, payload, success, ruleName } = m.terminal;
+      check(`!ValidTerminalFailure(${num(result)}, ${present(code)} ? ${num(code)} : null)`, ruleName, fieldPath(code));
       if (payload) check(`${num(result)} != ${success} && ${present(payload)}`, ruleName, fieldPath(payload));
     }
     for (const { rule, when, must, field } of m.checks) {
@@ -275,7 +266,10 @@ export function emitCs(ir) {
 
     for (const f of m.fields) {
       const path = fieldPath(f.name), a = get(f.name);
-      if (f.maxItems !== null) check(`${a}.Count > ${f.maxItems}`, f.ruleNames.maxItems, path);
+      if (f.maxItems !== null) {
+        const max = f.maxItems.$bound ? `BOUNDS.${f.maxItems.$bound}` : f.maxItems;
+        check(`${a}.Count > ${max}`, f.ruleNames.maxItems, path);
+      }
       if (f.metadataTotal) {
         const { key, value, tagSize, max } = f.metadataTotal;
         const item = ir.messages.get(f.typeMessage);
@@ -565,6 +559,15 @@ ${ir.sizedMessages.map(emitSize).join('\n\n')}
         return null;
     }
 
+${ir.terminalFailure ? `    // Pass null when the protobuf failure code is absent.
+    public static bool ValidTerminalFailure(int terminal, int? failure) => terminal switch
+    {
+        ${ir.terminalFailure.noCode.join(' or ')} => failure is null,
+${[...ir.terminalFailure.pairedResults].map(([terminal, codes]) =>
+    `        ${terminal} => failure is ${codes.join(' or ')},`).join('\n')}
+        _ => false,
+    };
+` : ''}
 ${messages.map(emitMessage).join('\n\n')}
 ${relocation}
 }

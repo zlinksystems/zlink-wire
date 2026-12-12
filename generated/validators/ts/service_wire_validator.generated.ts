@@ -47,6 +47,7 @@ export const BOUNDS = {
   weightMax: 10000,
   uint32Max: 4294967295,
   textVectorItemsMax: 1024,
+  statefulCapabilityVectorItemsMax: 1024,
 } as const;
 export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replacement-binding-installed-before-send":[51,"boundSessionReplaced"],"one-way-does-not-delay-bind-terminal":[51,"boundSessionReplaced"],"transport-source-matches-actor-authority-target":[51,"boundSessionReplaced"],"receiver-applies-only-to-exact-retired-binding":[51,"boundSessionReplaced"],"same-current-physical-session-is-idempotent-and-does-not-self-notify":[51,"boundSessionReplaced"],"receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch":[51,"boundSessionReplaced"],"callback-terminal-then-fixed-100ms-delay-then-framework-close":[51,"boundSessionReplaced",100],"delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation":[51,"boundSessionReplaced"],"timer-revalidates-exact-retired-session-before-close":[51,"boundSessionReplaced"],"replacement-notification-one-way-submit":[51,"boundSessionReplaced"],"physical-close-cleans-other-bindings-without-removing-replacement":[51,"boundSessionReplaced"],"callback-notification-or-close-failure-does-not-rollback-replacement":[51,"boundSessionReplaced"],"reply-only-to-matching-relocationPrepare":[53,"relocationFailed"],"target-cleans-partial-chunks-and-prepared-resources-before-send":[53,"relocationFailed"],"source-restores-captured-payload-and-finishes-operation-failure":[53,"relocationFailed"],"authority-operation-state-integrity":["InstanceActivationRecoveryV2"],"spot-authority-aggregate-integrity":["ServiceRecord"],"relocation-saved-work-integrity":["SavedWorkEntry"],"location-relocation-storage-integrity":["ServiceRecord"],"reply-relay-context-integrity":[33,"replyRelay","terminalReceived","alreadyTerminal"],"instance-placement-authority-fence":[39,"instanceSpot"],"actor-route-authority-fence":["ActorRouteFence"],"instance-operation-timeout-ownership":[39,"instanceSpot"],"user-spot-terminal-operation-integrity":[47,"userSpotCreate"],"actor-create-terminal-operation-integrity":[49,"actorCreate",1048576,300000],"relocation-authority-phase-boundaries":["ServiceRecord","preparing","captured","prepared","committed","completed","aborted"],"complete-message-bound-integrity":["ServiceRecord",0,4294967295],"route-mesh-message-size-integrity":["RouteMeshAdmission","routeMesh"],"relocation-handoff-integrity":[40,"relocationPrepare"],"relocation-target-attempt-integrity":[30,"relocationReady"],"relocation-coordinator-authorization-integrity":[40,"relocationPrepare"],"bound-session-relocation-barrier-integrity":[42,"sessionRelocationSeal"],"transport-admission-integrity":["ServiceAdmission","framework-service-v15"],"frozen-record-integrity":["FrozenRecord"],"durable-operation-identity-integrity":["OperationId"],"owner-lease-timing-integrity":["ServiceRecord",5000,30000,3000,5000],"local-creation-publication-integrity":["ServiceRecord"],"contract-amendment-limit-integrity":["ServiceRecord"],"actor-retire-membership-integrity":[29,"actorLeft"],"stateful-capability-integrity":["StatefulCapabilityVector"],"relocation-application-state-integrity":["RelocationParticipantApplicationState"],"framework-json-v1-integrity":["ServiceRecord","application/json"],"service-admission-update-integrity":[4,"update","weight"]} as const;
 export const CONSTANTS = {
@@ -56,6 +57,7 @@ export const CONSTANTS = {
   frameworkMultipartContentType: "application/x-zlink-multipart",
   nodeActiveCapacityDefault: 10000,
   nodePendingCapacityDefault: 128,
+  descriptorPageBytes: 4194304,
   joinRecoveryPacketName: "__zlink.actor.routed_join.recovery",
   joinRecoveryContentType: "application/x-zlink-actor-routed-join-recovery-v2",
   joinRelocationRecreateContentType: "application/vnd.zlink.actor-relocation.recreate",
@@ -167,7 +169,15 @@ const E_MeshOperationKind = new Set<number>([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
 const E_TimerOverrunPolicyKind = new Set<number>([2, 3, 4]);
 
 // -- message validators -------------------------------------------------------------------------
-const TERMINAL_RESULTS = {"2":103,"3":106,"4":108,"5":108,"6":106,"7":103,"8":108,"9":103,"10":103,"11":103,"12":103,"13":105,"14":106,"15":103,"16":107,"17":105,"18":106,"19":107,"20":106,"21":106,"22":108,"23":107,"34":108,"35":108,"36":106} as const;
+const TERMINAL_RESULTS: Readonly<Partial<Record<number, number>>> = {"2":103,"3":106,"4":108,"5":108,"6":106,"7":103,"8":108,"9":103,"10":103,"11":103,"12":103,"13":105,"14":106,"15":103,"16":107,"17":105,"18":106,"19":107,"20":106,"21":106,"22":108,"23":107,"34":108,"35":108,"36":106};
+
+// An absent failure code is represented by null or undefined.
+export function validTerminalFailure(terminal: number, failure: number | null | undefined): boolean {
+  if (failure == null) return terminal === 1 || terminal === 102 || terminal === 104 || terminal === 109 || terminal === 110 || terminal === 111 || terminal === 112 || terminal === 113 || terminal === 114;
+  const expected = TERMINAL_RESULTS[failure];
+  return expected !== undefined && expected === terminal;
+}
+
 function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.hello != null) { const e = v_Hello(m.hello, c); if (e !== null) return at(e, "hello"); }
   if (m.admit != null) { const e = v_Admit(m.admit, c); if (e !== null) return at(e, "admit"); }
@@ -309,9 +319,7 @@ function v_Reply(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.tail == null) return fail('required', "tail");
   if (m.tail != null) { const e = v_RequestSpecificTail(m.tail, c, { originalOperationKind: c.contexts?.originalOperationKind, terminalResult: m.terminalResult }); if (e !== null) return at(e, "tail"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
-  if (m.terminalResult === 1 || m.terminalResult === 102 || m.terminalResult === 104 || m.terminalResult === 109 || m.terminalResult === 110 || m.terminalResult === 111 || m.terminalResult === 112 || m.terminalResult === 113 || m.terminalResult === 114) {
-    if (m.failureCode != null) return fail("terminal-failure-integrity", "failureCode");
-  } else if ((TERMINAL_RESULTS as Record<number, number>)[m.failureCode ?? 0] !== m.terminalResult) return fail("terminal-failure-integrity", "failureCode");
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   if ((m.tail?.case_5?.createResult === 2 || m.tail?.case_7?.creation?.case_1 != null) && !(m.payloadDescriptor == null)) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
   { const e = payloadFrameError(c, "optional", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
@@ -522,9 +530,7 @@ function v_ReplyRelay(m: Msg, c: ValidatorContext): ValidationError | null {
   if (!E_RequestTerminalResult.has(m.terminalResult ?? 0)) return fail("request-terminal-result", "terminalResult");
   if (m.failureCode != null && !E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
-  if (m.terminalResult === 1 || m.terminalResult === 102 || m.terminalResult === 104 || m.terminalResult === 109 || m.terminalResult === 110 || m.terminalResult === 111 || m.terminalResult === 112 || m.terminalResult === 113 || m.terminalResult === 114) {
-    if (m.failureCode != null) return fail("terminal-failure-integrity", "failureCode");
-  } else if ((TERMINAL_RESULTS as Record<number, number>)[m.failureCode ?? 0] !== m.terminalResult) return fail("terminal-failure-integrity", "failureCode");
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   if (m.context?.case_1 != null && !(!(m.terminalResult === 1))) return fail("cold-activation-failure-only", "terminalResult");
   { const e = payloadFrameError(c, "optional", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
@@ -1110,9 +1116,7 @@ function v_CreationOperationTerminalV2(m: Msg, c: ValidatorContext): ValidationE
   if (m.failureCode != null && !E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
   if (m.creation != null) { const e = v_ActorCreateTerminal(m.creation, c); if (e !== null) return at(e, "creation"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
-  if (m.terminalResult === 1 || m.terminalResult === 102 || m.terminalResult === 104 || m.terminalResult === 109 || m.terminalResult === 110 || m.terminalResult === 111 || m.terminalResult === 112 || m.terminalResult === 113 || m.terminalResult === 114) {
-    if (m.failureCode != null) return fail("terminal-failure-integrity", "failureCode");
-  } else if ((TERMINAL_RESULTS as Record<number, number>)[m.failureCode ?? 0] !== m.terminalResult) return fail("terminal-failure-integrity", "failureCode");
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   if ((m.payloadDescriptor != null) !== (m.payload != null)) return fail('payload-descriptor-inline', "payload");
   if ((m.terminalResult ?? 0) === 1 && (m.creation == null)) return fail("creation-terminal-shape", '');
@@ -1655,7 +1659,7 @@ function v_SortedText8Vector(m: Msg, c: ValidatorContext): ValidationError | nul
       if (s.indexOf('\u0000') !== -1) return fail("text8-items", "items" + '[' + i + ']');
     }
   }
-  if ((m.items?.length ?? 0) > 1024) return fail("sorted-text8-vector-count", "items");
+  if ((m.items?.length ?? 0) > BOUNDS.textVectorItemsMax) return fail("sorted-text8-vector-count", "items");
   if (m.items != null) for (let i = 1; i < m.items.length; i++) {
     const previous = m.items[i - 1], current = m.items[i];
     if ((cmpAny(previous, current, c)) >= 0) return fail("sorted-text8-vector-items-order", "items" + '[' + i + ']');
@@ -1678,7 +1682,7 @@ function v_StatefulCapabilityEntry(m: Msg, c: ValidatorContext): ValidationError
 
 function v_StatefulCapabilityVector(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.items != null) for (let i = 0; i < m.items.length; i++) { const e = v_StatefulCapabilityEntry(m.items[i], c); if (e !== null) return at(e, "items" + '[' + i + ']'); }
-  if ((m.items?.length ?? 0) > 1024) return fail("stateful-capability-vector-count", "items");
+  if ((m.items?.length ?? 0) > BOUNDS.statefulCapabilityVectorItemsMax) return fail("stateful-capability-vector-count", "items");
   if (m.items != null) for (let i = 1; i < m.items.length; i++) {
     const previous = m.items[i - 1], current = m.items[i];
     if ((cmpAny(previous.objectKind, current.objectKind, c) || cmpAny(previous.type, current.type, c)) >= 0) return fail("stateful-capability-vector-items-order", "items" + '[' + i + ']');
@@ -2042,9 +2046,7 @@ function v_RelocationControlData(m: Msg, c: ValidatorContext): ValidationError |
   if (m.object != null) { const e = v_RelocationObjectIdentity(m.object, c); if (e !== null) return at(e, "object"); }
   if (!E_RequestTerminalResult.has(m.terminalResult ?? 0)) return fail("request-terminal-result", "terminalResult");
   if (m.failureCode != null && !E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
-  if (m.terminalResult === 1 || m.terminalResult === 102 || m.terminalResult === 104 || m.terminalResult === 109 || m.terminalResult === 110 || m.terminalResult === 111 || m.terminalResult === 112 || m.terminalResult === 113 || m.terminalResult === 114) {
-    if (m.failureCode != null) return fail("terminal-failure-integrity", "failureCode");
-  } else if ((TERMINAL_RESULTS as Record<number, number>)[m.failureCode ?? 0] !== m.terminalResult) return fail("terminal-failure-integrity", "failureCode");
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   return null;
 }
 
@@ -2386,9 +2388,7 @@ function v_FrozenRecordBody_Case11(m: Msg, c: ValidatorContext): ValidationError
   if (!E_RequestTerminalResult.has(m.terminalResult ?? 0)) return fail("request-terminal-result", "terminalResult");
   if (m.failureCode != null && !E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
-  if (m.terminalResult === 1 || m.terminalResult === 102 || m.terminalResult === 104 || m.terminalResult === 109 || m.terminalResult === 110 || m.terminalResult === 111 || m.terminalResult === 112 || m.terminalResult === 113 || m.terminalResult === 114) {
-    if (m.failureCode != null) return fail("terminal-failure-integrity", "failureCode");
-  } else if ((TERMINAL_RESULTS as Record<number, number>)[m.failureCode ?? 0] !== m.terminalResult) return fail("terminal-failure-integrity", "failureCode");
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   return null;
 }
@@ -2716,7 +2716,7 @@ function v_RelocationChunkEntryV1(m: Msg, c: ValidatorContext): ValidationError 
 
 function v_RelocationChunkVectorV1(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.items != null) for (let i = 0; i < m.items.length; i++) { const e = v_RelocationChunkEntryV1(m.items[i], c); if (e !== null) return at(e, "items" + '[' + i + ']'); }
-  if ((m.items?.length ?? 0) > 4096) return fail("relocation-chunk-vector-v1-count", "items");
+  if ((m.items?.length ?? 0) > BOUNDS.relocationChunkCount) return fail("relocation-chunk-vector-v1-count", "items");
   if (m.items != null) for (let i = 1; i < m.items.length; i++) {
     const previous = m.items[i - 1], current = m.items[i];
     if ((cmpAny(previous.order, current.order, c)) >= 0) return fail("relocation-chunk-vector-v1-items-order", "items" + '[' + i + ']');

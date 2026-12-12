@@ -2,6 +2,7 @@
 //
 // IR shape (all names are proto names; emitters own accessor spelling):
 //   ir.package, ir.constants {name: number|string}, ir.bounds {name: number|bigint}
+//   ir.terminalFailure holds the shared terminal/failure predicate, when annotated.
 //   ir.runtimeConstantRefs: [{ name, rule, row, index, type }]
 //   ir.messages: Map<shortName, Msg>        shortName = dotted nested path, e.g. "ActorJoinReplyTail.Case1"
 //   Msg = { name, fullName, topLevel, fields: [Field], oneofs: [Oneof], maxEncodedBytes,
@@ -116,11 +117,12 @@ export function loadIr({ protoFile }) {
     for (const f of d.fields) {
       const key = `${name}.${f.name}`;
       const fr = rules.fields[key] ?? {};
+      if (fr.maxItems !== undefined) resolve(fr.maxItems, `${key}.maxItems`);
       const fld = { name: f.name, number: f.number, tagSize: tagSize(f.number), kind: f.kind, type: f.type, repeated: f.repeated, optional: f.optional, oneof: f.oneof,
         typeMessage: f.kind === 'message' ? shortOf(f.type) : null, typeEnum: f.kind === 'enum' ? f.type : null,
         rule: null, required: !!fr.required, closedEnum: null, const: undefined, itemRule: null,
         constraints: fr.constraints ?? [], ruleNames: fr.ruleNames ?? {},
-        maxItems: fr.maxItems === undefined ? null : resolve(fr.maxItems, `${key}.maxItems`),
+        maxItems: fr.maxItems ?? null,
         metadataTotal: fr.metadataTotal ?? null, streamKey: fr.streamKey ?? null, attachment: fr.attachment ?? null, payloadLengthByCase: fr.payloadLengthByCase ?? null, hasRules: !!rules.fields[key] };
       if (fr.rule || fr.limits) {
         fld.rule = limits(fr.rule, fr.limits, key);
@@ -303,20 +305,28 @@ export function loadIr({ protoFile }) {
       const failure = getPath(m, t.failure);
       const payload = m.fields.find((f) => f.name === t.payload)?.name ?? null;
       if (!failure.optional) throw locationError(msgs.get(m.name), m.name, 'terminal failure code must support absence');
-      const pairing = Object.fromEntries(Object.entries(t.pairing).map(([code, terminal]) =>
-        [enumNumber(m, failure, code), enumNumber(m, result, terminal)]));
-      const noCode = t.codeFree.map((terminal) => enumNumber(m, result, terminal));
+      if (!ir.terminalFailure) {
+        const pairing = Object.fromEntries(Object.entries(t.pairing).map(([code, terminal]) =>
+          [enumNumber(m, failure, code), enumNumber(m, result, terminal)]));
+        const noCode = t.codeFree.map((terminal) => enumNumber(m, result, terminal));
+        const pairedResults = new Map();
+        for (const [code, terminal] of Object.entries(pairing)) {
+          if (!pairedResults.has(terminal)) pairedResults.set(terminal, []);
+          pairedResults.get(terminal).push(Number(code));
+        }
+        ir.terminalFailure = { resultEnum: result.typeEnum, failureEnum: failure.typeEnum,
+          success: enumNumber(m, result, t.success), noCode, pairing, pairedResults };
+      }
+      const { resultEnum, failureEnum, success, noCode, pairing } = ir.terminalFailure;
+      if (result.typeEnum !== resultEnum || failure.typeEnum !== failureEnum) {
+        throw locationError(msgs.get(m.name), m.name, 'terminal mapping must use the same result and failure enums');
+      }
       const uncovered = result.closedEnum.allowed.filter((number) =>
         !noCode.includes(number) && !Object.values(pairing).includes(number));
       if (uncovered.length || Object.keys(pairing).length !== failure.closedEnum.allowed.length) {
         throw locationError(msgs.get(m.name), m.name, 'terminal mapping must cover the declared results and failure codes');
       }
-      const pairedResults = new Map();
-      for (const [code, terminal] of Object.entries(pairing)) {
-        if (!pairedResults.has(terminal)) pairedResults.set(terminal, []);
-        pairedResults.get(terminal).push(Number(code));
-      }
-      m.terminal = { ruleName: mr.ruleNames.terminal, result: t.result, failure: t.failure, payload, success: enumNumber(m, result, t.success), noCode, pairing, pairedResults };
+      m.terminal = { ruleName: mr.ruleNames.terminal, result: t.result, failure: t.failure, payload, success };
     }
     for (const f of m.fields) {
       for (const constraint of f.constraints) {
