@@ -299,9 +299,15 @@ export function emitCpp(ir) {
 
   const stream = messages.find((m) => m.stream);
   const relocation = stream ? emitCppRelocation(ir, stream, { access, cppType, getter }) : { header: '', source: '' };
-  const structs = (name, values) => `inline constexpr struct {
+  const snake = (value) => value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  const runtimeConstantMembers = ir.runtimeConstantRefs.map(({ name, row, index, type }) => {
+    const valueType = type === 'string' ? 'std::string_view' : 'std::int64_t';
+    const fieldType = type === 'string' ? 'std::string_view' : 'std::uint64_t';
+    return `    ${fieldType} ${snake(name)} = std::get<${valueType}>(RUNTIME_RULES[${row}].tuple[${index}]);`;
+  });
+  const structs = (name, values, members = []) => `inline constexpr struct {
 ${Object.entries(values).map(([key, value]) =>
-    `    ${typeof value === 'string' ? 'std::string_view' : 'std::uint64_t'} ${key};`).join('\n')}
+    `    ${typeof value === 'string' ? 'std::string_view' : 'std::uint64_t'} ${key};`).concat(members).join('\n')}
 } ${name} = {
 ${Object.values(values).map((value) => `    ${literal(value)},`).join('\n')}
 };`;
@@ -309,9 +315,8 @@ ${Object.values(values).map((value) => `    ${literal(value)},`).join('\n')}
     `inline constexpr std::array<RuntimeRuleValue, ${tuple.length}> runtime_rule_${i}{${tuple.map((value) =>
       typeof value === 'string' ? `std::string_view{${quote(value)}}` : `std::int64_t{${literal(value)}}`).join(', ')}};`);
   const runtimeRows = ir.runtimeRules.map(({ name }, i) => `    {${quote(name)}, detail::runtime_rule_${i}},`);
-  const transferMember = (value) => value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
   const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
-    `    {${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, command_transfer::${transferMember(transfer)}},`);
+    `    {${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, command_transfer::${snake(transfer)}},`);
 
   const header = `${notice}
 #pragma once
@@ -357,11 +362,9 @@ struct ValidatorContext {
 ${[...contextNames].map((name) => `    std::optional<std::int32_t> ${name};`).join('\n')}
 };
 
-${structs('CONSTANTS', ir.constants)}
-
 ${structs('BOUNDS', ir.bounds)}
 
-enum class command_transfer : std::uint8_t { ${commandTransfers.map(transferMember).join(', ')} };
+enum class command_transfer : std::uint8_t { ${commandTransfers.map(snake).join(', ')} };
 
 struct command_info_t {
     std::uint8_t id;
@@ -387,6 +390,8 @@ ${runtimeTuples.join('\n')}
 inline constexpr std::array<RuntimeRule, ${runtimeRows.length}> RUNTIME_RULES{{
 ${runtimeRows.join('\n')}
 }};
+
+${structs('CONSTANTS', ir.constants, runtimeConstantMembers)}
 
 ${messages.map((m) => `[[nodiscard]] ValidationResult validate(const ${cppType(m.name)}& message, const ValidatorContext& context = {});`).join('\n')}
 

@@ -2,6 +2,7 @@
 //
 // IR shape (all names are proto names; emitters own accessor spelling):
 //   ir.package, ir.constants {name: number|string}, ir.bounds {name: number|bigint}
+//   ir.runtimeConstantRefs: [{ name, rule, row, index, type }]
 //   ir.messages: Map<shortName, Msg>        shortName = dotted nested path, e.g. "ActorJoinReplyTail.Case1"
 //   Msg = { name, fullName, topLevel, fields: [Field], oneofs: [Oneof], maxEncodedBytes,
 //           constraints: [..], frame: {policy, paths, field} | undefined, payload: {kind:'frame'|'inline', frame?, descriptor, bytes?} | null, ruleName }
@@ -15,6 +16,18 @@ import path from 'node:path';
 import { compileProto } from './proto-descriptor.mjs';
 import { locationError, readServiceWireAnnotations } from './service-wire-comments.mjs';
 import { durableEnvelopeOverhead, framePayloadLimit } from './service-wire-rule-catalog.mjs';
+
+// Zero-based indices in the exported tuples, including any command/message prefix.
+const runtimeConstantSlots = {
+  actorBindingReplacementCloseDelayMs: ['callback-terminal-then-fixed-100ms-delay-then-framework-close', 2],
+  actorCreationTerminalRetentionMs: ['actor-create-terminal-operation-integrity', 3],
+  ownerLeaseRenewIntervalMs: ['owner-lease-timing-integrity', 1],
+  ownerLeaseTtlMs: ['owner-lease-timing-integrity', 2],
+  ownerLeaseRenewTimeoutMs: ['owner-lease-timing-integrity', 3],
+  ownerLeaseFencingMarginMs: ['owner-lease-timing-integrity', 4],
+  unspecifiedCompleteMessageBound: ['complete-message-bound-integrity', 1],
+  frameworkJsonContentType: ['framework-json-v1-integrity', 1],
+};
 
 const toNum = (v) => {
   if (typeof v === 'bigint') return v;
@@ -354,6 +367,16 @@ export function loadIr({ protoFile }) {
   }
   for (const r of ir.runtimeRules) {
     r.tuple = r.tuple.map((value) => (value?.$bound || value?.$constant) ? resolve(value, r.name) : value);
+  }
+  ir.runtimeConstantRefs = [];
+  for (const [name, [rule, index]] of Object.entries(runtimeConstantSlots)) {
+    const row = ir.runtimeRules.findIndex((entry) => entry.name === rule);
+    const value = ir.runtimeRules[row]?.tuple[index];
+    if (Object.hasOwn(ir.constants, name) || !(typeof value === 'string' || Number.isSafeInteger(value))) {
+      bad(`invalid runtime constant ${name}: ${rule}[${index}]`);
+      continue;
+    }
+    ir.runtimeConstantRefs.push({ name, rule, row, index, type: typeof value });
   }
 
   // commands, durable

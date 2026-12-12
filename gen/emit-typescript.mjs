@@ -43,11 +43,14 @@ export function emitTypeScript(ir, { keepCase = false } = {}) {
   w('export type ServiceValidatorContext = ValidatorContext & ({ frameCount: 1 } | { frameCount: 2; payloadBytes: number });');
   w('type Msg = any;');
   w('');
-  w('export const CONSTANTS = ' + S(ir.constants) + ' as const;');
   w('export const BOUNDS = {');
   for (const [k, v] of Object.entries(ir.bounds)) w(`  ${k}: ${typeof v === 'bigint' ? v + 'n' : v},`);
   w('} as const;');
   w('export const RUNTIME_RULES = ' + S(Object.fromEntries(ir.runtimeRules.map(({ name, tuple }) => [name, tuple]))) + ' as const;');
+  w('export const CONSTANTS = {');
+  for (const [name, value] of Object.entries(ir.constants)) w(`  ${name}: ${S(value)},`);
+  for (const { name, rule, index } of ir.runtimeConstantRefs) w(`  ${name}: RUNTIME_RULES[${S(rule)}][${index}],`);
+  w('} as const;');
   w('');
   w('// -- helpers -----------------------------------------------------------------------------------');
   w(`const EMPTY = new Uint8Array(0);

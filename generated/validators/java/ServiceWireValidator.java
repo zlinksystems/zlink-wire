@@ -26,6 +26,14 @@ public final class ServiceWireValidator {
         public static final String joinRecoveryContentType = "application/x-zlink-actor-routed-join-recovery-v2";
         public static final String joinRelocationRecreateContentType = "application/vnd.zlink.actor-relocation.recreate";
         public static final String joinRelocationSnapshotContentType = "application/vnd.zlink.actor-relocation.snapshot";
+        public static final long ACTOR_BINDING_REPLACEMENT_CLOSE_DELAY_MS = (long) RUNTIME_RULES.get(8).tuple().get(2);
+        public static final long ACTOR_CREATION_TERMINAL_RETENTION_MS = (long) RUNTIME_RULES.get(26).tuple().get(3);
+        public static final long OWNER_LEASE_RENEW_INTERVAL_MS = (long) RUNTIME_RULES.get(37).tuple().get(1);
+        public static final long OWNER_LEASE_TTL_MS = (long) RUNTIME_RULES.get(37).tuple().get(2);
+        public static final long OWNER_LEASE_RENEW_TIMEOUT_MS = (long) RUNTIME_RULES.get(37).tuple().get(3);
+        public static final long OWNER_LEASE_FENCING_MARGIN_MS = (long) RUNTIME_RULES.get(37).tuple().get(4);
+        public static final long UNSPECIFIED_COMPLETE_MESSAGE_BOUND = (long) RUNTIME_RULES.get(28).tuple().get(1);
+        public static final String FRAMEWORK_JSON_CONTENT_TYPE = (String) RUNTIME_RULES.get(43).tuple().get(1);
     }
 
     public static final class BOUNDS {
