@@ -1,4 +1,6 @@
 import { emitJavaRelocation } from './emit-java-relocation.mjs';
+import { loadCommandTable } from './service-wire-command-table.mjs';
+import { commandTransfers } from './service-wire-comments.mjs';
 
 // The wire contract reports protobuf field names in lower camel case.
 const javaPackage = 'systems.zlink.framework.runtime.internal.service';
@@ -348,6 +350,9 @@ ${Object.entries(values).map(([key, value]) =>
 }`;
   const runtimeRows = ir.runtimeRules.map(({ name, tuple }) =>
     `    new RuntimeRule(${quote(name)}, List.of(${tuple.map(literal).join(', ')}))`);
+  const transferMember = (value) => value.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
+  const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
+    `    new CommandInfo(${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, CommandTransfer.${transferMember(transfer)})`);
   const contextParams = [...contextNames].map((name) => `, int ${name}`).join('');
   const defaultContexts = [...contextNames].map(() => ', NO_CONTEXT').join('');
   const body = `private ServiceWireValidator() {}
@@ -364,6 +369,13 @@ public static final int NO_CONTEXT = Integer.MIN_VALUE;
 ${constants('CONSTANTS', ir.constants)}
 
 ${constants('BOUNDS', ir.bounds)}
+
+public enum CommandTransfer { ${commandTransfers.map(transferMember).join(', ')} }
+public record CommandInfo(int id, String field, String message, String layer, String payloadFrame, CommandTransfer transfer) {}
+
+public static final List<CommandInfo> COMMANDS = List.of(
+${commandRows.join(',\n')}
+);
 
 public record RuntimeRule(String name, List<?> tuple) {}
 public static final List<RuntimeRule> RUNTIME_RULES = List.of(

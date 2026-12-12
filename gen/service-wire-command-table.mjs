@@ -1,8 +1,8 @@
 import { repositoryRoot } from './paths.mjs';
 import { defaultPaths, loadIr } from './service-wire-ir.mjs';
 
-export function loadCommandTable() {
-  return loadIr(defaultPaths(repositoryRoot)).commands;
+export function loadCommandTable(ir = loadIr(defaultPaths(repositoryRoot))) {
+  return ir.commands;
 }
 
 export function renderTypeScriptCommandTable(commands) {

@@ -1,4 +1,6 @@
 import { emitCppRelocation } from './emit-cpp-relocation.mjs';
+import { loadCommandTable } from './service-wire-command-table.mjs';
+import { commandTransfers } from './service-wire-comments.mjs';
 
 // Translate the common IR to C++ protobuf accessors. JS-style field names are part of the error contract.
 const namespace = 'zlink::framework::runtime::protocol::service_wire';
@@ -307,6 +309,9 @@ ${Object.values(values).map((value) => `    ${literal(value)},`).join('\n')}
     `inline constexpr std::array<RuntimeRuleValue, ${tuple.length}> runtime_rule_${i}{${tuple.map((value) =>
       typeof value === 'string' ? `std::string_view{${quote(value)}}` : `std::int64_t{${literal(value)}}`).join(', ')}};`);
   const runtimeRows = ir.runtimeRules.map(({ name }, i) => `    {${quote(name)}, detail::runtime_rule_${i}},`);
+  const transferMember = (value) => value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  const commandRows = loadCommandTable(ir).map(({ id, field, message, layer, payloadFrame, transfer }) =>
+    `    {${id}, ${quote(field)}, ${quote(message)}, ${quote(layer)}, ${quote(payloadFrame)}, command_transfer::${transferMember(transfer)}},`);
 
   const header = `${notice}
 #pragma once
@@ -355,6 +360,21 @@ ${[...contextNames].map((name) => `    std::optional<std::int32_t> ${name};`).jo
 ${structs('CONSTANTS', ir.constants)}
 
 ${structs('BOUNDS', ir.bounds)}
+
+enum class command_transfer : std::uint8_t { ${commandTransfers.map(transferMember).join(', ')} };
+
+struct command_info_t {
+    std::uint8_t id;
+    std::string_view field;
+    std::string_view message;
+    std::string_view layer;
+    std::string_view payload_frame;
+    command_transfer transfer;
+};
+
+inline constexpr std::array<command_info_t, ${commandRows.length}> COMMANDS{{
+${commandRows.join('\n')}
+}};
 
 using RuntimeRuleValue = std::variant<std::int64_t, std::string_view>;
 struct RuntimeRule {

@@ -62,6 +62,52 @@ public final class ServiceWireValidator {
         public static final long textVectorItemsMax = 1024L;
     }
 
+    public enum CommandTransfer { REQUEST, SEND, REPLY, OPERATION_KIND }
+    public record CommandInfo(int id, String field, String message, String layer, String payloadFrame, CommandTransfer transfer) {}
+
+    public static final List<CommandInfo> COMMANDS = List.of(
+        new CommandInfo(1, "hello", "Hello", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(2, "admit", "Admit", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(3, "reject", "Reject", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(4, "update", "Update", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(5, "liveness_probe", "LivenessProbe", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(6, "liveness_ack", "LivenessAck", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(16, "node_send", "NodeSend", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(17, "node_request", "NodeRequest", "application", "required", CommandTransfer.REQUEST),
+        new CommandInfo(18, "channel_send", "ChannelSend", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(19, "channel_request", "ChannelRequest", "application", "required", CommandTransfer.REQUEST),
+        new CommandInfo(20, "reply", "Reply", "infrastructure", "optional", CommandTransfer.REPLY),
+        new CommandInfo(21, "spot_send", "SpotSend", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(22, "spot_request", "SpotRequest", "application", "required", CommandTransfer.REQUEST),
+        new CommandInfo(23, "logical_multicast", "LogicalMulticast", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(24, "actor_send", "ActorSend", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(25, "actor_request", "ActorRequest", "application", "required", CommandTransfer.REQUEST),
+        new CommandInfo(27, "actor_destroy", "ActorDestroy", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(28, "actor_join", "ActorJoin", "infrastructure", "optional", CommandTransfer.REQUEST),
+        new CommandInfo(29, "actor_left", "ActorLeft", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(30, "relocation_ready", "RelocationReady", "infrastructure", "forbidden", CommandTransfer.REPLY),
+        new CommandInfo(31, "relocation_data", "RelocationData", "infrastructure", "optional", CommandTransfer.SEND),
+        new CommandInfo(33, "reply_relay", "ReplyRelay", "infrastructure", "optional", CommandTransfer.SEND),
+        new CommandInfo(34, "relocation_cutover", "RelocationCutover", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(36, "bound_session_send", "BoundSessionSend", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(38, "bound_session_bind", "BoundSessionBind", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(39, "instance_spot", "InstanceSpot", "application", "required", CommandTransfer.OPERATION_KIND),
+        new CommandInfo(40, "relocation_prepare", "RelocationPrepare", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(42, "session_relocation_seal", "SessionRelocationSeal", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(49, "actor_create", "ActorCreate", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(50, "message_follow", "MessageFollow", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(52, "relocation_state", "RelocationState", "infrastructure", "forbidden", CommandTransfer.SEND),
+        new CommandInfo(53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", CommandTransfer.REPLY),
+        new CommandInfo(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.SEND)
+    );
+
     public record RuntimeRule(String name, List<?> tuple) {}
     public static final List<RuntimeRule> RUNTIME_RULES = List.of(
         new RuntimeRule("checksum-framing", List.of()),

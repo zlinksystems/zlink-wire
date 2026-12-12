@@ -402,7 +402,7 @@ final class ConformanceJava {
         for (Path path : paths) checkFile(path);
         caseId = "fixture inventory";
         System.out.printf("counts %d %d %d%n", canonicalCount, namedRejects, parseRejects);
-        require(RUNTIME_RULES.size() == 46, "expected all 46 runtime rule tuples");
+        require(RUNTIME_RULES.size() == ConformanceJavaMessages.EXPECTED_RUNTIME_RULE_COUNT, "runtime rule count");
         System.out.printf("Java validator: %d canonical passed; %d named rejects matched; %d parse rejects%n",
             canonicalCount, namedRejects, parseRejects);
         System.out.printf("%d golden files; %d metadata/UTF-8 boundaries; %d runtime checksum vectors; "

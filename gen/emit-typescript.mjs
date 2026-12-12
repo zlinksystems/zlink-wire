@@ -1,5 +1,5 @@
 import { emitRelocationStream } from './emit-typescript-relocation.mjs';
-import { renderTypeScriptCommandTable } from './service-wire-command-table.mjs';
+import { loadCommandTable, renderTypeScriptCommandTable } from './service-wire-command-table.mjs';
 
 // TypeScript emitter: IR -> straight-line validator functions, no reflection at runtime.
 //
@@ -396,7 +396,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
   }
   w('};');
   w('/** Commands: ServiceRecord field name -> id, message, payload frame rule. */');
-  w(renderTypeScriptCommandTable(ir.commands));
+  w(renderTypeScriptCommandTable(loadCommandTable(ir)));
   w('/** Serialized message limits used by validators and framing. */');
   w('export const ENCODED_LIMITS: { [message: string]: number } = {');
   for (const m of order) {

@@ -484,7 +484,7 @@ internal static partial class Conformance
             CheckStreamAttachment(directory);
             _caseId = "fixture inventory";
             Console.WriteLine($"counts {_canonical} {_named} {_parseRejects}");
-            Require(RUNTIME_RULES.Length == 46, "runtime rule count");
+            Require(RUNTIME_RULES.Length == ExpectedRuntimeRuleCount, "runtime rule count");
             Console.WriteLine($"C# validator: {_canonical} canonical passed; {_named} named rejects matched; {_parseRejects} parse rejects");
             Console.WriteLine($"{paths.Length} golden files; {_boundaries} metadata/UTF-8 boundaries; {_checksums} runtime checksum vectors; "
                 + $"{_enumRows} enum rows; {_runtimeOwned} runtime-owned fixture entries inventoried");

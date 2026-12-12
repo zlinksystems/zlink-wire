@@ -38,6 +38,8 @@ using static Zlink.Framework.Runtime.Protocol.ServiceWire.ServiceWireValidator;
 
 internal static partial class Conformance
 {
+    private const int ExpectedRuntimeRuleCount = ${ir.runtimeRules.length};
+
     private static readonly Dictionary<string, Fixture> Messages = new()
     {
 ${rows.join('\n')}

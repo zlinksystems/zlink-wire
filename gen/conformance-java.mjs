@@ -94,6 +94,8 @@ import static systems.zlink.framework.runtime.internal.service.ConformanceJava.*
 import static systems.zlink.framework.runtime.internal.service.ServiceWireValidator.*;
 
 final class ConformanceJavaMessages {
+    static final int EXPECTED_RUNTIME_RULE_COUNT = ${ir.runtimeRules.length};
+
     static final Map<String, Fixture> FIXTURES = Map.ofEntries(
 ${rows.join(',\n')}
     );
