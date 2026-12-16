@@ -5901,7 +5901,7 @@
    "file": "store-record-v1",
    "class": "unchanged",
    "evidence": "opaque store record, no durable magic (grep)",
-   "legacyNamedCases": 11,
+   "legacyNamedCases": 15,
    "legacyCaseNames": [
     "valueVectors.genericOpaqueRecord[0]:meshNodeDescriptor-normal",
     "valueVectors.genericOpaqueRecord[1]:clientServerDescriptor-normal",
@@ -5911,6 +5911,10 @@
     "valueVectors.genericOpaqueRecord[5]:authority-actor-normal",
     "valueVectors.genericOpaqueRecord[6]:authority-actor-aggregate",
     "valueVectors.genericOpaqueRecord[7]:authority-spot-normal",
+    "valueVectors.genericOpaqueRecord[8]:authorityIsolationRevision",
+    "valueVectors.genericOpaqueRecord[9]:authorityIsolationMarker-pending",
+    "valueVectors.genericOpaqueRecord[10]:authorityIsolationMarker-confirmed",
+    "valueVectors.genericOpaqueRecord[11]:authorityIsolationAck",
     "creationContentReference.accepted[0]:inline-v1-normal",
     "creationContentReference.rejected[0]:checksum-bearing-form",
     "creationContentReference.rejected[1]:sha256-mismatch"
