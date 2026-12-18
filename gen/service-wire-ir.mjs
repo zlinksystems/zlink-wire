@@ -99,7 +99,7 @@ export function loadIr({ protoFile }) {
   ir.frameSizeRule = serviceRules.frameSizeRule;
   ir.durableEnvelopeOverhead = durableEnvelopeOverhead;
   resolve(framePayloadLimit, 'framePayloadLimit');
-  resolve({ $bound: 'maxSafeContextInteger' }, 'payload frame context');
+  resolve({ $bound: 'maxSafeContextInteger' }, 'payload byte context');
   for (const [k, v] of Object.entries(rules.bounds)) ir.bounds[k] = toNum(v);
 
   for (const [name, d] of msgs) {
@@ -398,7 +398,7 @@ export function loadIr({ protoFile }) {
     ir.durable.push({ ...d, maxEnvelopeBytes: resolve(d.maxEnvelopeBytes, `durable ${d.name}`) });
   }
   const policyByMessage = new Map(ir.commands.map(({ message, payloadFrame }) => [message, payloadFrame]));
-  // Resolve frame descriptor presence and the reported field once for every emitter.
+  // Resolve payload descriptor presence and the reported field once for every emitter.
   for (const m of ir.messages.values()) {
     const { body, descriptor } = m.payload ?? {};
     let paths = descriptor ? [descriptor] : [];
@@ -409,7 +409,7 @@ export function loadIr({ protoFile }) {
       bad(`${m.name}: payload descriptor field missing`);
     }
     const policy = policyByMessage.get(m.name);
-    if (policy) m.frame = { policy, paths, field: descriptor ?? body ?? 'frameCount' };
+    if (policy) m.frame = { policy, paths, field: descriptor ?? body ?? 'payloadBytes' };
     for (const c of m.constraints) if (c.field && !m.fields.some((f) => f.name === c.field) && !(c.kind === 'unique' || c.kind === 'sorted')) bad(`${m.name}: constraint field ${c.field}`);
   }
   const sized = new Set();

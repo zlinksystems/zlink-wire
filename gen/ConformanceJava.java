@@ -73,21 +73,19 @@ final class ConformanceJava {
         if (field != null) require(actual != null && field.equals(actual.field()), "expected field " + field + ", got " + actual);
     }
 
-    private static ValidatorContext contextFor(JsonObject row, int frameCount, byte[] payload) {
+    private static ValidatorContext contextFor(JsonObject row, byte[] payload) {
         JsonObject options = row.has("validation") ? row.getAsJsonObject("validation") : new JsonObject();
         JsonObject contexts = options.has("contexts") ? options.getAsJsonObject("contexts") : new JsonObject();
         int operation = NO_CONTEXT;
         if (contexts.has("originalOperationKind")) {
             operation = ServiceWireV1.MeshOperationKind.valueOf(contexts.get("originalOperationKind").getAsString()).getNumber();
         }
-        return new ValidatorContext(number(options, "frameCount", frameCount),
-            number(options, "payloadBytes", frameCount == 2 ? payload.length : -1),
+        return new ValidatorContext(number(options, "payloadBytes", payload.length),
             options.has("maxPayloadBytes"), number(options, "maxPayloadBytes", 0),
             operation, (int) number(contexts, "terminalResult", NO_CONTEXT));
     }
 
     static ValidationError checkHeader(RelocationRecordHeader header, byte[] bytes, ValidatorContext context) {
-        if (context.frameCount() != 2) return validate(header, context);
         boolean expectsAttachment = header.getSavedWork().getRecord().getBody().hasJoinRelocationSavedWork();
         return RelocationStreamValidator.validateRecordPayload(header, bytes, 0, bytes.length, context,
             (ignored, input, offset, length, attachment) -> {
@@ -322,11 +320,11 @@ final class ConformanceJava {
             require(fixture != null, "missing typed entry point");
             if (row.has("framesHex")) {
                 JsonArray frames = row.getAsJsonArray("framesHex");
-                require(frames.size() == 1 || frames.size() == 2, "unexpected frame count");
+                require(frames.size() == 1 || frames.size() == 2, "expected one head segment and at most one payload segment");
                 byte[] bytes = unhex(frames.get(0));
                 byte[] payload = frames.size() == 2 ? unhex(frames.get(1)) : EMPTY;
                 try {
-                    error = fixture.checker().check(bytes, 0, bytes.length, payload, contextFor(row, frames.size(), payload));
+                    error = fixture.checker().check(bytes, 0, bytes.length, payload, contextFor(row, payload));
                     require(!layer.equals("parse"), "protobuf parser accepted a parse reject");
                 } catch (InvalidProtocolBufferException invalid) {
                     require(layer.equals("parse") && rule == null, "unexpected protobuf parse failure: " + invalid);
@@ -340,7 +338,7 @@ final class ConformanceJava {
                 if (!layer.equals("durable-envelope")) {
                     require(canonical && error == null, "canonical envelope rejected: " + error);
                     int bodyLength = bytes.length - DURABLE_OVERHEAD;
-                    error = fixture.checker().check(bytes, DURABLE_BODY_OFFSET, bodyLength, EMPTY, contextFor(row, 1, EMPTY));
+                    error = fixture.checker().check(bytes, DURABLE_BODY_OFFSET, bodyLength, EMPTY, contextFor(row, EMPTY));
                     byte[] sealed = new byte[bytes.length + 2];
                     checkError(sealDurable(fixture.format(), bytes, DURABLE_BODY_OFFSET, bodyLength, sealed, 1), null, null);
                     require(Arrays.equals(bytes, 0, bytes.length, sealed, 1, sealed.length - 1), "durable seal changed bytes");

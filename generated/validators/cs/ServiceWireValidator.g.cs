@@ -16,8 +16,7 @@ internal readonly record struct ValidationError(string Rule, string Field);
 
 internal readonly record struct ValidatorContext
 {
-    public long FrameCount { get; init; }
-    public long? PayloadBytes { get; init; }
+    public long PayloadBytes { get; init; }
     public long? MaxPayloadBytes { get; init; }
     public int? OriginalOperationKind { get; init; }
     public int? TerminalResult { get; init; }
@@ -574,12 +573,11 @@ internal static class ServiceWireValidator
 
     private static ValidationError? PayloadFrameError(ValidatorContext c, FramePolicy policy, bool hasDescriptor, string field)
     {
-        if ((c.FrameCount != 1 && c.FrameCount != 2)
-            || (c.FrameCount == 2 && policy == FramePolicy.Forbidden)
-            || (c.FrameCount == 1 && policy == FramePolicy.Required)
-            || ((c.FrameCount == 2) != hasDescriptor))
+        if ((!hasDescriptor && c.PayloadBytes != 0)
+            || (hasDescriptor && policy == FramePolicy.Forbidden)
+            || (!hasDescriptor && policy == FramePolicy.Required))
             return new ValidationError("payload-descriptor-frame", field);
-        if (c.FrameCount == 2 && (c.PayloadBytes is null or < 0 || c.PayloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
+        if (hasDescriptor && (c.PayloadBytes < 0 || c.PayloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
             || (c.MaxPayloadBytes is long max && (max < 0 || max > BOUNDS.maxSafeContextInteger || c.PayloadBytes > max))))
             return new ValidationError("payload-frame-size", "payloadBytes");
         return null;
@@ -865,7 +863,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Admission, c) is { } error)
                 return At(error, "admission");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -877,14 +875,14 @@ internal static class ServiceWireValidator
             if (Validate(m.Admission, c) is { } error)
                 return At(error, "admission");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
     public static ValidationError? Validate(Pb.Reject m, ValidatorContext c = default)
     {
         if ((int)m.Reason is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13)) return new ValidationError("reject-reason", "reason");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -896,21 +894,21 @@ internal static class ServiceWireValidator
             if (Validate(m.Admission, c) is { } error)
                 return At(error, "admission");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
     public static ValidationError? Validate(Pb.LivenessProbe m, ValidatorContext c = default)
     {
         if (m.ProbeId < 1 || m.ProbeId > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "probeId");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
     public static ValidationError? Validate(Pb.LivenessAck m, ValidatorContext c = default)
     {
         if (m.ProbeId < 1 || m.ProbeId > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "probeId");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1182,7 +1180,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Actor, c) is { } error)
                 return At(error, "actor");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1224,7 +1222,7 @@ internal static class ServiceWireValidator
         }
         if (m.PreviousMembershipSpotObjectGeneration < 1 || m.PreviousMembershipSpotObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "previousMembershipSpotObjectGeneration");
         if (m.CurrentAuthorityOwnerGeneration < 1 || m.CurrentAuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "currentAuthorityOwnerGeneration");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1257,7 +1255,7 @@ internal static class ServiceWireValidator
         }
         if ((int)m.SenderRole is not (2 or 3 or 4)) return new ValidationError("relocation-role", "senderRole");
         if (!(((int)m.SenderRole == 3))) return new ValidationError("relocation-target-sender", "senderRole");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1361,7 +1359,7 @@ internal static class ServiceWireValidator
         if (m.HasBoundaryRecordCount && (m.BoundaryRecordCount > BOUNDS.signed64Max)) return new ValidationError("ordinal-or-zero", "boundaryRecordCount");
         if (!(m.HasBoundaryChecksumCrc32C)) return new ValidationError("required", "boundaryChecksumCrc32c");
         if (!(((int)m.SenderRole == 2))) return new ValidationError("relocation-source-sender", "senderRole");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1400,7 +1398,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Binding, c) is { } error)
                 return At(error, "binding");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1487,7 +1485,7 @@ internal static class ServiceWireValidator
         if (m.HasApplicationVersion && (m.ApplicationVersion < 0)) return new ValidationError("application-version", "applicationVersion");
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
         if (!(((int)m.InitiatorRole == 2))) return new ValidationError("relocation-source-initiator", "initiatorRole");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1523,7 +1521,7 @@ internal static class ServiceWireValidator
         if (m.BindingGeneration < 1 || m.BindingGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "bindingGeneration");
         if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
         if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1557,7 +1555,7 @@ internal static class ServiceWireValidator
         if (m.SessionRid.Length < 1 || m.SessionRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sessionRid");
         if (m.BindingGeneration < 1 || m.BindingGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "bindingGeneration");
         if ((int)m.SealResult is not (2 or 3)) return new ValidationError("session-seal-result", "sealResult");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1596,7 +1594,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Route, c) is { } error)
                 return At(error, "route");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1628,7 +1626,7 @@ internal static class ServiceWireValidator
                 return At(error, "requestSource");
         }
         if ((int)m.Status is not (2 or 3)) return new ValidationError("reply-relay-ack-status", "status");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1658,7 +1656,7 @@ internal static class ServiceWireValidator
                 return At(error, "reservation");
         }
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1680,7 +1678,7 @@ internal static class ServiceWireValidator
                 return At(error, "target");
         }
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1710,7 +1708,7 @@ internal static class ServiceWireValidator
                 return At(error, "reservation");
         }
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1722,7 +1720,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Route, c) is { } error)
                 return At(error, "route");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1740,7 +1738,7 @@ internal static class ServiceWireValidator
             if (Validate(m.RetiredSession, c) is { } error)
                 return At(error, "retiredSession");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1770,7 +1768,7 @@ internal static class ServiceWireValidator
         if (!(m.HasChunkData)) return new ValidationError("required", "chunkData");
         if (m.HasChunkData && (m.ChunkData.Length > BOUNDS.relocationChunkBytes)) return new ValidationError("relocation-chunk", "chunkData");
         if (!(((int)m.SenderRole == 2))) return new ValidationError("relocation-source-sender", "senderRole");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1804,7 +1802,7 @@ internal static class ServiceWireValidator
         if ((int)m.SenderRole is not (2 or 3 or 4)) return new ValidationError("relocation-role", "senderRole");
         if ((int)m.FailureCode is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 34 or 35 or 36)) return new ValidationError("framework-error-code", "failureCode");
         if (!(((int)m.SenderRole == 3))) return new ValidationError("relocation-target-sender", "senderRole");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 
@@ -1822,7 +1820,7 @@ internal static class ServiceWireValidator
             if (Validate(m.Session, c) is { } error)
                 return At(error, "session");
         }
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "frameCount") is { } frameError) return frameError;
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
 

@@ -3,9 +3,10 @@ package zlink.framework.service.v1;
 
 option csharp_namespace = "Zlink.Framework.Runtime.Protocol.ServiceWireV1";
 
-// One ServiceRecord protobuf frame is the head of every service wire record.
-// The application payload, when a command carries one, is a separate frame of raw serializer bytes (no envelope).
-// Packet name and content type travel in the head: each payload-carrying command has a PayloadDescriptor field.
+// Each service wire record occupies one Core message part: kind (0x01), a four-byte big-endian head length,
+// the ServiceRecord protobuf head, and the raw serializer bytes after the head.
+// The command's payload_descriptor carries the packet name and content type. When present, the bytes after
+// the head are the payload and may be empty. When absent, zero bytes must follow the head.
 // Field numbers: dense from 1 in declaration order in every message (0.38.0 is the first protobuf edition).
 // Exception: ServiceRecord field numbers are the command identities (command IDs) and are not renumbered.
 // Unknown fields are skipped. No map or extensions.
@@ -173,7 +174,7 @@ message NodeSend {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 1;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 2;
 }
@@ -187,7 +188,7 @@ message NodeRequest {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 2;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 3;
 }
@@ -198,7 +199,7 @@ message NodeRequest {
 message ChannelSend {
   // text; rules: text8
   string channel_name = 1;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 2;
 }
@@ -211,7 +212,7 @@ message ChannelRequest {
   uint64 correlation = 1;
   // text; rules: text8
   string channel_name = 2;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 3;
 }
@@ -229,7 +230,7 @@ message Reply {
   optional FrameworkErrorCode failure_code = 3;
   // message; rules: required
   RequestSpecificTail tail = 4;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); absent requires zero bytes after the head.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 5;
 }
@@ -246,7 +247,7 @@ message SpotSend {
   string source_spot_id = 3;
   // message; rules: required
   SpotRouteFence target_spot = 4;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 5;
 }
@@ -265,7 +266,7 @@ message SpotRequest {
   string source_spot_id = 4;
   // message; rules: required
   SpotRouteFence target_spot = 5;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 6;
 }
@@ -283,7 +284,7 @@ message LogicalMulticast {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 4;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 5;
 }
@@ -306,7 +307,7 @@ message ActorSend {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 6;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 7;
 }
@@ -331,7 +332,7 @@ message ActorRequest {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 7;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 8;
 }
@@ -358,7 +359,7 @@ message ActorJoin {
   optional bool entry = 3;
   // message; rules: required
   SpotRouteFence target_spot = 4;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); absent requires zero bytes after the head.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 5;
 }
@@ -416,7 +417,8 @@ message RelocationData {
   // message; rules: required
   RelocationObjectIdentity object = 5;
   // message; rules: required
-  // The frozen body payload_descriptor and the application payload frame must be present together.
+  // When the frozen body has a payload_descriptor, the bytes after the head are its payload (may be empty).
+  // Otherwise, zero bytes must follow the head.
   FrozenRecord record = 6;
 }
 
@@ -436,7 +438,7 @@ message ReplyRelay {
   RequestTerminalResult terminal_result = 4;
   // enum; rules: framework-error-code
   optional FrameworkErrorCode failure_code = 5;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (optional for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); absent requires zero bytes after the head.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 6;
 }
@@ -473,7 +475,7 @@ message BoundSessionSend {
   uint64 expected_binding_generation = 2;
   // small value — framework/languages/dotnet/src/Zlink.Framework/Runtime/Streams/ZLinkSessionStreamCalls.cs:72; rules: u8
   optional uint32 channel = 3;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 4;
 }
@@ -516,7 +518,7 @@ message InstanceSpot {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 8;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 9;
 }
@@ -831,12 +833,12 @@ message InstanceSpotFollow {
   // metadata-frame: message presence means metadata frame content exists; absent means no metadata.
   // message; rules: -
   MetadataFrame metadata = 6;
-  // payload-descriptor: packet name and content type of the raw payload frame; presence means the payload frame is present (always for this command).
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 7;
 }
 
-// The payload itself is raw serializer bytes in its own frame (or, in a relocation record, after the record header).
+// The payload itself is raw serializer bytes after the service head or relocation record header.
 message PayloadDescriptor {
   // text; rules: packet-name
   string packet_name = 1;
@@ -2295,7 +2297,7 @@ message RelocationSessionBinding {
 // Record order is fixed by this schema (spec 07 §11): the single root record comes first, then the record kinds in the declaration order of the
 // `record` oneof below: application_state, saved_work, timer_registration, pending_timer_tick, session_binding. The validator checks that order,
 // the single root, and the ordering and uniqueness of each participant's records.
-// The record kind is the oneof case; the frame is classified by receive kind/channel, with no per-record magic.
+// The relocation record kind is the oneof case, with no per-record magic.
 // rules: relocation-record-header, relocation-stream-record-order, relocation-stream-envelope-size, relocation-record-header-size, relocation-saved-work-payload-length-matches-descriptor, relocation-stream-participant-order-unique, saved-work-order-domain, relocation-stream-crc32c, relocation-record-incomplete, relocation-stream-trailing-bytes
 message RelocationRecordHeader {
   // Number of raw payload bytes that follow this header. Meaning per record kind:

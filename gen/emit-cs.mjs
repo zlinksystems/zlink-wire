@@ -396,8 +396,7 @@ internal readonly record struct ValidationError(string Rule, string Field);
 
 internal readonly record struct ValidatorContext
 {
-    public long FrameCount { get; init; }
-    public long? PayloadBytes { get; init; }
+    public long PayloadBytes { get; init; }
     public long? MaxPayloadBytes { get; init; }
 ${[...contexts].map((name) => `    public int? ${property(name)} { get; init; }`).join('\n')}
 }
@@ -495,12 +494,11 @@ ${ir.sizedMessages.map(emitSize).join('\n\n')}
 
     private static ValidationError? PayloadFrameError(ValidatorContext c, FramePolicy policy, bool hasDescriptor, string field)
     {
-        if ((c.FrameCount != 1 && c.FrameCount != 2)
-            || (c.FrameCount == 2 && policy == FramePolicy.Forbidden)
-            || (c.FrameCount == 1 && policy == FramePolicy.Required)
-            || ((c.FrameCount == 2) != hasDescriptor))
+        if ((!hasDescriptor && c.PayloadBytes != 0)
+            || (hasDescriptor && policy == FramePolicy.Forbidden)
+            || (!hasDescriptor && policy == FramePolicy.Required))
             return new ValidationError(${quote(ir.frameRule)}, field);
-        if (c.FrameCount == 2 && (c.PayloadBytes is null or < 0 || c.PayloadBytes > BOUNDS.${ir.framePayloadLimit}
+        if (hasDescriptor && (c.PayloadBytes < 0 || c.PayloadBytes > BOUNDS.${ir.framePayloadLimit}
             || (c.MaxPayloadBytes is long max && (max < 0 || max > BOUNDS.maxSafeContextInteger || c.PayloadBytes > max))))
             return new ValidationError(${quote(ir.frameSizeRule)}, "payloadBytes");
         return null;

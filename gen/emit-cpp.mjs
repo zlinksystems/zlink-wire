@@ -356,8 +356,7 @@ struct ValidationError {
 using ValidationResult = std::optional<ValidationError>;
 
 struct ValidatorContext {
-    std::optional<std::uint64_t> frameCount;
-    std::optional<std::uint64_t> payloadBytes;
+    std::uint64_t payloadBytes = 0;
     std::optional<std::uint64_t> maxPayloadBytes;
 ${[...contextNames].map((name) => `    std::optional<std::int32_t> ${name};`).join('\n')}
 };
@@ -496,12 +495,11 @@ enum class FramePolicy { forbidden, optional, required };
 
 ValidationResult payload_frame_error(const ValidatorContext& c, FramePolicy policy,
                                      bool has_descriptor, std::string_view field) {
-    if ((c.frameCount != 1 && c.frameCount != 2)
-        || (c.frameCount == 2 && policy == FramePolicy::forbidden)
-        || (c.frameCount == 1 && policy == FramePolicy::required)
-        || ((c.frameCount == 2) != has_descriptor)) return fail(${quote(ir.frameRule)}, field);
-    if (c.frameCount == 2 && (!c.payloadBytes || *c.payloadBytes > BOUNDS.${ir.framePayloadLimit}
-        || (c.maxPayloadBytes && (*c.maxPayloadBytes > BOUNDS.maxSafeContextInteger || *c.payloadBytes > *c.maxPayloadBytes))))
+    if ((!has_descriptor && c.payloadBytes != 0)
+        || (has_descriptor && policy == FramePolicy::forbidden)
+        || (!has_descriptor && policy == FramePolicy::required)) return fail(${quote(ir.frameRule)}, field);
+    if (has_descriptor && (c.payloadBytes > BOUNDS.${ir.framePayloadLimit}
+        || (c.maxPayloadBytes && (*c.maxPayloadBytes > BOUNDS.maxSafeContextInteger || c.payloadBytes > *c.maxPayloadBytes))))
         return fail(${quote(ir.frameSizeRule)}, "payloadBytes");
     return std::nullopt;
 }

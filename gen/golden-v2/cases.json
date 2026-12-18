@@ -4,7 +4,7 @@
   {
    "out": "actor-create-v2",
    "legacy": "actor-create-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 49 actor_create); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 49 actor_create); zero trailing bytes",
    "cases": [
     {
      "id": "actorCreate",
@@ -161,7 +161,7 @@
   {
    "out": "user-spot-create-v2",
    "legacy": "user-spot-create-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 47 user_spot_create); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 47 user_spot_create); zero trailing bytes",
    "cases": [
     {
      "id": "userSpotCreate",
@@ -318,7 +318,7 @@
   {
    "out": "user-spot-close-v2",
    "legacy": "user-spot-close-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 48 user_spot_close); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 48 user_spot_close); zero trailing bytes",
    "cases": [
     {
      "id": "userSpotClose",
@@ -426,7 +426,7 @@
   {
    "out": "actor-join-request-v2",
    "legacy": "actor-join-request-v1",
-   "encoding": "framesHex = [head frame ServiceRecord protobuf (field 28 actor_join), optional raw payload frame]",
+   "encoding": "framesHex = [ServiceRecord protobuf head (field 28 actor_join), optional raw trailing bytes]",
    "cases": [
     {
      "id": "no-payload",
@@ -536,7 +536,7 @@
      }
     },
     {
-     "id": "descriptorWithoutPayloadFrame",
+     "id": "descriptorWithZeroTrailingBytes",
      "legacy": "invalid.truncated-envelope",
      "message": "ServiceRecord",
      "value": {
@@ -569,16 +569,7 @@
        }
       }
      },
-     "expect": "reject",
-     "layer": "validator",
-     "rule": "payload-descriptor-frame",
-     "damage": {
-      "dropPayloadFrame": true
-     },
-     "payload": {
-      "hex": "7b226e616d65223a22416461227d"
-     },
-     "note": "replaces the removed payload envelope length check: descriptor present without a payload frame"
+     "note": "The descriptor identifies a zero-byte payload."
     },
     {
      "id": "payloadFrameWithoutDescriptor",
@@ -616,7 +607,7 @@
      "payload": {
       "hex": "00"
      },
-     "note": "replaces extra-frame: a payload frame arrives although the head has no payload_descriptor"
+     "note": "Nonempty bytes follow the head even though it has no payload_descriptor."
     },
     {
      "id": "malformed-fence",
@@ -657,7 +648,7 @@
   {
    "out": "actor-join-reply-v2",
    "legacy": "actor-join-reply-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 20 reply, tail case_2 join); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 20 reply, tail case_2 join); zero trailing bytes",
    "cases": [
     {
      "id": "actorJoinAcceptedTypical",
@@ -955,7 +946,7 @@
      "id": "actorJoinAcceptedForbiddenFlag",
      "legacy": "malformed.actorJoinAcceptedForbiddenFlag",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (flags=1) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "actorJoinAcceptedBodyLengthTooLarge",
@@ -968,7 +959,7 @@
   {
    "out": "bound-session-close-v2",
    "legacy": "bound-session-close-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 54 bound_session_close); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 54 bound_session_close); zero trailing bytes",
    "cases": [
     {
      "id": "boundSessionClose",
@@ -1052,7 +1043,7 @@
      "id": "unknown-flag",
      "legacy": "malformed.unknown-flag",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (flags=1) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "truncated",
@@ -1117,7 +1108,7 @@
   {
    "out": "bound-session-replaced-v2",
    "legacy": "bound-session-replaced-v1",
-   "encoding": "head frame = ServiceRecord protobuf (field 51 bound_session_replaced); no payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (field 51 bound_session_replaced); zero trailing bytes",
    "passthrough": {
     "receiverFenceCases": [
      {
@@ -1309,7 +1300,7 @@
   {
    "out": "bound-session-send-v2",
    "legacy": "bound-session-send-v1",
-   "encoding": "framesHex = [head frame ServiceRecord protobuf (field 36 bound_session_send), payload frame]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",
+   "encoding": "framesHex = [ServiceRecord protobuf head (field 36 bound_session_send), raw trailing bytes]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",
    "cases": [
     {
      "id": "reliable",
@@ -1398,19 +1389,19 @@
      "id": "unknownFlagBit",
      "legacy": "malformed.unknownFlagBit",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=0x20) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (flags=0x20) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "unknownFlagBitWithUnreliable",
      "legacy": "malformed.unknownFlagBitWithUnreliable",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=0x30) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (flags=0x30) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "metadataFlagBit",
      "legacy": "malformed.metadataFlagBit",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=0x01 metadata) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags; metadata is not a field of BoundSessionSend"
+     "reason": "legacy flags/header byte (flags=0x01 metadata) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags; metadata is not a field of BoundSessionSend"
     },
     {
      "id": "unreliableMissingChannel",
@@ -1518,7 +1509,7 @@
   {
    "out": "relocation-control-v2",
    "legacy": "relocation-control-v1",
-   "encoding": "head frame = ServiceRecord protobuf (commands 30/53/31/34/40/52); command 31 carries an extra raw payload frame",
+   "encoding": "head segment = ServiceRecord protobuf (commands 30/53/31/34/40/52); command 31 may carry raw bytes after the head",
    "cases": [
     {
      "id": "relocationReady",
@@ -1672,7 +1663,7 @@
      "payload": {
       "utf8": "{\"id\":1}"
      },
-     "note": "The application payload is the second frame, described by the frozen record."
+     "note": "The bytes after the head are the payload described by the frozen record."
     },
     {
      "id": "relocationDataSecondBoundaryRecord",
@@ -1747,7 +1738,7 @@
      "payload": {
       "utf8": "{\"id\":2}"
      },
-     "note": "The application payload is the second frame, described by the frozen record."
+     "note": "The bytes after the head are the payload described by the frozen record."
     },
     {
      "id": "relocationCutover",
@@ -2021,7 +2012,7 @@
      }
     },
     {
-     "id": "relocationDataDescriptorWithoutFrame",
+     "id": "relocationDataDescriptorWithZeroTrailingBytes",
      "legacy": "new",
      "message": "ServiceRecord",
      "value": {
@@ -2089,10 +2080,7 @@
         }
        }
       }
-     },
-     "expect": "reject",
-     "layer": "validator",
-     "rule": "payload-descriptor-frame"
+     }
     },
     {
      "id": "relocationDataFrameWithoutDescriptor",
@@ -2343,7 +2331,7 @@
      "payload": {
       "hex": ""
      },
-     "note": "The application payload is the second frame, described by the frozen record."
+     "note": "The bytes after the head are the payload described by the frozen record."
     }
    ]
   },
@@ -2479,7 +2467,7 @@
   {
    "out": "reply-relay-v2",
    "legacy": "reply-relay-v1",
-   "encoding": "head frame = ServiceRecord protobuf (commands 33 reply_relay / 46 reply_relay_ack)",
+   "encoding": "head segment = ServiceRecord protobuf (commands 33 reply_relay / 46 reply_relay_ack)",
    "cases": [
     {
      "id": "maintenanceReplyRelay",
@@ -2515,7 +2503,7 @@
        "terminal_result": "REQUEST_TERMINAL_RESULT_TIMED_OUT"
       }
      },
-     "note": "payload frame optional; none in this case"
+     "note": "Payload is optional. This case has zero trailing bytes and no descriptor."
     },
     {
      "id": "replyRelayAlreadyTerminalAck",
@@ -2596,7 +2584,7 @@
   {
    "out": "session-relocation-barrier-v2",
    "legacy": "session-relocation-barrier-v1",
-   "encoding": "head frame = ServiceRecord protobuf (commands 42/43/44)",
+   "encoding": "head segment = ServiceRecord protobuf (commands 42/43/44)",
    "passthrough": {
     "identity": {
      "relocationHigh": "7",
@@ -3039,7 +3027,7 @@
   {
    "out": "service-decoder-fixtures-v2",
    "legacy": "service-decoder-fixtures-v1",
-   "encoding": "head frame = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
+   "encoding": "head segment = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
    "cases": [
     {
      "id": "livenessProbe",
@@ -3066,7 +3054,7 @@
      "id": "wrongMagic",
      "legacy": "malformed.wrongMagic",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (magic ZM) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (magic ZM) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "unknownCommand",
@@ -3083,7 +3071,7 @@
      "id": "forbiddenFlag",
      "legacy": "malformed.forbiddenFlag",
      "disposition": "dropped",
-     "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+     "reason": "legacy flags/header byte (flags=1) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
      "id": "zeroProbeId",
@@ -3330,7 +3318,7 @@
   {
    "out": "stateful-message-v2",
    "legacy": "stateful-message-v1",
-   "encoding": "framesHex = [head frame ServiceRecord protobuf (21/22/24/25/55), payload frame]. source_actor is absent in the migrated legacy cases.",
+   "encoding": "framesHex = [ServiceRecord protobuf head (21/22/24/25/55), raw trailing bytes]. source_actor is absent in the migrated legacy cases.",
    "passthrough": {
     "values": {
      "correlation": "1",
@@ -5336,8 +5324,8 @@
      }
     },
     {
-     "id": "boundary-payload-reject",
-     "legacy": "operationCases.boundary-payload-reject",
+     "id": "boundary-empty-payload-accept",
+     "legacy": "new",
      "message": "ServiceRecord",
      "value": {
       "node_send": {
@@ -5346,6 +5334,14 @@
         "content_type": "application/octet-stream"
        }
       }
+     }
+    },
+    {
+     "id": "boundary-payload-reject",
+     "legacy": "operationCases.boundary-payload-reject",
+     "message": "ServiceRecord",
+     "value": {
+      "node_send": {}
      },
      "expect": "reject",
      "layer": "validator",
@@ -5583,7 +5579,7 @@
    "file": "actor-join-request-v1",
    "class": "change",
    "v2": "actor-join-request-v2",
-   "evidence": "service record command 28 + payload frame",
+   "evidence": "service record command 28 + trailing payload bytes",
    "legacyNamedCases": 6
   },
   {
@@ -5665,7 +5661,7 @@
    "file": "bound-session-send-v1",
    "class": "change",
    "v2": "bound-session-send-v2",
-   "evidence": "service record command 36 + payload frame",
+   "evidence": "service record command 36 + trailing payload bytes",
    "legacyNamedCases": 10
   },
   {
@@ -5894,7 +5890,7 @@
    "file": "stateful-message-v1",
    "class": "change",
    "v2": "stateful-message-v2",
-   "evidence": "service record commands 21/22/24/25 + payload frame",
+   "evidence": "service record commands 21/22/24/25 + trailing payload bytes",
    "legacyNamedCases": 12
   },
   {
@@ -6229,7 +6225,7 @@
    "expect": "accept",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-command-header-reject",
@@ -6238,7 +6234,7 @@
    "expect": "reject",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-flags-accept",
@@ -6247,7 +6243,7 @@
    "expect": "accept",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-flags-reject",
@@ -6256,7 +6252,7 @@
    "expect": "reject",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-flag-constraint-accept",
@@ -6265,7 +6261,7 @@
    "expect": "accept",
    "surface": "actorSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-flag-constraint-reject",
@@ -6274,7 +6270,7 @@
    "expect": "reject",
    "surface": "actorSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-metadata-flag-frame-accept",
@@ -6283,7 +6279,7 @@
    "expect": "accept",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-metadata-flag-frame-reject",
@@ -6292,7 +6288,7 @@
    "expect": "reject",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "boundary-payload-accept",
@@ -6760,7 +6756,7 @@
    "expect": "reject",
    "surface": "actorSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "metadata-frame-required",
@@ -6769,7 +6765,7 @@
    "expect": "reject",
    "surface": "nodeSend",
    "disposition": "retired",
-   "target": "magic/major/command id and flag bytes do not exist in the protobuf head frame"
+   "target": "magic/major/command id and flag bytes do not exist in the protobuf head"
   },
   {
    "name": "conditional-union-case-constraint",

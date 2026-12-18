@@ -2,7 +2,7 @@
   "format": "protobuf-operation-boundaries-v2",
   "sourceGolden": "generated/fixtures/index.json#operationCases",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
+  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
   "canonical": [
     {
       "name": "boundary-integer-accept",
@@ -76,6 +76,14 @@
       "framesHex": [
         "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d",
         "7f"
+      ]
+    },
+    {
+      "name": "boundary-empty-payload-accept",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d"
       ]
     },
     {
@@ -221,7 +229,7 @@
       "message": "ServiceRecord",
       "rule": "payload-descriptor-frame",
       "framesHex": [
-        "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d"
+        "820100"
       ]
     },
     {

@@ -310,15 +310,14 @@ function validateMessage(c, bytes, payload) {
   const dto = decodeDto(c.message, bytes);
   const context = {
     serializedSize,
-    frameCount: payload === null ? 1 : 2,
-    payloadBytes: payload?.length,
+    payloadBytes: payload?.length ?? 0,
     ...c.validation,
   };
   if (context.contexts?.originalOperationKind) {
     context.contexts = { ...context.contexts, originalOperationKind: root.lookupEnum(`${PKG}.MeshOperationKind`).values[context.contexts.originalOperationKind] };
   }
-  if (c.message === "RelocationRecordHeader" && payload !== null) {
-    const result = validator.validateRelocationRecordPayload(dto, payload, attachmentParsers, context);
+  if (c.message === "RelocationRecordHeader") {
+    const result = validator.validateRelocationRecordPayload(dto, payload ?? Buffer.alloc(0), attachmentParsers, context);
     return "rule" in result ? result : null;
   }
   return validator.validators[c.message](dto, context);
@@ -508,7 +507,6 @@ for (const file of spec.files) {
     if (c.expect === "reject") {
       const damage = c.damage ?? {};
       const damaged = damageBytes(mainBytes, damage, c.kind === "durable");
-      const rejectPayload = damage.dropPayloadFrame ? null : payloadBytes;
       if (c.layer === "parse") {
         assert.equal(c.rule, undefined, `${id}: parse failures have no rule name`);
         assert.equal(decodesA(c.message, damaged), null, `${id}: protoc accepted parse reject`);
@@ -522,14 +520,14 @@ for (const file of spec.files) {
           assert.equal(c.layer, "validator", `${id}: unknown reject layer`);
           const body = c.kind === "durable" ? validator.openDurable(c.message, damaged).body : damaged;
           assert.ok(body && decodesA(c.message, body) !== null && decodesB(c.message, body), `${id}: validator reject must parse`);
-          checkValidator(validateMessage(c, body, rejectPayload), c.rule, id);
+          checkValidator(validateMessage(c, body, payloadBytes), c.rule, id);
         }
       }
       const r = { name: c.id, legacy: c.legacy, layer: c.layer, message: c.message };
       if (c.field) r.field = c.field;
       if (c.rule) r.rule = c.rule;
       if (c.validation) r.validation = c.validation;
-      if (entry.framesHex) r.framesHex = [hex(damaged), ...(damage.dropPayloadFrame ? [] : entry.framesHex.slice(1))];
+      if (entry.framesHex) r.framesHex = [hex(damaged), ...entry.framesHex.slice(1)];
       else if (entry.streamHex) r.streamHex = hex(damaged);
       else r.hex = hex(damaged);
       out.reject.push(r); counts.reject++;

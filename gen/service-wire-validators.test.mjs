@@ -66,12 +66,9 @@ function sample(name, cvOut = {}) {
     const f = m.fields.find((x) => x.name === first);
     obj[js(first)] = f.kind === 'message' ? (() => { const s = sample(f.typeMessage, cvOut); Object.assign(ctx, s.ctx); return s.obj; })() : validValue(f);
   }
-  const command = ir.commands.find((c) => c.message === m.name);
-  if (command) ctx.frameCount = 1;
-  if (name === 'RelocationData') Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
+  if (m.frame) ctx.payloadBytes = 0;
   if (m.payload?.kind === 'frame' && m.payload.frame === 'required') {
     obj[js(m.payload.descriptor)] = sample('PayloadDescriptor').obj;
-    Object.assign(ctx, { frameCount: 2, payloadBytes: 0 });
   }
   if (name === 'MetadataFrame') obj.items = [sample('MetadataEntry').obj];
   if (m.checks.some((check) => check.rule === 'relocation-target-sender')) obj.senderRole = 3;
@@ -146,9 +143,11 @@ test('field rules reject their violations (per rule, derived from the IR)', () =
       }
     }
     if (m.payload?.kind === 'frame') {
-      const s = sample(m.name); s.ctx.frameCount = m.payload.frame === 'required' || m.payload.body ? 1 : 2;
-      s.ctx.payloadBytes = 0;
-      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-frame', m.payload.descriptor ? js(m.payload.descriptor) : m.payload.body.split('.').map(js).join('.'), 'frame/descriptor mismatch');
+      const s = sample(m.name);
+      if (m.payload.body) s.obj.record.body = { case_12: sample('FrozenRecordBody.Case12').obj };
+      else delete s.obj[js(m.payload.descriptor)];
+      s.ctx.payloadBytes = m.payload.frame === 'required' ? 0 : 1;
+      expectFail(m.name, s.obj, s.ctx, 'payload-descriptor-frame', m.frame.field.split('.').map(js).join('.'), 'payload/descriptor mismatch');
     }
     if (m.payload?.kind === 'inline') {
       const s = sample(m.name); s.obj[js(m.payload.bytes)] = new Uint8Array(1);
@@ -180,7 +179,7 @@ test('message constraints: sorted/unique vectors, max items, terminal shape', ()
 });
 
 test('nested paths and enclosing-field oneof contexts (FrozenRecord.replyRoute must match operationKind)', () => {
-  const sr = V.validateServiceRecord({ channelSend: { channelName: '', payloadDescriptor: sample('PayloadDescriptor').obj } }, { frameCount: 2, payloadBytes: 0 });
+  const sr = V.validateServiceRecord({ channelSend: { channelName: '', payloadDescriptor: sample('PayloadDescriptor').obj } }, { payloadBytes: 0 });
   assert.deepEqual(sr, { rule: 'text8', field: 'channelSend.channelName' });
   const fr = ir.messages.get('FrozenRecord');
   const s = sample('FrozenRecord');
@@ -249,29 +248,50 @@ for (const [lang, declaration, row, transfer] of [
 const boundaryGolden = JSON.parse(fs.readFileSync(new URL('../golden/protobuf-validator-boundaries-v2.json', import.meta.url)));
 const payloadDescriptor = { packetName: 'p', contentType: 'application/octet-stream' };
 
-test('frame context is required on service and command entry points', () => {
+test('payload bytes and descriptor agree on service and command entry points', () => {
   const nodeSend = { payloadDescriptor };
-  for (const count of [undefined, 0, 1, 3]) {
-    assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: count })?.rule, 'payload-descriptor-frame');
-    assert.equal(V.validators.NodeSend(nodeSend, { frameCount: count })?.rule, 'payload-descriptor-frame');
+  for (const payloadBytes of [0, 1]) {
+    assert.equal(V.validateServiceRecord({ nodeSend }, { payloadBytes }), null);
+    assert.equal(V.validators.NodeSend(nodeSend, { payloadBytes }), null);
+    assert.equal(V.validateServiceRecord({ nodeSend: {} }, { payloadBytes })?.rule, 'payload-descriptor-frame');
+    assert.equal(V.validators.NodeSend({}, { payloadBytes })?.rule, 'payload-descriptor-frame');
   }
-  assert.equal(V.validateServiceRecord({ nodeSend })?.rule, 'payload-descriptor-frame');
-  assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: 2, payloadBytes: 0 }), null);
-  assert.equal(V.validateServiceRecord({ nodeSend }, { frameCount: 2 })?.rule, 'payload-frame-size');
-  assert.equal(V.validators.LivenessProbe({ probeId: 1n }, { frameCount: 1 }), null);
-  assert.equal(V.validators.LivenessProbe({ probeId: 1n }, { frameCount: 2, payloadBytes: 0 })?.rule, 'payload-descriptor-frame');
-  assert.equal(V.validateServiceRecord({ livenessProbe: { probeId: 1n } }, { frameCount: 2, payloadBytes: 0 })?.rule, 'payload-descriptor-frame');
+  assert.equal(V.validators.NodeSend(nodeSend), null);
+
+  const livenessProbe = { probeId: 1n };
+  assert.equal(V.validators.LivenessProbe(livenessProbe, { payloadBytes: 0 }), null);
+  assert.equal(V.validators.LivenessProbe(livenessProbe, { payloadBytes: 1 })?.rule, 'payload-descriptor-frame');
+  assert.deepEqual(V.validateServiceRecord({ livenessProbe }, { payloadBytes: 1 }),
+    { rule: 'payload-descriptor-frame', field: 'livenessProbe.payloadBytes' });
+
   const join = sample('ActorJoin').obj;
-  for (const count of [1, 2]) for (const present of [false, true]) {
-    const result = V.validators.ActorJoin({ ...join, payloadDescriptor: present ? payloadDescriptor : undefined }, { frameCount: count, payloadBytes: 0 });
-    assert.equal(result?.rule ?? null, present === (count === 2) ? null : 'payload-descriptor-frame');
+  for (const payloadBytes of [0, 1]) for (const present of [false, true]) {
+    const result = V.validators.ActorJoin({ ...join, payloadDescriptor: present ? payloadDescriptor : undefined }, { payloadBytes });
+    assert.equal(result?.rule ?? null, present || payloadBytes === 0 ? null : 'payload-descriptor-frame');
   }
   for (const [payloadBytes, maxPayloadBytes, rule] of [
+    [-1, undefined, 'payload-frame-size'],
+    [0.5, undefined, 'payload-frame-size'],
     [4294966774, undefined, null],
     [4294966775, undefined, 'payload-frame-size'],
     [128, 128, null],
     [129, 128, 'payload-frame-size'],
-  ]) assert.equal(V.validators.NodeSend(nodeSend, { frameCount: 2, payloadBytes, maxPayloadBytes })?.rule ?? null, rule);
+  ]) assert.equal(V.validators.NodeSend(nodeSend, { payloadBytes, maxPayloadBytes })?.rule ?? null, rule);
+});
+
+test('forbidden policy rejects a descriptor even with zero trailing bytes', async () => {
+  // Forbidden commands have no descriptor field in the proto. Exercise the policy branch with a synthetic IR.
+  const nodeSend = ir.messages.get('NodeSend');
+  const messages = new Map(ir.messages);
+  messages.set(nodeSend.name, { ...nodeSend, frame: { ...nodeSend.frame, policy: 'forbidden' } });
+  const file = path.join(tmp, 'forbidden-descriptor.ts');
+  fs.writeFileSync(file, emitTypeScript({ ...ir, messages }));
+  const { validators } = await import(pathToFileURL(file).href);
+  assert.equal(validators.NodeSend({}, { payloadBytes: 0 }), null);
+  for (const payloadBytes of [0, 1]) {
+    assert.deepEqual(validators.NodeSend({ payloadDescriptor }, { payloadBytes }),
+      { rule: 'payload-descriptor-frame', field: 'payloadDescriptor' });
+  }
 });
 
 test('metadata matches the field 13 wire size, rejects empty and measures UTF-8 bytes', async () => {
@@ -426,7 +446,7 @@ const relocationGolden = JSON.parse(fs.readFileSync(new URL('./fixtures/relocati
 
 test('terminal pairs use exact failure codes and no-code results require absence', () => {
   const tail = { otherwiseCase: {} };
-  const ctx = { frameCount: 1, contexts: { originalOperationKind: 2 } };
+  const ctx = { payloadBytes: 0, contexts: { originalOperationKind: 2 } };
   for (const { result, failure, accept } of relocationGolden.terminalPairs) {
     const reply = { correlation: 1n, terminalResult: result, tail };
     if (failure !== null) reply.failureCode = failure;
@@ -435,7 +455,7 @@ test('terminal pairs use exact failure codes and no-code results require absence
     assert.equal(V.validators.RelocationControlData({ ...sample('RelocationControlData').obj, ...reply }) === null, accept);
   }
   assert.equal(V.validators.Reply({ correlation: 1n, terminalResult: 106, failureCode: 36, tail, payloadDescriptor },
-    { ...ctx, frameCount: 2, payloadBytes: 0 })?.rule, 'terminal-failure-integrity');
+    { ...ctx, payloadBytes: 0 })?.rule, 'terminal-failure-integrity');
   const failed = sample('RelocationFailed');
   assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 26 }, failed.ctx)?.rule, 'framework-error-code');
   assert.equal(V.validators.RelocationFailed({ ...failed.obj, failureCode: 0 }, failed.ctx)?.rule, 'framework-error-code');
@@ -775,7 +795,7 @@ test('ZLJR case 15 round-trips the pinned v1 recovery fields through header and 
   assert.equal(V.validateRelocationRecordPayload(dto, payload.subarray(1), parse).field, 'payloadLength');
   const { record } = dto.savedWork;
   const relocationData = { ...sample('RelocationData').obj, record };
-  assert.equal(V.validators.RelocationData(relocationData, { frameCount: 1 })?.rule, 'relocation-data-excludes-join-attachment');
+  assert.equal(V.validators.RelocationData(relocationData, { payloadBytes: 0 })?.rule, 'relocation-data-excludes-join-attachment');
   const mismatch = structuredClone(dto);
   mismatch.savedWork.record.source.case_1.sourceOwnerLeaseGeneration++;
   assert.equal(V.validateRelocationRecordPayload(mismatch, payload, parse).field, 'source');
@@ -953,11 +973,11 @@ test('encoded-size rules require standard protobuf size and accept their exact b
   assert.deepEqual(V.openDurable('InstanceActivationRecoveryV2', envelope).body, body);
 });
 
-test('relocation data pairs the frozen descriptor with its optional payload frame', () => {
+test('relocation data uses the frozen descriptor to identify trailing payload bytes', () => {
   const { obj } = sample('RelocationData');
-  assert.equal(V.validators.RelocationData(obj, { frameCount: 2, payloadBytes: 0 }), null);
-  assert.equal(V.validators.RelocationData(obj, { frameCount: 1 })?.rule, 'payload-descriptor-frame');
+  assert.equal(V.validators.RelocationData(obj, { payloadBytes: 0 }), null);
+  assert.equal(V.validators.RelocationData(obj, { payloadBytes: 1 }), null);
   obj.record.body = { case_12: sample('FrozenRecordBody.Case12').obj };
-  assert.equal(V.validators.RelocationData(obj, { frameCount: 1 }), null);
-  assert.equal(V.validators.RelocationData(obj, { frameCount: 2, payloadBytes: 1 })?.rule, 'payload-descriptor-frame');
+  assert.equal(V.validators.RelocationData(obj, { payloadBytes: 0 }), null);
+  assert.equal(V.validators.RelocationData(obj, { payloadBytes: 1 })?.rule, 'payload-descriptor-frame');
 });

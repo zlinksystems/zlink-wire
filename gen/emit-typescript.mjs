@@ -30,7 +30,6 @@ export function emitTypeScript(ir, { keepCase = false } = {}) {
   w('');
   w('export interface ValidationError { rule: string; field: string }');
   w('export interface ValidatorContext {');
-  w('  frameCount?: number;');
   w('  payloadBytes?: number;');
   w('  maxPayloadBytes?: number;');
   w('  /** Return the standard protobuf serialized size of the parsed message. Required for messages with encoded-size rules. */');
@@ -40,7 +39,7 @@ export function emitTypeScript(ir, { keepCase = false } = {}) {
   w('  /** Values of context-sourced oneof discriminators, by name (e.g. originalOperationKind), as enum numbers. */');
   w('  contexts?: { [name: string]: number | undefined };');
   w('}');
-  w('export type ServiceValidatorContext = ValidatorContext & ({ frameCount: 1 } | { frameCount: 2; payloadBytes: number });');
+  w('export type ServiceValidatorContext = ValidatorContext & { payloadBytes: number };');
   w('type Msg = any;');
   w('');
   w('export const BOUNDS = {');
@@ -84,19 +83,14 @@ function lengthDelimitedSize(tagSize: number, length: number): number {
   return tagSize + varintSize(length) + length;
 }
 function payloadFrameError(c: ValidatorContext, policy: 'forbidden' | 'optional' | 'required', hasDescriptor: boolean, field: string): ValidationError | null {
-  const { frameCount, payloadBytes, maxPayloadBytes } = c;
-  if ((frameCount !== 1 && frameCount !== 2)
-    || (frameCount === 2 && policy === 'forbidden')
-    || (frameCount === 1 && policy === 'required')
-    || ((frameCount === 2) !== hasDescriptor)) return fail(${S(ir.frameRule)}, field);
-  if (frameCount === 2) {
-    if (payloadBytes === undefined || !Number.isSafeInteger(payloadBytes) || payloadBytes < 0
-        || payloadBytes > BOUNDS.${ir.framePayloadLimit}
-        || (maxPayloadBytes !== undefined && (!Number.isInteger(maxPayloadBytes) || maxPayloadBytes < 0
-            || maxPayloadBytes > BOUNDS.maxSafeContextInteger || payloadBytes > maxPayloadBytes))) {
-      return fail(${S(ir.frameSizeRule)}, 'payloadBytes');
-    }
-  }
+  const { payloadBytes = 0, maxPayloadBytes } = c;
+  if ((!hasDescriptor && payloadBytes !== 0)
+      || (hasDescriptor && policy === 'forbidden')
+      || (!hasDescriptor && policy === 'required')) return fail(${S(ir.frameRule)}, field);
+  if (hasDescriptor && (!Number.isSafeInteger(payloadBytes) || payloadBytes < 0
+      || payloadBytes > BOUNDS.${ir.framePayloadLimit}
+      || (maxPayloadBytes !== undefined && (!Number.isSafeInteger(maxPayloadBytes) || maxPayloadBytes < 0
+          || payloadBytes > maxPayloadBytes)))) return fail(${S(ir.frameSizeRule)}, 'payloadBytes');
   return null;
 }
 function cmpNum(a: number | bigint, b: number | bigint): number { return a < b ? -1 : a > b ? 1 : 0; }
@@ -398,7 +392,7 @@ export function validTerminalFailure(terminal: number, failure: number | null | 
     w(`  ${S(m.name)}: (m: Msg, c: ${type}${fallback}) => ${fn(m.name)}(m, c ?? {}${args}),`);
   }
   w('};');
-  w('/** Commands: ServiceRecord field name -> id, message, payload frame rule. */');
+  w('/** Commands: ServiceRecord field name -> id, message, payload policy. */');
   w(renderTypeScriptCommandTable(loadCommandTable(ir)));
   w('/** Serialized message limits used by validators and framing. */');
   w('export const ENCODED_LIMITS: { [message: string]: number } = {');
