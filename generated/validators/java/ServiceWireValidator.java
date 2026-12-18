@@ -11,10 +11,10 @@ public final class ServiceWireValidator {
 
     public record ValidationError(String rule, String field) {}
 
-    /** Missing frame counts and payload sizes use -1. Missing enum values use NO_CONTEXT. */
-    public record ValidatorContext(long frameCount, long payloadBytes, boolean hasMaxPayloadBytes,
+    /** Use zero payload bytes when there are no bytes after the head. Missing enum values use NO_CONTEXT. */
+    public record ValidatorContext(long payloadBytes, boolean hasMaxPayloadBytes,
                                    long maxPayloadBytes, int originalOperationKind, int terminalResult) {
-        public static final ValidatorContext EMPTY = new ValidatorContext(-1, -1, false, 0, NO_CONTEXT, NO_CONTEXT);
+        public static final ValidatorContext EMPTY = new ValidatorContext(0, false, 0, NO_CONTEXT, NO_CONTEXT);
     }
     public static final int NO_CONTEXT = Integer.MIN_VALUE;
 
@@ -532,14 +532,14 @@ public final class ServiceWireValidator {
 
     private static ValidationError payloadFrameError(ValidatorContext c, FramePolicy policy,
                                                     boolean hasDescriptor, String field) {
-        long count = c.frameCount();
-        if ((count != 1 && count != 2) || (count == 2 && policy == FramePolicy.FORBIDDEN)
-            || (count == 1 && policy == FramePolicy.REQUIRED) || ((count == 2) != hasDescriptor)) {
+        long bytes = c.payloadBytes();
+        if ((!hasDescriptor && bytes != 0)
+            || (hasDescriptor && policy == FramePolicy.FORBIDDEN)
+            || (!hasDescriptor && policy == FramePolicy.REQUIRED)) {
             return fail("payload-descriptor-frame", field);
         }
-        long bytes = c.payloadBytes();
         long max = c.maxPayloadBytes();
-        if (count == 2 && (bytes < 0 || bytes > BOUNDS.applicationPayloadAbsoluteBytes
+        if (hasDescriptor && (bytes < 0 || bytes > BOUNDS.applicationPayloadAbsoluteBytes
             || (c.hasMaxPayloadBytes() && (max < 0 || max > BOUNDS.maxSafeContextInteger || bytes > max)))) {
             return fail("payload-frame-size", "payloadBytes");
         }
@@ -747,7 +747,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getAdmission(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "admission");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -766,7 +766,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getAdmission(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "admission");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -781,7 +781,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.Reject m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getReasonValue() != 2 && m.getReasonValue() != 3 && m.getReasonValue() != 4 && m.getReasonValue() != 5 && m.getReasonValue() != 6 && m.getReasonValue() != 7 && m.getReasonValue() != 8 && m.getReasonValue() != 9 && m.getReasonValue() != 10 && m.getReasonValue() != 11 && m.getReasonValue() != 12 && m.getReasonValue() != 13) return fail("reject-reason", "reason");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -800,7 +800,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getAdmission(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "admission");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -815,7 +815,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.LivenessProbe m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getProbeId() == 0 || Long.compareUnsigned(m.getProbeId(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "probeId");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -830,7 +830,7 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.LivenessAck m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getProbeId() == 0 || Long.compareUnsigned(m.getProbeId(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "probeId");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1136,7 +1136,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getActor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "actor");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1185,7 +1185,7 @@ public final class ServiceWireValidator {
         if (invalidTextLength(m.getPreviousMembershipSpotId(), 1L, BOUNDS.shortTextBytes) || m.getPreviousMembershipSpotId().indexOf(0) >= 0) return fail("text8", "previousMembershipSpotId");
         if (m.getPreviousMembershipSpotObjectGeneration() == 0 || Long.compareUnsigned(m.getPreviousMembershipSpotObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "previousMembershipSpotObjectGeneration");
         if (m.getCurrentAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getCurrentAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "currentAuthorityOwnerGeneration");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1222,7 +1222,7 @@ public final class ServiceWireValidator {
         }
         if (m.getSenderRoleValue() != 2 && m.getSenderRoleValue() != 3 && m.getSenderRoleValue() != 4) return fail("relocation-role", "senderRole");
         if (!((m.getSenderRoleValue() == 3L))) return fail("relocation-target-sender", "senderRole");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1329,7 +1329,7 @@ public final class ServiceWireValidator {
         if (m.hasBoundaryRecordCount() && (Long.compareUnsigned(m.getBoundaryRecordCount(), BOUNDS.signed64Max) > 0)) return fail("ordinal-or-zero", "boundaryRecordCount");
         if (!m.hasBoundaryChecksumCrc32C()) return fail("required", "boundaryChecksumCrc32c");
         if (!((m.getSenderRoleValue() == 2L))) return fail("relocation-source-sender", "senderRole");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1380,7 +1380,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getBinding(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "binding");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1470,7 +1470,7 @@ public final class ServiceWireValidator {
         if (m.hasApplicationVersion() && (m.getApplicationVersion() < 0L)) return fail("application-version", "applicationVersion");
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
         if (!((m.getInitiatorRoleValue() == 2L))) return fail("relocation-source-initiator", "initiatorRole");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1508,7 +1508,7 @@ public final class ServiceWireValidator {
         if (m.getBindingGeneration() == 0 || Long.compareUnsigned(m.getBindingGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "bindingGeneration");
         if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
         if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1544,7 +1544,7 @@ public final class ServiceWireValidator {
         if (m.getSessionRid().size() < 1L || m.getSessionRid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
         if (m.getBindingGeneration() == 0 || Long.compareUnsigned(m.getBindingGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "bindingGeneration");
         if (m.getSealResultValue() != 2 && m.getSealResultValue() != 3) return fail("session-seal-result", "sealResult");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1582,7 +1582,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getRoute(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "route");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1618,7 +1618,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "requestSource");
         }
         if (m.getStatusValue() != 2 && m.getStatusValue() != 3) return fail("reply-relay-ack-status", "status");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1648,7 +1648,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "reservation");
         }
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1676,7 +1676,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "target");
         }
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1706,7 +1706,7 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "reservation");
         }
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1725,7 +1725,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getRoute(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "route");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1749,7 +1749,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getRetiredSession(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "retiredSession");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1784,7 +1784,7 @@ public final class ServiceWireValidator {
         if (!m.hasChunkData()) return fail("required", "chunkData");
         if (m.hasChunkData() && (m.getChunkData().size() > BOUNDS.relocationChunkBytes)) return fail("relocation-chunk", "chunkData");
         if (!((m.getSenderRoleValue() == 2L))) return fail("relocation-source-sender", "senderRole");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1822,7 +1822,7 @@ public final class ServiceWireValidator {
         if (m.getSenderRoleValue() != 2 && m.getSenderRoleValue() != 3 && m.getSenderRoleValue() != 4) return fail("relocation-role", "senderRole");
         if (m.getFailureCodeValue() != 2 && m.getFailureCodeValue() != 3 && m.getFailureCodeValue() != 4 && m.getFailureCodeValue() != 5 && m.getFailureCodeValue() != 6 && m.getFailureCodeValue() != 7 && m.getFailureCodeValue() != 8 && m.getFailureCodeValue() != 9 && m.getFailureCodeValue() != 10 && m.getFailureCodeValue() != 11 && m.getFailureCodeValue() != 12 && m.getFailureCodeValue() != 13 && m.getFailureCodeValue() != 14 && m.getFailureCodeValue() != 15 && m.getFailureCodeValue() != 16 && m.getFailureCodeValue() != 17 && m.getFailureCodeValue() != 18 && m.getFailureCodeValue() != 19 && m.getFailureCodeValue() != 20 && m.getFailureCodeValue() != 21 && m.getFailureCodeValue() != 22 && m.getFailureCodeValue() != 23 && m.getFailureCodeValue() != 34 && m.getFailureCodeValue() != 35 && m.getFailureCodeValue() != 36) return fail("framework-error-code", "failureCode");
         if (!((m.getSenderRoleValue() == 3L))) return fail("relocation-target-sender", "senderRole");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1844,7 +1844,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getSession(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "session");
         }
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "frameCount");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
     }

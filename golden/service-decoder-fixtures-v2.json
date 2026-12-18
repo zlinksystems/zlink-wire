@@ -2,8 +2,8 @@
   "format": "service-decoder-fixtures-v2",
   "sourceGolden": "service-decoder-fixtures-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
-  "encoding": "head frame = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
+  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
+  "encoding": "head segment = ServiceRecord protobuf; enum table is derived from the .proto and checked against the legacy table (number = legacy wire + 1)",
   "canonical": [
     {
       "name": "livenessProbe",
@@ -312,12 +312,12 @@
     {
       "name": "wrongMagic",
       "legacy": "malformed.wrongMagic",
-      "reason": "legacy flags/header byte (magic ZM) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+      "reason": "legacy flags/header byte (magic ZM) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     },
     {
       "name": "forbiddenFlag",
       "legacy": "malformed.forbiddenFlag",
-      "reason": "legacy flags/header byte (flags=1) no longer exists: head frame is one ServiceRecord protobuf, no magic/major/flags"
+      "reason": "legacy flags/header byte (flags=1) no longer exists: the head is one ServiceRecord protobuf, no magic/major/flags"
     }
   ]
 }

@@ -14,7 +14,7 @@ const ownerLeaseRenewTimeoutMs = 3000;
 const ownerLeaseFencingMarginMs = 5000;
 
 export const bounds = {
-  // Payload frame context must be representable as an exact TypeScript integer.
+  // Payload byte context must be representable as an exact TypeScript integer.
   maxSafeContextInteger: Number.MAX_SAFE_INTEGER,
   joinRelocationMetadataBytes: 256 * 1024,
   "applicationPayloadAbsoluteBytes": 4294966774,

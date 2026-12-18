@@ -2,8 +2,8 @@
   "format": "stateful-message-v2",
   "sourceGolden": "stateful-message-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
-  "encoding": "framesHex = [head frame ServiceRecord protobuf (21/22/24/25/55), payload frame]. source_actor is absent in the migrated legacy cases.",
+  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
+  "encoding": "framesHex = [ServiceRecord protobuf head (21/22/24/25/55), raw trailing bytes]. source_actor is absent in the migrated legacy cases.",
   "passthrough": {
     "values": {
       "correlation": "1",

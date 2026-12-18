@@ -67,12 +67,10 @@ void check_error(const ValidationResult& result, std::string_view rule, std::opt
     }
 }
 
-wire::ValidatorContext context_for(const Json& row, std::size_t frame_count, ByteView payload) {
+wire::ValidatorContext context_for(const Json& row, ByteView payload) {
     wire::ValidatorContext context;
-    context.frameCount = frame_count;
-    if (frame_count == 2) context.payloadBytes = payload.size();
+    context.payloadBytes = payload.size();
     const auto options = row.value("validation", Json::object());
-    if (options.contains("frameCount")) context.frameCount = options.at("frameCount").get<std::uint64_t>();
     if (options.contains("payloadBytes")) context.payloadBytes = options.at("payloadBytes").get<std::uint64_t>();
     if (options.contains("maxPayloadBytes")) context.maxPayloadBytes = options.at("maxPayloadBytes").get<std::uint64_t>();
     if (options.contains("contexts")) {
@@ -98,15 +96,13 @@ MessageResult check_message(ByteView bytes, ByteView payload, const wire::Valida
     Message message;
     if (!message.ParseFromArray(bytes.data(), static_cast<int>(bytes.size()))) return {false, {}};
     if constexpr (std::is_same_v<Message, wire::pb::RelocationRecordHeader>) {
-        if (context.frameCount == 2) {
-            wire::RelocationAttachment attachment;
-            auto error = wire::validate_relocation_record_payload(message, payload, attachment, context);
-            if (!error && message.has_saved_work() && message.saved_work().record().body().has_join_relocation_saved_work()) {
-                const auto* value = std::get_if<wire::pb::JoinRelocationSavedWorkPayload>(&attachment);
-                require(value != nullptr && value->has_request(), "expected typed join recovery attachment");
-            }
-            return {true, error};
+        wire::RelocationAttachment attachment;
+        auto error = wire::validate_relocation_record_payload(message, payload, attachment, context);
+        if (!error && message.has_saved_work() && message.saved_work().record().body().has_join_relocation_saved_work()) {
+            const auto* value = std::get_if<wire::pb::JoinRelocationSavedWorkPayload>(&attachment);
+            require(value != nullptr && value->has_request(), "expected typed join recovery attachment");
         }
+        return {true, error};
     }
     return {true, wire::validate(message, context)};
 }
@@ -368,10 +364,10 @@ void check_case(const Json& row, bool canonical, Counts& counts) {
         const auto& fixture = messages.at(row.at("message").get<std::string>());
         if (row.contains("framesHex")) {
             const auto& frames = row.at("framesHex");
-            require(frames.size() == 1 || frames.size() == 2, "unexpected frame count");
+            require(frames.size() == 1 || frames.size() == 2, "expected one head segment and at most one payload segment");
             const auto bytes = unhex(frames.at(0));
             const auto payload = frames.size() == 2 ? unhex(frames.at(1)) : std::string{};
-            const auto result = fixture.check(view(bytes), view(payload), context_for(row, frames.size(), view(payload)));
+            const auto result = fixture.check(view(bytes), view(payload), context_for(row, view(payload)));
             if (layer == "parse") {
                 require(!result.parsed && rule.empty(), "parse reject was accepted or named as validator reject");
                 ++counts.parse_rejects;
@@ -389,7 +385,7 @@ void check_case(const Json& row, bool canonical, Counts& counts) {
             } else {
                 require(canonical && std::holds_alternative<ByteView>(opened), "canonical envelope rejected");
                 const auto body = std::get<ByteView>(opened);
-                const auto result = fixture.check(body, {}, context_for(row, 1, {}));
+                const auto result = fixture.check(body, {}, context_for(row, {}));
                 require(result.parsed, "durable body failed to parse");
                 error = result.error;
                 std::vector<std::byte> buffer(envelope.size());

@@ -36,8 +36,7 @@ struct ValidationError {
 using ValidationResult = std::optional<ValidationError>;
 
 struct ValidatorContext {
-    std::optional<std::uint64_t> frameCount;
-    std::optional<std::uint64_t> payloadBytes;
+    std::uint64_t payloadBytes = 0;
     std::optional<std::uint64_t> maxPayloadBytes;
     std::optional<std::int32_t> originalOperationKind;
     std::optional<std::int32_t> terminalResult;

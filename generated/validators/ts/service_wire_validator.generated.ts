@@ -3,7 +3,6 @@
 
 export interface ValidationError { rule: string; field: string }
 export interface ValidatorContext {
-  frameCount?: number;
   payloadBytes?: number;
   maxPayloadBytes?: number;
   /** Return the standard protobuf serialized size of the parsed message. Required for messages with encoded-size rules. */
@@ -13,7 +12,7 @@ export interface ValidatorContext {
   /** Values of context-sourced oneof discriminators, by name (e.g. originalOperationKind), as enum numbers. */
   contexts?: { [name: string]: number | undefined };
 }
-export type ServiceValidatorContext = ValidatorContext & ({ frameCount: 1 } | { frameCount: 2; payloadBytes: number });
+export type ServiceValidatorContext = ValidatorContext & { payloadBytes: number };
 type Msg = any;
 
 export const BOUNDS = {
@@ -104,19 +103,14 @@ function lengthDelimitedSize(tagSize: number, length: number): number {
   return tagSize + varintSize(length) + length;
 }
 function payloadFrameError(c: ValidatorContext, policy: 'forbidden' | 'optional' | 'required', hasDescriptor: boolean, field: string): ValidationError | null {
-  const { frameCount, payloadBytes, maxPayloadBytes } = c;
-  if ((frameCount !== 1 && frameCount !== 2)
-    || (frameCount === 2 && policy === 'forbidden')
-    || (frameCount === 1 && policy === 'required')
-    || ((frameCount === 2) !== hasDescriptor)) return fail("payload-descriptor-frame", field);
-  if (frameCount === 2) {
-    if (payloadBytes === undefined || !Number.isSafeInteger(payloadBytes) || payloadBytes < 0
-        || payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
-        || (maxPayloadBytes !== undefined && (!Number.isInteger(maxPayloadBytes) || maxPayloadBytes < 0
-            || maxPayloadBytes > BOUNDS.maxSafeContextInteger || payloadBytes > maxPayloadBytes))) {
-      return fail("payload-frame-size", 'payloadBytes');
-    }
-  }
+  const { payloadBytes = 0, maxPayloadBytes } = c;
+  if ((!hasDescriptor && payloadBytes !== 0)
+      || (hasDescriptor && policy === 'forbidden')
+      || (!hasDescriptor && policy === 'required')) return fail("payload-descriptor-frame", field);
+  if (hasDescriptor && (!Number.isSafeInteger(payloadBytes) || payloadBytes < 0
+      || payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
+      || (maxPayloadBytes !== undefined && (!Number.isSafeInteger(maxPayloadBytes) || maxPayloadBytes < 0
+          || payloadBytes > maxPayloadBytes)))) return fail("payload-frame-size", 'payloadBytes');
   return null;
 }
 function cmpNum(a: number | bigint, b: number | bigint): number { return a < b ? -1 : a > b ? 1 : 0; }
@@ -229,41 +223,41 @@ function v_Hello(m: Msg, c: ValidatorContext): ValidationError | null {
   if ((m.wireMajor ?? 0) !== 2) return fail("wire-major", "wireMajor");
   if (m.admission == null) return fail('required', "admission");
   if (m.admission != null) { const e = v_ServiceAdmission(m.admission, c); if (e !== null) return at(e, "admission"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_Admit(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.admission == null) return fail('required', "admission");
   if (m.admission != null) { const e = v_ServiceAdmission(m.admission, c); if (e !== null) return at(e, "admission"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_Reject(m: Msg, c: ValidatorContext): ValidationError | null {
   if (!E_RejectReason.has(m.reason ?? 0)) return fail("reject-reason", "reason");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_Update(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.admission == null) return fail('required', "admission");
   if (m.admission != null) { const e = v_ServiceAdmission(m.admission, c); if (e !== null) return at(e, "admission"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_LivenessProbe(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.probeId ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "probeId"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_LivenessAck(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.probeId ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "probeId"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -443,7 +437,7 @@ function v_ActorDestroy(m: Msg, c: ValidatorContext): ValidationError | null {
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "correlation"); }
   if (m.actor == null) return fail('required', "actor");
   if (m.actor != null) { const e = v_ActorRouteFence(m.actor, c); if (e !== null) return at(e, "actor"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -481,7 +475,7 @@ function v_ActorLeft(m: Msg, c: ValidatorContext): ValidationError | null {
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "previousMembershipSpotObjectGeneration"); }
   { const v = m.currentAuthorityOwnerGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "currentAuthorityOwnerGeneration"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -498,7 +492,7 @@ function v_RelocationReady(m: Msg, c: ValidatorContext): ValidationError | null 
   if (m.object != null) { const e = v_RelocationObjectIdentity(m.object, c); if (e !== null) return at(e, "object"); }
   if (!E_RelocationRole.has(m.senderRole ?? 0)) return fail("relocation-role", "senderRole");
   if (!(m.senderRole === 3)) return fail("relocation-target-sender", "senderRole");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -554,7 +548,7 @@ function v_RelocationCutover(m: Msg, c: ValidatorContext): ValidationError | nul
   }
   if (m.boundaryChecksumCrc32c == null) return fail('required', "boundaryChecksumCrc32c");
   if (!(m.senderRole === 2)) return fail("relocation-source-sender", "senderRole");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -583,7 +577,7 @@ function v_BoundSessionBind(m: Msg, c: ValidatorContext): ValidationError | null
   }
   if (m.binding == null) return fail('required', "binding");
   if (m.binding != null) { const e = v_BoundSessionBindingTransition(m.binding, c); if (e !== null) return at(e, "binding"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -655,7 +649,7 @@ function v_RelocationPrepare(m: Msg, c: ValidatorContext): ValidationError | nul
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
   if (!(m.initiatorRole === 2)) return fail("relocation-source-initiator", "initiatorRole");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -694,7 +688,7 @@ function v_SessionRelocationSeal(m: Msg, c: ValidatorContext): ValidationError |
   }
   { const v = m.targetNodeGeneration ?? 0n;
     if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -727,7 +721,7 @@ function v_SessionRelocationSealed(m: Msg, c: ValidatorContext): ValidationError
   { const v = m.bindingGeneration ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "bindingGeneration"); }
   if (!E_SessionSealResult.has(m.sealResult ?? 0)) return fail("session-seal-result", "sealResult");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -769,7 +763,7 @@ function v_SessionRelocationRoute(m: Msg, c: ValidatorContext): ValidationError 
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "bindingGeneration"); }
   if (m.route == null) return fail('required', "route");
   if (m.route != null) { const e = v_SessionRelocationRouteUpdate(m.route, c); if (e !== null) return at(e, "route"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -785,7 +779,7 @@ function v_ReplyRelayAck(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.requestSource == null) return fail('required', "requestSource");
   if (m.requestSource != null) { const e = v_RequestSourceFence(m.requestSource, c); if (e !== null) return at(e, "requestSource"); }
   if (!E_ReplyRelayAckStatus.has(m.status ?? 0)) return fail("reply-relay-ack-status", "status");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -818,7 +812,7 @@ function v_UserSpotCreate(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.reservation != null) { const e = v_ObjectReservationFence(m.reservation, c); if (e !== null) return at(e, "reservation"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -837,7 +831,7 @@ function v_UserSpotClose(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.target != null) { const e = v_UserSpotCloseFenceV1(m.target, c); if (e !== null) return at(e, "target"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -870,14 +864,14 @@ function v_ActorCreate(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.reservation != null) { const e = v_ObjectReservationFence(m.reservation, c); if (e !== null) return at(e, "reservation"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
 function v_MessageFollow(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.route == null) return fail('required', "route");
   if (m.route != null) { const e = v_MessageFollowRouteV1(m.route, c); if (e !== null) return at(e, "route"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -886,7 +880,7 @@ function v_BoundSessionReplaced(m: Msg, c: ValidatorContext): ValidationError | 
   if (m.actorAuthority != null) { const e = v_ActorRouteFence(m.actorAuthority, c); if (e !== null) return at(e, "actorAuthority"); }
   if (m.retiredSession == null) return fail('required', "retiredSession");
   if (m.retiredSession != null) { const e = v_RetiredBoundSessionRouteFence(m.retiredSession, c); if (e !== null) return at(e, "retiredSession"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -908,7 +902,7 @@ function v_RelocationState(m: Msg, c: ValidatorContext): ValidationError | null 
     }
   }
   if (!(m.senderRole === 2)) return fail("relocation-source-sender", "senderRole");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -926,7 +920,7 @@ function v_RelocationFailed(m: Msg, c: ValidatorContext): ValidationError | null
   if (!E_RelocationRole.has(m.senderRole ?? 0)) return fail("relocation-role", "senderRole");
   if (!E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
   if (!(m.senderRole === 3)) return fail("relocation-target-sender", "senderRole");
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -944,7 +938,7 @@ function v_BoundSessionClose(m: Msg, c: ValidatorContext): ValidationError | nul
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorObjectGeneration"); }
   if (m.session == null) return fail('required', "session");
   if (m.session != null) { const e = v_RetiredBoundSessionRouteFence(m.session, c); if (e !== null) return at(e, "session"); }
-  { const e = payloadFrameError(c, "forbidden", false, "frameCount"); if (e) return e; }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
 
@@ -3061,7 +3055,7 @@ export const validators = {
   "RelocationRecordHeader": (m: Msg, c: ValidatorContext = {}) => v_RelocationRecordHeader(m, c ?? {}),
   "RelocationStreamRoot": (m: Msg, c: ValidatorContext = {}) => v_RelocationStreamRoot(m, c ?? {}),
 };
-/** Commands: ServiceRecord field name -> id, message, payload frame rule. */
+/** Commands: ServiceRecord field name -> id, message, payload policy. */
 export const COMMANDS = {
   hello: {"id":1,"message":"Hello","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
   admit: {"id":2,"message":"Admit","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},

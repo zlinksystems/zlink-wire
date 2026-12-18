@@ -379,12 +379,11 @@ enum class FramePolicy { forbidden, optional, required };
 
 ValidationResult payload_frame_error(const ValidatorContext& c, FramePolicy policy,
                                      bool has_descriptor, std::string_view field) {
-    if ((c.frameCount != 1 && c.frameCount != 2)
-        || (c.frameCount == 2 && policy == FramePolicy::forbidden)
-        || (c.frameCount == 1 && policy == FramePolicy::required)
-        || ((c.frameCount == 2) != has_descriptor)) return fail("payload-descriptor-frame", field);
-    if (c.frameCount == 2 && (!c.payloadBytes || *c.payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
-        || (c.maxPayloadBytes && (*c.maxPayloadBytes > BOUNDS.maxSafeContextInteger || *c.payloadBytes > *c.maxPayloadBytes))))
+    if ((!has_descriptor && c.payloadBytes != 0)
+        || (has_descriptor && policy == FramePolicy::forbidden)
+        || (!has_descriptor && policy == FramePolicy::required)) return fail("payload-descriptor-frame", field);
+    if (has_descriptor && (c.payloadBytes > BOUNDS.applicationPayloadAbsoluteBytes
+        || (c.maxPayloadBytes && (*c.maxPayloadBytes > BOUNDS.maxSafeContextInteger || c.payloadBytes > *c.maxPayloadBytes))))
         return fail("payload-frame-size", "payloadBytes");
     return std::nullopt;
 }
@@ -600,7 +599,7 @@ ValidationResult validate([[maybe_unused]] const pb::Hello& m, [[maybe_unused]] 
     if (m.has_admission()) {
         if (auto error = validate(m.admission(), c)) return at(*error, "admission");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -609,13 +608,13 @@ ValidationResult validate([[maybe_unused]] const pb::Admit& m, [[maybe_unused]] 
     if (m.has_admission()) {
         if (auto error = validate(m.admission(), c)) return at(*error, "admission");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
 ValidationResult validate([[maybe_unused]] const pb::Reject& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.reason() != 2 && m.reason() != 3 && m.reason() != 4 && m.reason() != 5 && m.reason() != 6 && m.reason() != 7 && m.reason() != 8 && m.reason() != 9 && m.reason() != 10 && m.reason() != 11 && m.reason() != 12 && m.reason() != 13) return fail("reject-reason", "reason");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -624,19 +623,19 @@ ValidationResult validate([[maybe_unused]] const pb::Update& m, [[maybe_unused]]
     if (m.has_admission()) {
         if (auto error = validate(m.admission(), c)) return at(*error, "admission");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
 ValidationResult validate([[maybe_unused]] const pb::LivenessProbe& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.probe_id() < 1LL || m.probe_id() > BOUNDS.signed64Max) return fail("nonzero-u64", "probeId");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
 ValidationResult validate([[maybe_unused]] const pb::LivenessAck& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.probe_id() < 1LL || m.probe_id() > BOUNDS.signed64Max) return fail("nonzero-u64", "probeId");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -816,7 +815,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorDestroy& m, [[maybe_un
     if (m.has_actor()) {
         if (auto error = validate(m.actor(), c)) return at(*error, "actor");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -844,7 +843,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorLeft& m, [[maybe_unuse
     if (m.previous_membership_spot_id().size() < 1LL || m.previous_membership_spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.previous_membership_spot_id()) || std::string_view(m.previous_membership_spot_id()).find('\0') != std::string_view::npos) return fail("text8", "previousMembershipSpotId");
     if (m.previous_membership_spot_object_generation() < 1LL || m.previous_membership_spot_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "previousMembershipSpotObjectGeneration");
     if (m.current_authority_owner_generation() < 1LL || m.current_authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "currentAuthorityOwnerGeneration");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -868,7 +867,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationReady& m, [[maybe
     }
     if (m.sender_role() != 2 && m.sender_role() != 3 && m.sender_role() != 4) return fail("relocation-role", "senderRole");
     if (!((m.sender_role() == 3LL))) return fail("relocation-target-sender", "senderRole");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -938,7 +937,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationCutover& m, [[may
     if (m.has_boundary_record_count() && (m.boundary_record_count() > BOUNDS.signed64Max)) return fail("ordinal-or-zero", "boundaryRecordCount");
     if (!m.has_boundary_checksum_crc32c()) return fail("required", "boundaryChecksumCrc32c");
     if (!((m.sender_role() == 2LL))) return fail("relocation-source-sender", "senderRole");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -967,7 +966,7 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionBind& m, [[mayb
     if (m.has_binding()) {
         if (auto error = validate(m.binding(), c)) return at(*error, "binding");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1030,7 +1029,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationPrepare& m, [[may
     if (m.has_application_version() && (m.application_version() < 0LL)) return fail("application-version", "applicationVersion");
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
     if (!((m.initiator_role() == 2LL))) return fail("relocation-source-initiator", "initiatorRole");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1056,7 +1055,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationSeal& m, [
     if (m.binding_generation() < 1LL || m.binding_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "bindingGeneration");
     if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
     if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1080,7 +1079,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationSealed& m,
     if (m.session_rid().size() < 1LL || m.session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sessionRid");
     if (m.binding_generation() < 1LL || m.binding_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "bindingGeneration");
     if (m.seal_result() != 2 && m.seal_result() != 3) return fail("session-seal-result", "sealResult");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1106,7 +1105,7 @@ ValidationResult validate([[maybe_unused]] const pb::SessionRelocationRoute& m, 
     if (m.has_route()) {
         if (auto error = validate(m.route(), c)) return at(*error, "route");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1129,7 +1128,7 @@ ValidationResult validate([[maybe_unused]] const pb::ReplyRelayAck& m, [[maybe_u
         if (auto error = validate(m.request_source(), c)) return at(*error, "requestSource");
     }
     if (m.status() != 2 && m.status() != 3) return fail("reply-relay-ack-status", "status");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1148,7 +1147,7 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotCreate& m, [[maybe_
         if (auto error = validate(m.reservation(), c)) return at(*error, "reservation");
     }
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1165,7 +1164,7 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotClose& m, [[maybe_u
         if (auto error = validate(m.target(), c)) return at(*error, "target");
     }
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1184,7 +1183,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorCreate& m, [[maybe_unu
         if (auto error = validate(m.reservation(), c)) return at(*error, "reservation");
     }
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1193,7 +1192,7 @@ ValidationResult validate([[maybe_unused]] const pb::MessageFollow& m, [[maybe_u
     if (m.has_route()) {
         if (auto error = validate(m.route(), c)) return at(*error, "route");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1206,7 +1205,7 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionReplaced& m, [[
     if (m.has_retired_session()) {
         if (auto error = validate(m.retired_session(), c)) return at(*error, "retiredSession");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1229,7 +1228,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationState& m, [[maybe
     if (!m.has_chunk_data()) return fail("required", "chunkData");
     if (m.has_chunk_data() && (m.chunk_data().size() > BOUNDS.relocationChunkBytes)) return fail("relocation-chunk", "chunkData");
     if (!((m.sender_role() == 2LL))) return fail("relocation-source-sender", "senderRole");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1254,7 +1253,7 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationFailed& m, [[mayb
     if (m.sender_role() != 2 && m.sender_role() != 3 && m.sender_role() != 4) return fail("relocation-role", "senderRole");
     if (m.failure_code() != 2 && m.failure_code() != 3 && m.failure_code() != 4 && m.failure_code() != 5 && m.failure_code() != 6 && m.failure_code() != 7 && m.failure_code() != 8 && m.failure_code() != 9 && m.failure_code() != 10 && m.failure_code() != 11 && m.failure_code() != 12 && m.failure_code() != 13 && m.failure_code() != 14 && m.failure_code() != 15 && m.failure_code() != 16 && m.failure_code() != 17 && m.failure_code() != 18 && m.failure_code() != 19 && m.failure_code() != 20 && m.failure_code() != 21 && m.failure_code() != 22 && m.failure_code() != 23 && m.failure_code() != 34 && m.failure_code() != 35 && m.failure_code() != 36) return fail("framework-error-code", "failureCode");
     if (!((m.sender_role() == 3LL))) return fail("relocation-target-sender", "senderRole");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 
@@ -1266,7 +1265,7 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionClose& m, [[may
     if (m.has_session()) {
         if (auto error = validate(m.session(), c)) return at(*error, "session");
     }
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "frameCount")) return error;
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
 

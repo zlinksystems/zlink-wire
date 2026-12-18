@@ -2,8 +2,8 @@
   "format": "actor-join-request-v2",
   "sourceGolden": "actor-join-request-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "1deeae5809063cf9cc83006296846a51f55cd1ae8972704c1691aa33001bb5cb",
-  "encoding": "framesHex = [head frame ServiceRecord protobuf (field 28 actor_join), optional raw payload frame]",
+  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
+  "encoding": "framesHex = [ServiceRecord protobuf head (field 28 actor_join), optional raw trailing bytes]",
   "canonical": [
     {
       "name": "no-payload",
@@ -30,19 +30,18 @@
         "e201610801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a240a086a6f696e2e62696e12186170706c69636174696f6e2f782d7a6c696e6b2d74657374",
         "00ff10"
       ]
+    },
+    {
+      "name": "descriptorWithZeroTrailingBytes",
+      "legacy": "invalid.truncated-envelope",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "e2015b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a1e0a0a6163746f722e6a6f696e12106170706c69636174696f6e2f6a736f6e"
+      ],
+      "note": "The descriptor identifies a zero-byte payload."
     }
   ],
   "reject": [
-    {
-      "name": "descriptorWithoutPayloadFrame",
-      "legacy": "invalid.truncated-envelope",
-      "layer": "validator",
-      "message": "ServiceRecord",
-      "rule": "payload-descriptor-frame",
-      "framesHex": [
-        "e2015b0801121a0a056163746f7210021a02010221030000000000000028043005180122190a0473706f7410061a020708210900000000000000280a300b2a1e0a0a6163746f722e6a6f696e12106170706c69636174696f6e2f6a736f6e"
-      ]
-    },
     {
       "name": "payloadFrameWithoutDescriptor",
       "legacy": "invalid.extra-frame",

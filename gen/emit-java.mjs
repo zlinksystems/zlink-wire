@@ -359,10 +359,10 @@ ${Object.entries(values).map(([key, value]) =>
 
 public record ValidationError(String rule, String field) {}
 
-/** Missing frame counts and payload sizes use -1. Missing enum values use NO_CONTEXT. */
-public record ValidatorContext(long frameCount, long payloadBytes, boolean hasMaxPayloadBytes,
+/** Use zero payload bytes when there are no bytes after the head. Missing enum values use NO_CONTEXT. */
+public record ValidatorContext(long payloadBytes, boolean hasMaxPayloadBytes,
                                long maxPayloadBytes${contextParams}) {
-    public static final ValidatorContext EMPTY = new ValidatorContext(-1, -1, false, 0${defaultContexts});
+    public static final ValidatorContext EMPTY = new ValidatorContext(0, false, 0${defaultContexts});
 }
 public static final int NO_CONTEXT = Integer.MIN_VALUE;
 
@@ -448,14 +448,14 @@ private enum FramePolicy { FORBIDDEN, OPTIONAL, REQUIRED }
 
 private static ValidationError payloadFrameError(ValidatorContext c, FramePolicy policy,
                                                 boolean hasDescriptor, String field) {
-    long count = c.frameCount();
-    if ((count != 1 && count != 2) || (count == 2 && policy == FramePolicy.FORBIDDEN)
-        || (count == 1 && policy == FramePolicy.REQUIRED) || ((count == 2) != hasDescriptor)) {
+    long bytes = c.payloadBytes();
+    if ((!hasDescriptor && bytes != 0)
+        || (hasDescriptor && policy == FramePolicy.FORBIDDEN)
+        || (!hasDescriptor && policy == FramePolicy.REQUIRED)) {
         return fail(${quote(ir.frameRule)}, field);
     }
-    long bytes = c.payloadBytes();
     long max = c.maxPayloadBytes();
-    if (count == 2 && (bytes < 0 || bytes > BOUNDS.${ir.framePayloadLimit}
+    if (hasDescriptor && (bytes < 0 || bytes > BOUNDS.${ir.framePayloadLimit}
         || (c.hasMaxPayloadBytes() && (max < 0 || max > BOUNDS.maxSafeContextInteger || bytes > max)))) {
         return fail(${quote(ir.frameSizeRule)}, "payloadBytes");
     }

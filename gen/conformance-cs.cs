@@ -33,11 +33,10 @@ internal static partial class Conformance
         if (field is not null) Require(error?.Field == field, $"expected field {field}, got {error?.Field}");
     }
 
-    private static ValidatorContext ContextFor(JsonElement row, int frames, int payloadLength)
+    private static ValidatorContext ContextFor(JsonElement row, int payloadLength)
     {
-        var context = new ValidatorContext { FrameCount = frames, PayloadBytes = frames == 2 ? payloadLength : null };
+        var context = new ValidatorContext { PayloadBytes = payloadLength };
         if (!row.TryGetProperty("validation", out var options)) return context;
-        if (options.TryGetProperty("frameCount", out var count)) context = context with { FrameCount = count.GetInt64() };
         if (options.TryGetProperty("payloadBytes", out var length)) context = context with { PayloadBytes = length.GetInt64() };
         if (options.TryGetProperty("maxPayloadBytes", out var limit)) context = context with { MaxPayloadBytes = limit.GetInt64() };
         if (options.TryGetProperty("contexts", out var values))
@@ -56,7 +55,7 @@ internal static partial class Conformance
         T message;
         try { message = parser.ParseFrom(bytes); }
         catch (InvalidProtocolBufferException) { return new(false, null); }
-        if (message is Pb.RelocationRecordHeader header && context.FrameCount == 2)
+        if (message is Pb.RelocationRecordHeader header)
         {
             var error = ValidateRelocationRecordPayload(header, payload, out var attachment, context);
             if (error is null) CheckAttachment(header, attachment);
@@ -384,11 +383,11 @@ internal static partial class Conformance
             var fixture = Messages[Text(row, "message")!];
             if (row.TryGetProperty("framesHex", out var frames))
             {
-                var frameCount = frames.GetArrayLength();
-                Require(frameCount is 1 or 2, "unexpected frame count");
+                var segmentCount = frames.GetArrayLength();
+                Require(segmentCount is 1 or 2, "expected one head segment and at most one payload segment");
                 var bytes = Unhex(frames[0]);
-                var payload = frameCount == 2 ? Unhex(frames[1]) : [];
-                var result = fixture.Check(bytes, payload, ContextFor(row, frameCount, payload.Length));
+                var payload = segmentCount == 2 ? Unhex(frames[1]) : [];
+                var result = fixture.Check(bytes, payload, ContextFor(row, payload.Length));
                 if (layer == "parse")
                 {
                     Require(!result.Parsed && rule is null, "parse reject was accepted or named as validator reject");
@@ -410,7 +409,7 @@ internal static partial class Conformance
                 else
                 {
                     Require(canonical && error is null, "canonical envelope rejected");
-                    var result = fixture.Check(body, default, ContextFor(row, 1, 0));
+                    var result = fixture.Check(body, default, ContextFor(row, 0));
                     Require(result.Parsed, "durable body failed to parse");
                     error = result.Error;
                     var output = new byte[envelope.Length];
