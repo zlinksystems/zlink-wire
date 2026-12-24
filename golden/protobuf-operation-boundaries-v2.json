@@ -2,7 +2,7 @@
   "format": "protobuf-operation-boundaries-v2",
   "sourceGolden": "generated/fixtures/index.json#operationCases",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
+  "protoSha256": "0965621663f363190920d1e7a66e4d801f78c34bb727e33e163c0d3a2fce919c",
   "canonical": [
     {
       "name": "boundary-integer-accept",
@@ -84,6 +84,14 @@
       "message": "ServiceRecord",
       "framesHex": [
         "82012c122a0a0e666978747572652e7061636b657412186170706c69636174696f6e2f6f637465742d73747265616d"
+      ]
+    },
+    {
+      "name": "boundary-liveness-ack-store-time-accept",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "322508888e98a8c0e080810112190a10000102030405060708090a0b0c0d0e0f108083ff86b533"
       ]
     },
     {
@@ -220,6 +228,39 @@
       "framesHex": [
         "c2014b0a0b090200000000000000100310001a021001221c0a0674617267657410051a03647374210600000000000000280730083a180a0450696e6712106170706c69636174696f6e2f6a736f6e",
         "7b7d"
+      ]
+    },
+    {
+      "name": "boundary-liveness-ack-store-id-length-reject",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "StoreTime.store_id",
+      "rule": "store-id",
+      "framesHex": [
+        "322408888e98a8c0e080810112180a0f000102030405060708090a0b0c0d0e108083ff86b533"
+      ]
+    },
+    {
+      "name": "boundary-liveness-ack-store-id-missing-reject",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "StoreTime.store_id",
+      "rule": "store-id",
+      "framesHex": [
+        "321308888e98a8c0e08081011207108083ff86b533"
+      ]
+    },
+    {
+      "name": "boundary-liveness-ack-store-time-missing-reject",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "StoreTime.store_time_ms",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "321e08888e98a8c0e080810112120a10000102030405060708090a0b0c0d0e0f"
       ]
     },
     {

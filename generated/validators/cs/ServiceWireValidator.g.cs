@@ -908,6 +908,11 @@ internal static class ServiceWireValidator
     public static ValidationError? Validate(Pb.LivenessAck m, ValidatorContext c = default)
     {
         if (m.ProbeId < 1 || m.ProbeId > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "probeId");
+        if (m.StoreTime != null)
+        {
+            if (Validate(m.StoreTime, c) is { } error)
+                return At(error, "storeTime");
+        }
         if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
         return null;
     }
@@ -2439,6 +2444,13 @@ internal static class ServiceWireValidator
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
         }
         if (m.Generation < 1 || m.Generation > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "generation");
+        return null;
+    }
+
+    public static ValidationError? Validate(Pb.StoreTime m, ValidatorContext c = default)
+    {
+        if (m.StoreId.Length < 16 || m.StoreId.Length > 16) return new ValidationError("store-id", "storeId");
+        if (m.StoreTimeMs < 1 || m.StoreTimeMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "storeTimeMs");
         return null;
     }
 

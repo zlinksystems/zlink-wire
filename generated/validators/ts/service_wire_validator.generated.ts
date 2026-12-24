@@ -257,6 +257,7 @@ function v_LivenessProbe(m: Msg, c: ValidatorContext): ValidationError | null {
 function v_LivenessAck(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.probeId ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "probeId"); }
+  if (m.storeTime != null) { const e = v_StoreTime(m.storeTime, c); if (e !== null) return at(e, "storeTime"); }
   { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
   return null;
 }
@@ -1603,6 +1604,16 @@ function v_ActorRef(m: Msg, c: ValidatorContext): ValidationError | null {
   }
   { const v = m.generation ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "generation"); }
+  return null;
+}
+
+function v_StoreTime(m: Msg, c: ValidatorContext): ValidationError | null {
+  { const b: Uint8Array = m.storeId ?? EMPTY;
+    if (b.length < 16) return fail("store-id", "storeId");
+    if (b.length > 16) return fail("store-id", "storeId");
+  }
+  { const v = m.storeTimeMs ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "storeTimeMs"); }
   return null;
 }
 
@@ -2963,6 +2974,7 @@ export const validators = {
   "RequestSourceFence": (m: Msg, c: ValidatorContext = {}) => v_RequestSourceFence(m, c ?? {}),
   "RelocationId": (m: Msg, c: ValidatorContext = {}) => v_RelocationId(m, c ?? {}),
   "ActorRef": (m: Msg, c: ValidatorContext = {}) => v_ActorRef(m, c ?? {}),
+  "StoreTime": (m: Msg, c: ValidatorContext = {}) => v_StoreTime(m, c ?? {}),
   "BoundSessionTail": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionTail(m, c ?? {}),
   "ChannelEntry": (m: Msg, c: ValidatorContext = {}) => v_ChannelEntry(m, c ?? {}),
   "ChannelVector": (m: Msg, c: ValidatorContext = {}) => v_ChannelVector(m, c ?? {}),

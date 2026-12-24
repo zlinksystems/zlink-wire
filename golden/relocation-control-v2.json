@@ -2,7 +2,7 @@
   "format": "relocation-control-v2",
   "sourceGolden": "relocation-control-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "0176715f4223ce961fd6e72962ecdf652aa7eac622de5d1d0ff53fe08ef05408",
+  "protoSha256": "0965621663f363190920d1e7a66e4d801f78c34bb727e33e163c0d3a2fce919c",
   "encoding": "head segment = ServiceRecord protobuf (commands 30/53/31/34/40/52); command 31 may carry raw bytes after the head",
   "canonical": [
     {
