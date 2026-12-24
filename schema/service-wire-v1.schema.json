@@ -829,22 +829,9 @@
           "meshName": "required"
         },
         "clientServer": {
-          "descriptor": "client-server-admission",
-          "meshName": "forbidden",
-          "helloRole": "client",
-          "admitAndUpdateRole": "server",
           "direction": "clientToServer",
-          "clientToServerCommands": [
-            "livenessProbe",
-            "livenessAck"
-          ],
-          "serverToClientCommands": [
-            "livenessProbe",
-            "livenessAck",
-            "update",
-            "reject"
-          ],
-          "allOtherServiceCommands": "protocol-error"
+          "records": "application-record-only",
+          "serviceRecord": "protocol-error"
         }
       },
       "generation": "nonzero-opaque-lifecycle-equality-token-no-numeric-ordering-store-backed-fenced-by-exact-owner-lease-manual-generated-by-csprng-and-fenced-by-current-connection-handover",

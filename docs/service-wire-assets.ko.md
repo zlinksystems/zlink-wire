@@ -3,7 +3,7 @@
 이 문서는 zlink 저장소 framework/runtime/protocol/README.ko.md를 #6532에서 이 저장소로 옮긴 것이다. 이 저장소는 네 runtime lane이 함께 사용하는 service wire와 durable format 생성 입력의 위치다.
 Application 공개 API나 공통 native runtime을 제공하지 않는다.
 
-- `service-wire-v1.schema.json`: command, flag, field, bound와 RouteMesh·ClientServer·fanout liveness profile의 단일
+- `service-wire-v1.schema.json`: command, flag, field, bound와 RouteMesh·fanout liveness profile의 단일
   생성 입력
 - `validate-service-wire-schema.mjs`: integer encoding, 재귀 aggregate length capacity, field reference,
   정렬·중복, closed union, TLV 순서, durable checksum·semantic relation과 exact relocation state rule을 확인하는 생성
