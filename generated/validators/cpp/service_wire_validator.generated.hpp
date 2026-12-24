@@ -380,6 +380,7 @@ bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
 [[nodiscard]] ValidationResult validate(const pb::RequestSourceFence& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationId& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorRef& message, const ValidatorContext& context = {});
+[[nodiscard]] ValidationResult validate(const pb::StoreTime& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionTail& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ChannelEntry& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ChannelVector& message, const ValidatorContext& context = {});

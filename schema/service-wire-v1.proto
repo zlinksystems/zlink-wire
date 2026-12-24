@@ -165,6 +165,9 @@ message LivenessProbe {
 message LivenessAck {
   // counter — framework/languages/cpp/framework/src/runtime/mesh/service_liveness_registry.cpp:207; rules: nonzero-u64
   uint64 probe_id = 1;
+  // largest Store time that the sender received from its Location Store itself; absent when it has received none (all-or-none is structural).
+  // message; rules: -
+  StoreTime store_time = 2;
 }
 
 // frame: required
@@ -1411,6 +1414,13 @@ message ActorRef {
   string actor_id = 1;
   // counter — framework/languages/cpp/framework/src/runtime/stateful/stateful_object_runtime.cpp:195; rules: nonzero-u64
   uint64 generation = 2;
+}
+
+message StoreTime {
+  // bytes; rules: store-id
+  bytes store_id = 1;
+  // timestamp — framework/languages/cpp/extensions/framework-locations-etcd/src/etcd.cpp:40; rules: nonzero-u64
+  uint64 store_time_ms = 2;
 }
 
 message BoundSessionTail {

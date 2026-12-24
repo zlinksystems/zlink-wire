@@ -5337,6 +5337,78 @@
      }
     },
     {
+     "id": "boundary-liveness-ack-store-time-accept",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_ack": {
+       "probe_id": "72623859790382856",
+       "store_time": {
+        "store_id": {
+         "hex": "000102030405060708090a0b0c0d0e0f"
+        },
+        "store_time_ms": "1766588400000"
+       }
+      }
+     }
+    },
+    {
+     "id": "boundary-liveness-ack-store-id-length-reject",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_ack": {
+       "probe_id": "72623859790382856",
+       "store_time": {
+        "store_id": {
+         "hex": "000102030405060708090a0b0c0d0e"
+        },
+        "store_time_ms": "1766588400000"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "store-id",
+     "field": "StoreTime.store_id"
+    },
+    {
+     "id": "boundary-liveness-ack-store-id-missing-reject",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_ack": {
+       "probe_id": "72623859790382856",
+       "store_time": {
+        "store_time_ms": "1766588400000"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "store-id",
+     "field": "StoreTime.store_id"
+    },
+    {
+     "id": "boundary-liveness-ack-store-time-missing-reject",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "liveness_ack": {
+       "probe_id": "72623859790382856",
+       "store_time": {
+        "store_id": {
+         "hex": "000102030405060708090a0b0c0d0e0f"
+        }
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "nonzero-u64",
+     "field": "StoreTime.store_time_ms"
+    },
+    {
      "id": "boundary-payload-reject",
      "legacy": "operationCases.boundary-payload-reject",
      "message": "ServiceRecord",

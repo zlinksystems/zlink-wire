@@ -635,6 +635,9 @@ ValidationResult validate([[maybe_unused]] const pb::LivenessProbe& m, [[maybe_u
 
 ValidationResult validate([[maybe_unused]] const pb::LivenessAck& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.probe_id() < 1LL || m.probe_id() > BOUNDS.signed64Max) return fail("nonzero-u64", "probeId");
+    if (m.has_store_time()) {
+        if (auto error = validate(m.store_time(), c)) return at(*error, "storeTime");
+    }
     if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
     return std::nullopt;
 }
@@ -1677,6 +1680,12 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationId& m, [[maybe_un
 ValidationResult validate([[maybe_unused]] const pb::ActorRef& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.generation() < 1LL || m.generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "generation");
+    return std::nullopt;
+}
+
+ValidationResult validate([[maybe_unused]] const pb::StoreTime& m, [[maybe_unused]] const ValidatorContext& c) {
+    if (m.store_id().size() < 16LL || m.store_id().size() > 16LL) return fail("store-id", "storeId");
+    if (m.store_time_ms() < 1LL || m.store_time_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "storeTimeMs");
     return std::nullopt;
 }
 

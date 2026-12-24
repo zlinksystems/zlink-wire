@@ -830,6 +830,10 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.LivenessAck m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getProbeId() == 0 || Long.compareUnsigned(m.getProbeId(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "probeId");
+        if (m.hasStoreTime()) {
+            ValidationError error = validate(m.getStoreTime(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "storeTime");
+        }
         ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
         if (frameError != null) return frameError;
         return null;
@@ -2608,6 +2612,20 @@ public final class ServiceWireValidator {
     private static ValidationError validate(ServiceWireV1.ActorRef m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (m.getGeneration() == 0 || Long.compareUnsigned(m.getGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "generation");
+        return null;
+    }
+
+    public static ValidationError validate(ServiceWireV1.StoreTime m) {
+        return validate(m, ValidatorContext.EMPTY);
+    }
+
+    public static ValidationError validate(ServiceWireV1.StoreTime m, ValidatorContext c) {
+        return validate(m, c, c.originalOperationKind(), c.terminalResult());
+    }
+
+    private static ValidationError validate(ServiceWireV1.StoreTime m, ValidatorContext c, int originalOperationKind, int terminalResult) {
+        if (m.getStoreId().size() < 16L || m.getStoreId().size() > 16L) return fail("store-id", "storeId");
+        if (m.getStoreTimeMs() == 0 || Long.compareUnsigned(m.getStoreTimeMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "storeTimeMs");
         return null;
     }
 

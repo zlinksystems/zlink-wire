@@ -6449,6 +6449,7 @@ function validateLivenessProfile(profile, commands, fail) {
     probeSchedule: "every-five-seconds-independent-of-application-traffic",
     probeTickWithoutOutstanding: "allocate-and-send-new-nonzero-connection-local-id",
     probeTickWithOutstanding: "retransmit-same-id-without-growing-outstanding-set",
+    probeAfterProcessPause: "discard-outstanding-id-and-send-new-nonzero-connection-local-id-immediately",
     deadlineRefreshEvidence: "first-ack-matching-current-outstanding-id-on-same-connection-only",
     matchingAckEffect: "refresh-peer-timeout-deadline-and-clear-outstanding-id",
     duplicatePreviousOrOtherConnectionAck: "ignore-without-deadline-refresh",
@@ -6457,6 +6458,8 @@ function validateLivenessProfile(profile, commands, fail) {
     peerTimeoutMs: 15000,
     orderlyDisconnect: "immediate-not-ready",
     staleAck: "ignore-by-outstanding-id-and-connection-identity",
+    ackStoreTime: "largest-store-time-received-directly-from-store-with-store-id-or-absent",
+    ackStoreTimeEffect: "pass-to-location-runtime-from-every-ack-including-stale-never-used-for-liveness",
     scheduler: "infrastructure-reserve",
     applicationDelivery: "forbidden",
   };
