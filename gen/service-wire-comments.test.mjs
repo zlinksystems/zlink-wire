@@ -104,9 +104,9 @@ test('protobuf schema numbers fields densely and reserves only retired IDs', () 
   }
   for (const match of source.matchAll(/^message (\w+) \{[\s\S]*?^}|^enum (\w+) \{[\s\S]*?^}/gm)) {
     const name = match[1] ?? match[2];
-    if (name !== 'ServiceRecord' && !reservedFields.has(name)) {
-      assert.doesNotMatch(match[0], /^\s*reserved\s/m, name);
-    }
+    if (name === 'ServiceRecord') continue;
+    const reserved = [...match[0].matchAll(/^\s*(reserved\s.*)$/gm)].map((line) => line[1]);
+    assert.deepEqual(reserved, reservedFields.has(name) ? ['reserved 7;', 'reserved "reservation";'] : [], name);
   }
 });
 
