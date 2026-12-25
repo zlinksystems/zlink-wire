@@ -1145,12 +1145,13 @@ ValidationResult validate([[maybe_unused]] const pb::UserSpotCreate& m, [[maybe_
     if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.spot_id().size() < 1LL || m.spot_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.spot_id()) || std::string_view(m.spot_id()).find('\0') != std::string_view::npos) return fail("text8", "spotId");
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
-    if (!m.has_reservation()) return fail("required", "reservation");
-    if (m.has_reservation()) {
-        if (auto error = validate(m.reservation(), c)) return at(*error, "reservation");
-    }
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
+    if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.has_payload_descriptor()) {
+        if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
+    }
+    if (auto error = payload_frame_error(c, FramePolicy::required, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }
 
@@ -1181,12 +1182,13 @@ ValidationResult validate([[maybe_unused]] const pb::ActorCreate& m, [[maybe_unu
     if (m.source_node_generation() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.stable_type().size() < 1LL || m.stable_type().size() > BOUNDS.shortTextBytes || !valid_utf8(m.stable_type()) || std::string_view(m.stable_type()).find('\0') != std::string_view::npos) return fail("text8", "stableType");
-    if (!m.has_reservation()) return fail("required", "reservation");
-    if (m.has_reservation()) {
-        if (auto error = validate(m.reservation(), c)) return at(*error, "reservation");
-    }
     if (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max) return fail("nonzero-u64", "deadlineUnixMs");
-    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
+    if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
+    if (m.has_payload_descriptor()) {
+        if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
+    }
+    if (auto error = payload_frame_error(c, FramePolicy::required, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }
 
@@ -1499,19 +1501,6 @@ ValidationResult validate([[maybe_unused]] const pb::InstanceActivationRecoveryV
     if (!((((m.operation_kind() == 2LL) && !(m.has_reply_route())) || (!((m.operation_kind() == 2LL)) && (m.has_reply_route()))))) return fail("instance-reply-route", "replyRoute");
     if (m.has_payload_descriptor() != m.has_payload()) return fail("payload-descriptor-inline", "payload");
     if (known_encoded_size(m) > 1048576) return fail("instance-activation-recovery-v2-encoded-size", "encodedBytes");
-    return std::nullopt;
-}
-
-ValidationResult validate([[maybe_unused]] const pb::ObjectReservationFence& m, [[maybe_unused]] const ValidatorContext& c) {
-    if (m.reservation_id().size() < 1LL || m.reservation_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.reservation_id()) || std::string_view(m.reservation_id()).find('\0') != std::string_view::npos) return fail("text8", "reservationId");
-    if (m.expected_store_version().size() < 1LL || m.expected_store_version().size() > BOUNDS.authorityStoreVersionBytes || !valid_utf8(m.expected_store_version()) || std::string_view(m.expected_store_version()).find('\0') != std::string_view::npos) return fail("authority-store-version", "expectedStoreVersion");
-    if (m.object_generation() < 1LL || m.object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "objectGeneration");
-    if (m.authority_owner_generation() < 1LL || m.authority_owner_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "authorityOwnerGeneration");
-    if (m.target_node_rid().size() < 1LL || m.target_node_rid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-    if (m.target_node_generation() == 0) return fail("nonzero-u64", "targetNodeGeneration");
-    if (m.target_owner_id().size() < 1LL || m.target_owner_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.target_owner_id()) || std::string_view(m.target_owner_id()).find('\0') != std::string_view::npos) return fail("text8", "targetOwnerId");
-    if (m.target_owner_lease_generation() < 1LL || m.target_owner_lease_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
-    if (m.pending_capacity_delta() < 1LL) return fail("nonzero-u32", "pendingCapacityDelta");
     return std::nullopt;
 }
 

@@ -111,9 +111,9 @@ public final class ServiceWireValidator {
         new CommandInfo(43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", CommandTransfer.SEND),
         new CommandInfo(44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", CommandTransfer.SEND),
         new CommandInfo(46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", CommandTransfer.SEND),
-        new CommandInfo(47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(47, "user_spot_create", "UserSpotCreate", "infrastructure", "required", CommandTransfer.REQUEST),
         new CommandInfo(48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", CommandTransfer.REQUEST),
-        new CommandInfo(49, "actor_create", "ActorCreate", "infrastructure", "forbidden", CommandTransfer.REQUEST),
+        new CommandInfo(49, "actor_create", "ActorCreate", "infrastructure", "required", CommandTransfer.REQUEST),
         new CommandInfo(50, "message_follow", "MessageFollow", "infrastructure", "forbidden", CommandTransfer.SEND),
         new CommandInfo(51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", CommandTransfer.SEND),
         new CommandInfo(52, "relocation_state", "RelocationState", "infrastructure", "forbidden", CommandTransfer.SEND),
@@ -1646,13 +1646,14 @@ public final class ServiceWireValidator {
         if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getSpotId(), 1L, BOUNDS.shortTextBytes) || m.getSpotId().indexOf(0) >= 0) return fail("text8", "spotId");
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
-        if (!m.hasReservation()) return fail("required", "reservation");
-        if (m.hasReservation()) {
-            ValidationError error = validate(m.getReservation(), c, originalOperationKind, terminalResult);
-            if (error != null) return at(error, "reservation");
-        }
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
+        if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.hasPayloadDescriptor()) {
+            ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "payloadDescriptor");
+        }
+        ValidationError frameError = payloadFrameError(c, FramePolicy.REQUIRED, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;
     }
@@ -1704,13 +1705,14 @@ public final class ServiceWireValidator {
         if (m.getSourceNodeGeneration() == 0) return fail("nonzero-u64", "sourceNodeGeneration");
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (invalidTextLength(m.getStableType(), 1L, BOUNDS.shortTextBytes) || m.getStableType().indexOf(0) >= 0) return fail("text8", "stableType");
-        if (!m.hasReservation()) return fail("required", "reservation");
-        if (m.hasReservation()) {
-            ValidationError error = validate(m.getReservation(), c, originalOperationKind, terminalResult);
-            if (error != null) return at(error, "reservation");
-        }
         if (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "deadlineUnixMs");
-        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
+        if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
+        if (m.hasPayloadDescriptor()) {
+            ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "payloadDescriptor");
+        }
+        ValidationError frameError = payloadFrameError(c, FramePolicy.REQUIRED, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;
     }
@@ -2269,27 +2271,6 @@ public final class ServiceWireValidator {
         if (!((((m.getOperationKindValue() == 2L) && !(m.hasReplyRoute())) || (!((m.getOperationKindValue() == 2L)) && (m.hasReplyRoute()))))) return fail("instance-reply-route", "replyRoute");
         if (m.hasPayloadDescriptor() != m.hasPayload()) return fail("payload-descriptor-inline", "payload");
         if (knownEncodedSize(m) > 1048576) return fail("instance-activation-recovery-v2-encoded-size", "encodedBytes");
-        return null;
-    }
-
-    public static ValidationError validate(ServiceWireV1.ObjectReservationFence m) {
-        return validate(m, ValidatorContext.EMPTY);
-    }
-
-    public static ValidationError validate(ServiceWireV1.ObjectReservationFence m, ValidatorContext c) {
-        return validate(m, c, c.originalOperationKind(), c.terminalResult());
-    }
-
-    private static ValidationError validate(ServiceWireV1.ObjectReservationFence m, ValidatorContext c, int originalOperationKind, int terminalResult) {
-        if (invalidTextLength(m.getReservationId(), 1L, BOUNDS.shortTextBytes) || m.getReservationId().indexOf(0) >= 0) return fail("text8", "reservationId");
-        if (invalidTextLength(m.getExpectedStoreVersion(), 1L, BOUNDS.authorityStoreVersionBytes) || m.getExpectedStoreVersion().indexOf(0) >= 0) return fail("authority-store-version", "expectedStoreVersion");
-        if (m.getObjectGeneration() == 0 || Long.compareUnsigned(m.getObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "objectGeneration");
-        if (m.getAuthorityOwnerGeneration() == 0 || Long.compareUnsigned(m.getAuthorityOwnerGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "authorityOwnerGeneration");
-        if (m.getTargetNodeRid().size() < 1L || m.getTargetNodeRid().size() > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-        if (m.getTargetNodeGeneration() == 0) return fail("nonzero-u64", "targetNodeGeneration");
-        if (invalidTextLength(m.getTargetOwnerId(), 1L, BOUNDS.shortTextBytes) || m.getTargetOwnerId().indexOf(0) >= 0) return fail("text8", "targetOwnerId");
-        if (m.getTargetOwnerLeaseGeneration() == 0 || Long.compareUnsigned(m.getTargetOwnerLeaseGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "targetOwnerLeaseGeneration");
-        if (Integer.toUnsignedLong(m.getPendingCapacityDelta()) < 1L) return fail("nonzero-u32", "pendingCapacityDelta");
         return null;
     }
 

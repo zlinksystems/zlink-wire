@@ -2,7 +2,7 @@
   "format": "protobuf-operation-boundaries-v2",
   "sourceGolden": "generated/fixtures/index.json#operationCases",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "0965621663f363190920d1e7a66e4d801f78c34bb727e33e163c0d3a2fce919c",
+  "protoSha256": "aece3ed320055aecc1da5419b86d44325704a2f3601e64a23ebe250cd68da0d7",
   "canonical": [
     {
       "name": "boundary-integer-accept",

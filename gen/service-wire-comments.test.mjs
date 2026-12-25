@@ -83,19 +83,30 @@ test('required capability follows the repeated field in its annotated vector', (
   assert.match(emitTypeScript(ir), /protocolCapabilities\.entries \?\? \[\]\)\.includes\(CONSTANTS\.requiredCapability\)/);
 });
 
-test('first protobuf schema numbers fields densely and reserves only command IDs', () => {
+test('protobuf schema numbers fields densely and reserves only retired IDs', () => {
   const ir = loadIr(defaultPaths(repositoryRoot));
+  const reservedFields = new Map([
+    ['UserSpotCreate', [7]],
+    ['ActorCreate', [7]],
+  ]);
   for (const message of ir.messages.values()) {
     if (message.name === 'ServiceRecord') continue;
-    assert.deepEqual(message.fields.map((field) => field.number),
-      message.fields.map((_, index) => index + 1), message.name);
+    const reserved = new Set(reservedFields.get(message.name) ?? []);
+    const expected = [];
+    for (let number = 1; expected.length < message.fields.length; number++) {
+      if (!reserved.has(number)) expected.push(number);
+    }
+    assert.deepEqual(message.fields.map((field) => field.number), expected, message.name);
   }
   for (const name of ['RelocationPhase', 'MeshOperationKind', 'FrameworkErrorCode']) {
     const { values } = ir.enums.get(ir.package + '.' + name);
     assert.match(values[0].name, /_UNSPECIFIED$/);
   }
   for (const match of source.matchAll(/^message (\w+) \{[\s\S]*?^}|^enum (\w+) \{[\s\S]*?^}/gm)) {
-    if (match[1] !== 'ServiceRecord') assert.doesNotMatch(match[0], /^\s*reserved\s/m, match[1] ?? match[2]);
+    const name = match[1] ?? match[2];
+    if (name === 'ServiceRecord') continue;
+    const reserved = [...match[0].matchAll(/^\s*(reserved\s.*)$/gm)].map((line) => line[1]);
+    assert.deepEqual(reserved, reservedFields.has(name) ? ['reserved 7;', 'reserved "reservation";'] : [], name);
   }
 });
 
