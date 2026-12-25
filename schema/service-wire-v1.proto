@@ -1085,6 +1085,10 @@ message ActorCreateTerminal {
     uint64 actor_object_generation = 2;
   }
   message Case3 {
+    // text; rules: text8
+    string actor_id = 1;
+    // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+    uint64 actor_object_generation = 2;
   }
   oneof selected_case {
     // oneof case; rules: -

@@ -2,7 +2,7 @@
   "format": "creation-operation-terminal-v2",
   "sourceGolden": "creation-operation-terminal-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "aece3ed320055aecc1da5419b86d44325704a2f3601e64a23ebe250cd68da0d7",
+  "protoSha256": "233a026a8d0f465a33ca766ac0a9328f92ef6d2d42de4c88e4c2c64c4753cb21",
   "encoding": "CreationOperationTerminalV2 protobuf message bytes; no envelope",
   "canonical": [
     {
@@ -20,9 +20,47 @@
       "framesHex": [
         "08011a0d120b0a076163746f722d611001221b0a074372656174656412106170706c69636174696f6e2f6a736f6e2a027b7d"
       ]
+    },
+    {
+      "name": "rejectedNamesItsObject",
+      "legacy": "new",
+      "message": "CreationOperationTerminalV2",
+      "framesHex": [
+        "08011a0d1a0b0a076163746f722d611001"
+      ]
+    },
+    {
+      "name": "rejectedWithInlinePayload",
+      "legacy": "new",
+      "message": "CreationOperationTerminalV2",
+      "framesHex": [
+        "08011a0d1a0b0a076163746f722d611001221c0a0852656a656374656412106170706c69636174696f6e2f6a736f6e2a027b7d"
+      ]
     }
   ],
   "reject": [
+    {
+      "name": "rejectedWithoutObject",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "CreationOperationTerminalV2",
+      "field": "ActorCreateTerminal.Case3.actor_id",
+      "rule": "text8",
+      "framesHex": [
+        "08011a041a021001"
+      ]
+    },
+    {
+      "name": "rejectedWithoutGeneration",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "CreationOperationTerminalV2",
+      "field": "ActorCreateTerminal.Case3.actor_object_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "08011a0b1a090a076163746f722d61"
+      ]
+    },
     {
       "name": "legacyV1VersionByte",
       "legacy": "rejected.v1",

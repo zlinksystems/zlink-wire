@@ -5184,6 +5184,76 @@
      }
     },
     {
+     "id": "rejectedNamesItsObject",
+     "legacy": "new",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_3": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1"
+       }
+      }
+     }
+    },
+    {
+     "id": "rejectedWithInlinePayload",
+     "legacy": "new",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_3": {
+        "actor_id": "actor-a",
+        "actor_object_generation": "1"
+       }
+      },
+      "payload_descriptor": {
+       "packet_name": "Rejected",
+       "content_type": "application/json"
+      },
+      "payload": {
+       "utf8": "{}"
+      }
+     }
+    },
+    {
+     "id": "rejectedWithoutObject",
+     "legacy": "new",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_3": {
+        "actor_object_generation": "1"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreateTerminal.Case3.actor_id",
+     "rule": "text8"
+    },
+    {
+     "id": "rejectedWithoutGeneration",
+     "legacy": "new",
+     "message": "CreationOperationTerminalV2",
+     "value": {
+      "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+      "creation": {
+       "case_3": {
+        "actor_id": "actor-a"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreateTerminal.Case3.actor_object_generation",
+     "note": "zero is omitted from protobuf bytes (proto3 implicit presence)",
+     "rule": "nonzero-u64"
+    },
+    {
      "id": "legacyV1VersionByte",
      "legacy": "rejected.v1",
      "message": "CreationOperationTerminalV2",

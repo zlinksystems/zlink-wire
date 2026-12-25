@@ -88,7 +88,7 @@ final class ServiceWireCodec {
   sealed interface ActorCreateTerminal permits ActorCreateTerminalExisting, ActorCreateTerminalCreated, ActorCreateTerminalRejected {}
   record ActorCreateTerminalExisting(ActorCreateResult createResult, ActorRef actor) implements ActorCreateTerminal {}
   record ActorCreateTerminalCreated(ActorCreateResult createResult, ActorRef actor) implements ActorCreateTerminal {}
-  record ActorCreateTerminalRejected(ActorCreateResult createResult) implements ActorCreateTerminal {}
+  record ActorCreateTerminalRejected(ActorCreateResult createResult, ActorRef actor) implements ActorCreateTerminal {}
   record CreationOperationTerminalV1(RequestTerminalResult terminalResult, FrameworkErrorCode failureCode, Bool8 hasCreation, ActorCreateTerminal creation, Bool8 hasApplicationPayload, ApplicationPayloadEnvelopeV1 applicationPayload) {}
   sealed interface OptionalSpotRef permits OptionalSpotRefFalse, OptionalSpotRefTrue {}
   record OptionalSpotRefFalse(Bool8 hasSpot) implements OptionalSpotRef {}
@@ -532,8 +532,8 @@ final class ServiceWireCodec {
       selected.end("actor-create-terminal"); return new ActorCreateTerminalCreated(createResult, actor);
     }
     else if(createResult==ActorCreateResult.REJECTED) {
-
-      selected.end("actor-create-terminal"); return new ActorCreateTerminalRejected(createResult);
+      ActorRef actor = decodeActorRef(selected, c, flags);
+      selected.end("actor-create-terminal"); return new ActorCreateTerminalRejected(createResult, actor);
     }
     throw error("actor-create-terminal discriminator");
   }
@@ -558,6 +558,7 @@ final class ServiceWireCodec {
       require(item.createResult()==ActorCreateResult.REJECTED,"actor-create-terminal discriminator agreement");
       encodeActorCreateResult(item.createResult(), w, c, flags);
       Writer selected=new Writer();
+      encodeActorRef(item.actor(), selected, c, flags);
       byte[] bytes=selected.result(); encodeU16(new U16(bytes.length),w,c,flags); w.bytes(bytes);
       return;
     }

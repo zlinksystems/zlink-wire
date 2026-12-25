@@ -1995,7 +1995,7 @@ function writeSpotRef(input: SpotRef, writer: Writer, context: ServiceWireDecode
 export function decodeSpotRef(bytes: Uint8Array, context: ServiceWireDecoderContext): SpotRef { const reader = new Reader(bytes); const value = readSpotRef(reader, context, {}, 0); reader.done("spot-ref"); return value; }
 export function encodeSpotRef(value: SpotRef, context: ServiceWireDecoderContext): Uint8Array { const writer = new Writer(); writeSpotRef(value, writer, context, {}, 0); return writer.result(); }
 
-export type ActorCreateTerminal = { readonly createResult: "existing"; readonly actor: ActorRef } | { readonly createResult: "created"; readonly actor: ActorRef } | { readonly createResult: "rejected" };
+export type ActorCreateTerminal = { readonly createResult: "existing"; readonly actor: ActorRef } | { readonly createResult: "created"; readonly actor: ActorRef } | { readonly createResult: "rejected"; readonly actor: ActorRef };
 
 function readActorCreateTerminal(reader: Reader, context: ServiceWireDecoderContext, enclosing: any, flags: number): ActorCreateTerminal {
   void context; void enclosing; void flags;
@@ -2011,6 +2011,8 @@ function readActorCreateTerminal(reader: Reader, context: ServiceWireDecoderCont
 
 
   } else if (same(value["createResult"], "rejected")) {
+    value["actor"] = readActorRef(body, context, value, flags);
+
 
   } else fail("actor-create-terminal discriminator");
   body.done("actor-create-terminal");
@@ -2036,8 +2038,11 @@ function writeActorCreateTerminal(input: ActorCreateTerminal, writer: Writer, co
 
     writeActorRef(value["actor"], body, context, value, flags);
   } else if (same(value["createResult"], "rejected")) {
-    if (value["actor"] !== undefined) fail("actor-create-terminal discriminator agreement");
 
+    if (value["actor"] === undefined) fail("actor required");
+
+
+    writeActorRef(value["actor"], body, context, value, flags);
   } else fail("actor-create-terminal discriminator");
   const bytes = body.result(); writeU16(bytes.length, writer, context, enclosing, flags); writer.put(bytes);
 }

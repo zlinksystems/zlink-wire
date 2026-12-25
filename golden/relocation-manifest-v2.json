@@ -2,7 +2,7 @@
   "format": "relocation-manifest-v2",
   "sourceGolden": "relocation-manifest-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "aece3ed320055aecc1da5419b86d44325704a2f3601e64a23ebe250cd68da0d7",
+  "protoSha256": "233a026a8d0f465a33ca766ac0a9328f92ef6d2d42de4c88e4c2c64c4753cb21",
   "encoding": "durable envelope v2: magic(4) | formatVersion 2 (u8) | flags 0 (u16 BE) | body length (u32 BE) | protobuf body | CRC-32C (u32 BE, magic through body)",
   "canonical": [
     {

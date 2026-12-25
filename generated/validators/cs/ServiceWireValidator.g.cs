@@ -287,6 +287,8 @@ internal static class ServiceWireValidator
     private static long KnownEncodedSize(Pb.ActorCreateTerminal.Types.Case3 m)
     {
         long total = 0;
+        if (m.ActorId.Length != 0) total += LengthDelimitedSize(1, Utf8Length(m.ActorId));
+        if (m.ActorObjectGeneration != 0) total += 1 + VarintSize(unchecked((ulong)m.ActorObjectGeneration));
         return total;
     }
 
@@ -2007,6 +2009,11 @@ internal static class ServiceWireValidator
 
     public static ValidationError? Validate(Pb.ActorCreateTerminal.Types.Case3 m, ValidatorContext c = default)
     {
+        {
+            var byteCount = Utf8Length(m.ActorId);
+            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
+        }
+        if (m.ActorObjectGeneration < 1 || m.ActorObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorObjectGeneration");
         return null;
     }
 

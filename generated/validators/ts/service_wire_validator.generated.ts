@@ -1113,6 +1113,15 @@ function v_ActorCreateTerminal_Case2(m: Msg, c: ValidatorContext): ValidationErr
 }
 
 function v_ActorCreateTerminal_Case3(m: Msg, c: ValidatorContext): ValidationError | null {
+  { const s: string = m.actorId ?? '';
+    const n = utf8Length(s);
+    if (n < 0) return fail("text8", "actorId");
+    if (n < 1) return fail("text8", "actorId");
+    if (n > BOUNDS.shortTextBytes) return fail("text8", "actorId");
+    if (s.indexOf('\u0000') !== -1) return fail("text8", "actorId");
+  }
+  { const v = m.actorObjectGeneration ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorObjectGeneration"); }
   return null;
 }
 

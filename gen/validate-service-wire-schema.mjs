@@ -5328,7 +5328,7 @@ function validateServiceInvariants(schema, types, fail) {
     const expectedActorCreateTerminalCases = new Map([
       ["existing", [{ name: "actor", $ref: "actor-ref" }]],
       ["created", [{ name: "actor", $ref: "actor-ref" }]],
-      ["rejected", []],
+      ["rejected", [{ name: "actor", $ref: "actor-ref" }]],
     ]);
     const cases = actorCreateTerminal.cases ?? [];
     if (cases.length !== expectedActorCreateTerminalCases.size) {
@@ -7278,11 +7278,11 @@ function runSelfTests(schema) {
       const result = candidate.types.find((type) => type.name === "actor-create-result");
       result.values.find((entry) => entry.name === "rejected").value = 4;
     }],
-    ["Actor rejected terminal exposes ActorRef", (candidate) => {
+    ["Actor rejected terminal drops ActorRef", (candidate) => {
       const terminal = candidate.types.find((type) => type.name === "actor-create-terminal");
       terminal.cases.find(
         (entry) => entry.when?.createResult === "rejected",
-      ).fields.push({ name: "actor", $ref: "actor-ref" });
+      ).fields = [];
     }],
     ["Actor creation terminal stores correlation", (candidate) => {
       const terminal = candidate.types.find(
