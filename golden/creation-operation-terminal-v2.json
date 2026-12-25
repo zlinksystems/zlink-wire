@@ -47,7 +47,7 @@
       "field": "ActorCreateTerminal.Case3.actor_id",
       "rule": "text8",
       "framesHex": [
-        "08011a021a00"
+        "08011a041a021001"
       ]
     },
     {

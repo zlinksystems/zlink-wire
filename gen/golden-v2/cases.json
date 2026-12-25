@@ -5225,7 +5225,9 @@
      "value": {
       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
       "creation": {
-       "case_3": {}
+       "case_3": {
+        "actor_object_generation": "1"
+       }
       }
      },
      "expect": "reject",
