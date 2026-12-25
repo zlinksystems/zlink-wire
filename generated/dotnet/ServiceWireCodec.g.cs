@@ -416,7 +416,7 @@ internal static class ServiceWireCodec
     internal abstract record ActorCreateTerminal;
     internal sealed record ActorCreateTerminalCase0(ActorCreateResult CreateResult, ActorRef Actor) : ActorCreateTerminal;
     internal sealed record ActorCreateTerminalCase1(ActorCreateResult CreateResult, ActorRef Actor) : ActorCreateTerminal;
-    internal sealed record ActorCreateTerminalCase2(ActorCreateResult CreateResult) : ActorCreateTerminal;
+    internal sealed record ActorCreateTerminalCase2(ActorCreateResult CreateResult, ActorRef Actor) : ActorCreateTerminal;
 
     internal readonly record struct CreationOperationTerminalV1(RequestTerminalResult TerminalResult, FrameworkErrorCode FailureCode, Bool8 HasCreation, ActorCreateTerminal? Creation, Bool8 HasApplicationPayload, ApplicationPayloadEnvelopeV1? ApplicationPayload);
 
@@ -1978,8 +1978,9 @@ internal static class ServiceWireCodec
         }
         else if (CreateResult == ActorCreateResult.Rejected)
         {
+            var Actor = ReadActorRef(ref selected, context);
             selected.End("actor-create-terminal");
-            var caseValue = new ActorCreateTerminalCase2(CreateResult);
+            var caseValue = new ActorCreateTerminalCase2(CreateResult, Actor);
             ActorCreateTerminal value = caseValue;
             return value;
         }
@@ -2020,6 +2021,7 @@ internal static class ServiceWireCodec
             var bodyOffset = writer.Length;
             writer.Reserve(2);
             var bodyStart = writer.Length;
+            WriteActorRef(ref writer, item.Actor, context);
             var bodyWriter = writer.At(bodyOffset);
             WriteU16(ref bodyWriter, new U16(checked((ushort)(writer.Length - bodyStart))), context);
             break;

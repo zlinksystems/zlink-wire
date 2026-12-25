@@ -3073,7 +3073,12 @@
           "when": {
             "createResult": "rejected"
           },
-          "fields": []
+          "fields": [
+            {
+              "name": "actor",
+              "$ref": "actor-ref"
+            }
+          ]
         }
       ],
       "otherwise": "protocol-error",

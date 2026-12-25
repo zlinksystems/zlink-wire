@@ -265,6 +265,8 @@ public final class ServiceWireValidator {
 
     static long knownEncodedSize(ServiceWireV1.ActorCreateTerminal.Case3 m) {
         long total = 0;
+        if (!m.getActorId().isEmpty()) total += delimitedSize(1, utf8Length(m.getActorId()));
+        if (m.getActorObjectGeneration() != 0) total += 1 + varintSize(m.getActorObjectGeneration());
         return total;
     }
 
@@ -2068,6 +2070,8 @@ public final class ServiceWireValidator {
     }
 
     private static ValidationError validate(ServiceWireV1.ActorCreateTerminal.Case3 m, ValidatorContext c, int originalOperationKind, int terminalResult) {
+        if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
+        if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
         return null;
     }
 

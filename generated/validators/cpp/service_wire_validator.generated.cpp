@@ -120,6 +120,8 @@ std::size_t known_encoded_size([[maybe_unused]] const pb::ActorCreateTerminal::C
 
 std::size_t known_encoded_size([[maybe_unused]] const pb::ActorCreateTerminal::Case3& m) {
     std::size_t total = 0;
+    if (!m.actor_id().empty()) total += length_delimited_size(1, m.actor_id().size());
+    if (m.actor_object_generation() != 0) total += 1 + varint_size(static_cast<std::uint64_t>(m.actor_object_generation()));
     return total;
 }
 
@@ -1388,6 +1390,8 @@ ValidationResult validate([[maybe_unused]] const pb::ActorCreateTerminal::Case2&
 }
 
 ValidationResult validate([[maybe_unused]] const pb::ActorCreateTerminal::Case3& m, [[maybe_unused]] const ValidatorContext& c) {
+    if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
+    if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
     return std::nullopt;
 }
 
