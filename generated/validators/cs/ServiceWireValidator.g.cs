@@ -128,9 +128,9 @@ internal static class ServiceWireValidator
         new(43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", CommandTransfer.Send),
         new(44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", CommandTransfer.Send),
         new(46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", CommandTransfer.Send),
-        new(47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(47, "user_spot_create", "UserSpotCreate", "infrastructure", "required", CommandTransfer.Request),
         new(48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", CommandTransfer.Request),
-        new(49, "actor_create", "ActorCreate", "infrastructure", "forbidden", CommandTransfer.Request),
+        new(49, "actor_create", "ActorCreate", "infrastructure", "required", CommandTransfer.Request),
         new(50, "message_follow", "MessageFollow", "infrastructure", "forbidden", CommandTransfer.Send),
         new(51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", CommandTransfer.Send),
         new(52, "relocation_state", "RelocationState", "infrastructure", "forbidden", CommandTransfer.Send),
@@ -1654,14 +1654,15 @@ internal static class ServiceWireValidator
             var byteCount = Utf8Length(m.StableType);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.StableType.Contains('\0')) return new ValidationError("text8", "stableType");
         }
-        if (!(m.Reservation != null)) return new ValidationError("required", "reservation");
-        if (m.Reservation != null)
-        {
-            if (Validate(m.Reservation, c) is { } error)
-                return At(error, "reservation");
-        }
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
+        if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.PayloadDescriptor != null)
+        {
+            if (Validate(m.PayloadDescriptor, c) is { } error)
+                return At(error, "payloadDescriptor");
+        }
+        if (PayloadFrameError(c, FramePolicy.Required, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }
 
@@ -1706,14 +1707,15 @@ internal static class ServiceWireValidator
             var byteCount = Utf8Length(m.StableType);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.StableType.Contains('\0')) return new ValidationError("text8", "stableType");
         }
-        if (!(m.Reservation != null)) return new ValidationError("required", "reservation");
-        if (m.Reservation != null)
-        {
-            if (Validate(m.Reservation, c) is { } error)
-                return At(error, "reservation");
-        }
         if (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "deadlineUnixMs");
-        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
+        if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
+        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
+        if (m.PayloadDescriptor != null)
+        {
+            if (Validate(m.PayloadDescriptor, c) is { } error)
+                return At(error, "payloadDescriptor");
+        }
+        if (PayloadFrameError(c, FramePolicy.Required, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }
 
@@ -2170,29 +2172,6 @@ internal static class ServiceWireValidator
         if (!(((((int)m.OperationKind == 2) && !(m.ReplyRoute != null)) || (!(((int)m.OperationKind == 2)) && (m.ReplyRoute != null))))) return new ValidationError("instance-reply-route", "replyRoute");
         if ((m.PayloadDescriptor != null) != (m.HasPayload)) return new ValidationError("payload-descriptor-inline", "payload");
         if (KnownEncodedSize(m) > 1048576) return new ValidationError("instance-activation-recovery-v2-encoded-size", "encodedBytes");
-        return null;
-    }
-
-    public static ValidationError? Validate(Pb.ObjectReservationFence m, ValidatorContext c = default)
-    {
-        {
-            var byteCount = Utf8Length(m.ReservationId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ReservationId.Contains('\0')) return new ValidationError("text8", "reservationId");
-        }
-        {
-            var byteCount = Utf8Length(m.ExpectedStoreVersion);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.authorityStoreVersionBytes || m.ExpectedStoreVersion.Contains('\0')) return new ValidationError("authority-store-version", "expectedStoreVersion");
-        }
-        if (m.ObjectGeneration < 1 || m.ObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "objectGeneration");
-        if (m.AuthorityOwnerGeneration < 1 || m.AuthorityOwnerGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "authorityOwnerGeneration");
-        if (m.TargetNodeRid.Length < 1 || m.TargetNodeRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "targetNodeRid");
-        if (m.TargetNodeGeneration == 0) return new ValidationError("nonzero-u64", "targetNodeGeneration");
-        {
-            var byteCount = Utf8Length(m.TargetOwnerId);
-            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.TargetOwnerId.Contains('\0')) return new ValidationError("text8", "targetOwnerId");
-        }
-        if (m.TargetOwnerLeaseGeneration < 1 || m.TargetOwnerLeaseGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "targetOwnerLeaseGeneration");
-        if (m.PendingCapacityDelta < 1) return new ValidationError("nonzero-u32", "pendingCapacityDelta");
         return null;
     }
 

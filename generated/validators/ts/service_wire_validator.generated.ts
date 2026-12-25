@@ -809,11 +809,16 @@ function v_UserSpotCreate(m: Msg, c: ValidatorContext): ValidationError | null {
     if (n > BOUNDS.shortTextBytes) return fail("text8", "stableType");
     if (s.indexOf('\u0000') !== -1) return fail("text8", "stableType");
   }
-  if (m.reservation == null) return fail('required', "reservation");
-  if (m.reservation != null) { const e = v_ObjectReservationFence(m.reservation, c); if (e !== null) return at(e, "reservation"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
-  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
+  { const b: Uint8Array = m.targetNodeRid ?? EMPTY;
+    if (b.length < 1) return fail("rid", "targetNodeRid");
+    if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+  }
+  { const v = m.targetNodeGeneration ?? 0n;
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
+  if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }
 
@@ -861,11 +866,16 @@ function v_ActorCreate(m: Msg, c: ValidatorContext): ValidationError | null {
     if (n > BOUNDS.shortTextBytes) return fail("text8", "stableType");
     if (s.indexOf('\u0000') !== -1) return fail("text8", "stableType");
   }
-  if (m.reservation == null) return fail('required', "reservation");
-  if (m.reservation != null) { const e = v_ObjectReservationFence(m.reservation, c); if (e !== null) return at(e, "reservation"); }
   { const v = m.deadlineUnixMs ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
-  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
+  { const b: Uint8Array = m.targetNodeRid ?? EMPTY;
+    if (b.length < 1) return fail("rid", "targetNodeRid");
+    if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
+  }
+  { const v = m.targetNodeGeneration ?? 0n;
+    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
+  if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }
 
@@ -1275,45 +1285,6 @@ function v_InstanceActivationRecoveryV2(m: Msg, c: ValidatorContext): Validation
   if ((m.payloadDescriptor != null) !== (m.payload != null)) return fail('payload-descriptor-inline', "payload");
   const encodedBytes = c.serializedSize?.("InstanceActivationRecoveryV2", m);
   if (encodedBytes === undefined || !Number.isSafeInteger(encodedBytes) || encodedBytes < 0 || encodedBytes > ENCODED_LIMITS["InstanceActivationRecoveryV2"]) return fail("instance-activation-recovery-v2-encoded-size", 'encodedBytes');
-  return null;
-}
-
-function v_ObjectReservationFence(m: Msg, c: ValidatorContext): ValidationError | null {
-  { const s: string = m.reservationId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "reservationId");
-    if (n < 1) return fail("text8", "reservationId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "reservationId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "reservationId");
-  }
-  { const s: string = m.expectedStoreVersion ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("authority-store-version", "expectedStoreVersion");
-    if (n < 1) return fail("authority-store-version", "expectedStoreVersion");
-    if (n > BOUNDS.authorityStoreVersionBytes) return fail("authority-store-version", "expectedStoreVersion");
-    if (s.indexOf('\u0000') !== -1) return fail("authority-store-version", "expectedStoreVersion");
-  }
-  { const v = m.objectGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "objectGeneration"); }
-  { const v = m.authorityOwnerGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "authorityOwnerGeneration"); }
-  { const b: Uint8Array = m.targetNodeRid ?? EMPTY;
-    if (b.length < 1) return fail("rid", "targetNodeRid");
-    if (b.length > BOUNDS.ridBytes) return fail("rid", "targetNodeRid");
-  }
-  { const v = m.targetNodeGeneration ?? 0n;
-    if (v === 0n) return fail("nonzero-u64", "targetNodeGeneration"); }
-  { const s: string = m.targetOwnerId ?? '';
-    const n = utf8Length(s);
-    if (n < 0) return fail("text8", "targetOwnerId");
-    if (n < 1) return fail("text8", "targetOwnerId");
-    if (n > BOUNDS.shortTextBytes) return fail("text8", "targetOwnerId");
-    if (s.indexOf('\u0000') !== -1) return fail("text8", "targetOwnerId");
-  }
-  { const v = m.targetOwnerLeaseGeneration ?? 0n;
-    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "targetOwnerLeaseGeneration"); }
-  { const v = m.pendingCapacityDelta ?? 0;
-    if (v < 1) return fail("nonzero-u32", "pendingCapacityDelta"); }
   return null;
 }
 
@@ -2955,7 +2926,6 @@ export const validators = {
   "SessionRelocationRouteUpdate.Case1": (m: Msg, c: ValidatorContext = {}) => v_SessionRelocationRouteUpdate_Case1(m, c ?? {}),
   "SessionRelocationRouteUpdate.Case2": (m: Msg, c: ValidatorContext = {}) => v_SessionRelocationRouteUpdate_Case2(m, c ?? {}),
   "InstanceActivationRecoveryV2": (m: Msg, c: ValidatorContext = {}) => v_InstanceActivationRecoveryV2(m, c ?? {}),
-  "ObjectReservationFence": (m: Msg, c: ValidatorContext = {}) => v_ObjectReservationFence(m, c ?? {}),
   "ActorRouteFence": (m: Msg, c: ValidatorContext = {}) => v_ActorRouteFence(m, c ?? {}),
   "SpotRouteFence": (m: Msg, c: ValidatorContext = {}) => v_SpotRouteFence(m, c ?? {}),
   "UserSpotCloseFenceV1": (m: Msg, c: ValidatorContext = {}) => v_UserSpotCloseFenceV1(m, c ?? {}),
@@ -3100,9 +3070,9 @@ export const COMMANDS = {
   session_relocation_sealed: {"id":43,"message":"SessionRelocationSealed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
   session_relocation_route: {"id":44,"message":"SessionRelocationRoute","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
   reply_relay_ack: {"id":46,"message":"ReplyRelayAck","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
-  user_spot_create: {"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  user_spot_create: {"id":47,"message":"UserSpotCreate","layer":"infrastructure","payloadFrame":"required","transfer":"request"},
   user_spot_close: {"id":48,"message":"UserSpotClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
-  actor_create: {"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
+  actor_create: {"id":49,"message":"ActorCreate","layer":"infrastructure","payloadFrame":"required","transfer":"request"},
   message_follow: {"id":50,"message":"MessageFollow","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
   bound_session_replaced: {"id":51,"message":"BoundSessionReplaced","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
   relocation_state: {"id":52,"message":"RelocationState","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},

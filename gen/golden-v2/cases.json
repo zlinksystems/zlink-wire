@@ -4,7 +4,7 @@
   {
    "out": "actor-create-v2",
    "legacy": "actor-create-v1",
-   "encoding": "head segment = ServiceRecord protobuf (field 49 actor_create); zero trailing bytes",
+   "encoding": "head segment = ServiceRecord protobuf (field 49 actor_create); trailing bytes are the payload described by payload_descriptor (may be empty)",
    "cases": [
     {
      "id": "actorCreate",
@@ -23,21 +23,51 @@
        "source_node_generation": "4",
        "actor_id": "actor-a",
        "stable_type": "player",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "actorCreateEmptyPayload",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": ""
      }
     },
     {
@@ -57,21 +87,19 @@
        "source_node_generation": "4",
        "actor_id": "actor-a",
        "stable_type": "player",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "validator",
@@ -79,7 +107,108 @@
      "rule": "not-both-zero"
     },
     {
-     "id": "truncatedDeadline",
+     "id": "missingTargetNodeRid",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "deadline_unix_ms": "10",
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreate.target_node_rid",
+     "rule": "rid"
+    },
+    {
+     "id": "zeroTargetNodeGeneration",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreate.target_node_generation",
+     "note": "zero is omitted from protobuf bytes (proto3 implicit presence)",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "missingPayloadDescriptor",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "actor_id": "actor-a",
+       "stable_type": "player",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "target_node_generation": "7"
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "ActorCreate.payload_descriptor",
+     "rule": "payload-descriptor-frame"
+    },
+    {
+     "id": "truncatedPayloadDescriptor",
      "legacy": "malformed.truncatedDeadline",
      "message": "ServiceRecord",
      "value": {
@@ -95,21 +224,19 @@
        "source_node_generation": "4",
        "actor_id": "actor-a",
        "stable_type": "player",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "parse",
@@ -134,21 +261,19 @@
        "source_node_generation": "4",
        "actor_id": "actor-a",
        "stable_type": "player",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "parse",
@@ -161,7 +286,7 @@
   {
    "out": "user-spot-create-v2",
    "legacy": "user-spot-create-v1",
-   "encoding": "head segment = ServiceRecord protobuf (field 47 user_spot_create); zero trailing bytes",
+   "encoding": "head segment = ServiceRecord protobuf (field 47 user_spot_create); trailing bytes are the payload described by payload_descriptor (may be empty)",
    "cases": [
     {
      "id": "userSpotCreate",
@@ -180,21 +305,51 @@
        "source_node_generation": "4",
        "spot_id": "spot-a",
        "stable_type": "chat",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
+     "id": "userSpotCreateEmptyPayload",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": ""
      }
     },
     {
@@ -213,21 +368,19 @@
        "source_node_generation": "4",
        "spot_id": "spot-a",
        "stable_type": "chat",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "validator",
@@ -236,7 +389,108 @@
      "rule": "nonzero-u64"
     },
     {
-     "id": "truncatedDeadline",
+     "id": "missingTargetNodeRid",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "deadline_unix_ms": "10",
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "UserSpotCreate.target_node_rid",
+     "rule": "rid"
+    },
+    {
+     "id": "zeroTargetNodeGeneration",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "UserSpotCreate.target_node_generation",
+     "note": "zero is omitted from protobuf bytes (proto3 implicit presence)",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "missingPayloadDescriptor",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "user_spot_create": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "source_node_rid": {
+        "utf8": "src"
+       },
+       "source_node_generation": "4",
+       "spot_id": "spot-a",
+       "stable_type": "chat",
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
+       },
+       "target_node_generation": "7"
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "UserSpotCreate.payload_descriptor",
+     "rule": "payload-descriptor-frame"
+    },
+    {
+     "id": "truncatedPayloadDescriptor",
      "legacy": "malformed.truncatedDeadline",
      "message": "ServiceRecord",
      "value": {
@@ -252,21 +506,19 @@
        "source_node_generation": "4",
        "spot_id": "spot-a",
        "stable_type": "chat",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "parse",
@@ -291,21 +543,19 @@
        "source_node_generation": "4",
        "spot_id": "spot-a",
        "stable_type": "chat",
-       "reservation": {
-        "reservation_id": "reserve-1",
-        "expected_store_version": "store-v1",
-        "object_generation": "5",
-        "authority_owner_generation": "6",
-        "target_node_rid": {
-         "utf8": "dst"
-        },
-        "target_node_generation": "7",
-        "target_owner_id": "owner-a",
-        "target_owner_lease_generation": "8",
-        "pending_capacity_delta": 9
+       "deadline_unix_ms": "10",
+       "target_node_rid": {
+        "utf8": "dst"
        },
-       "deadline_unix_ms": "10"
+       "target_node_generation": "7",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkCreationRequest",
+        "content_type": "application/json"
+       }
       }
+     },
+     "payload": {
+      "hex": "7b7d"
      },
      "expect": "reject",
      "layer": "parse",

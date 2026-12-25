@@ -151,9 +151,9 @@ inline constexpr std::array<command_info_t, 40> COMMANDS{{
     {43, "session_relocation_sealed", "SessionRelocationSealed", "infrastructure", "forbidden", command_transfer::send},
     {44, "session_relocation_route", "SessionRelocationRoute", "infrastructure", "forbidden", command_transfer::send},
     {46, "reply_relay_ack", "ReplyRelayAck", "infrastructure", "forbidden", command_transfer::send},
-    {47, "user_spot_create", "UserSpotCreate", "infrastructure", "forbidden", command_transfer::request},
+    {47, "user_spot_create", "UserSpotCreate", "infrastructure", "required", command_transfer::request},
     {48, "user_spot_close", "UserSpotClose", "infrastructure", "forbidden", command_transfer::request},
-    {49, "actor_create", "ActorCreate", "infrastructure", "forbidden", command_transfer::request},
+    {49, "actor_create", "ActorCreate", "infrastructure", "required", command_transfer::request},
     {50, "message_follow", "MessageFollow", "infrastructure", "forbidden", command_transfer::send},
     {51, "bound_session_replaced", "BoundSessionReplaced", "infrastructure", "forbidden", command_transfer::send},
     {52, "relocation_state", "RelocationState", "infrastructure", "forbidden", command_transfer::send},
@@ -361,7 +361,6 @@ bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
 [[nodiscard]] ValidationResult validate(const pb::SessionRelocationRouteUpdate::Case1& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::SessionRelocationRouteUpdate::Case2& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::InstanceActivationRecoveryV2& message, const ValidatorContext& context = {});
-[[nodiscard]] ValidationResult validate(const pb::ObjectReservationFence& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorRouteFence& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::SpotRouteFence& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::UserSpotCloseFenceV1& message, const ValidatorContext& context = {});

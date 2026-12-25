@@ -666,11 +666,13 @@ message ReplyRelayAck {
   ReplyRelayAckStatus status = 6;
 }
 
-// frame: forbidden
+// frame: required
 // layer: infrastructure
 // runtime: user-spot-terminal-operation-integrity
 // transfer: request
 message UserSpotCreate {
+  reserved 7;
+  reserved "reservation";
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
   // message; rules: required
@@ -683,10 +685,15 @@ message UserSpotCreate {
   string spot_id = 5;
   // text; rules: text8
   string stable_type = 6;
-  // message; rules: required
-  ObjectReservationFence reservation = 7;
   // timestamp — framework/languages/cpp/framework/src/runtime/messaging/request_deadline.hpp:28; rules: nonzero-u64
   uint64 deadline_unix_ms = 8;
+  // bytes; rules: rid
+  bytes target_node_rid = 9;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 10;
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
+  // message; rules: -
+  PayloadDescriptor payload_descriptor = 11;
 }
 
 // frame: forbidden
@@ -707,11 +714,13 @@ message UserSpotClose {
   uint64 deadline_unix_ms = 6;
 }
 
-// frame: forbidden
+// frame: required
 // layer: infrastructure
 // runtime: actor-create-terminal-operation-integrity
 // transfer: request
 message ActorCreate {
+  reserved 7;
+  reserved "reservation";
   // counter — framework/languages/cpp/framework/src/runtime/mesh/raw_mesh_node_owner.cpp:3129; rules: nonzero-u64
   uint64 correlation = 1;
   // message; rules: required
@@ -724,10 +733,15 @@ message ActorCreate {
   string actor_id = 5;
   // text; rules: text8
   string stable_type = 6;
-  // message; rules: required
-  ObjectReservationFence reservation = 7;
   // timestamp — framework/languages/cpp/framework/src/runtime/messaging/request_deadline.hpp:28; rules: nonzero-u64
   uint64 deadline_unix_ms = 8;
+  // bytes; rules: rid
+  bytes target_node_rid = 9;
+  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
+  fixed64 target_node_generation = 10;
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
+  // message; rules: -
+  PayloadDescriptor payload_descriptor = 11;
 }
 
 // frame: forbidden
@@ -1202,27 +1216,6 @@ message InstanceActivationRecoveryV2 {
   // raw serializer bytes of the application payload, stored inline because this is a Store value, not a framed record.
   // bytes; rules: -
   optional bytes payload = 16;
-}
-
-message ObjectReservationFence {
-  // text; rules: text8
-  string reservation_id = 1;
-  // text; rules: authority-store-version
-  string expected_store_version = 2;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
-  uint64 object_generation = 3;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1228; rules: nonzero-u64
-  uint64 authority_owner_generation = 4;
-  // bytes; rules: rid
-  bytes target_node_rid = 5;
-  // random token — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_runtime_start.cpp:23; rules: nonzero-u64
-  fixed64 target_node_generation = 6;
-  // text; rules: text8
-  string target_owner_id = 7;
-  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:396; rules: nonzero-u64
-  uint64 target_owner_lease_generation = 8;
-  // count — framework/languages/cpp/framework/src/runtime/mesh/mesh_node_host_user_spot.cpp:116; rules: nonzero-u32
-  uint32 pending_capacity_delta = 9;
 }
 
 // runtime: actor-route-authority-fence

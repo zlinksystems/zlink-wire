@@ -75,7 +75,6 @@ export const limitsByName = {
   "endpoint": {"kind": "string", "maxBytes": {"$bound": "endpointBytes"}, "minBytes": 1, "nul": "forbidden", "utf8": true},
   "metadata-value": {"kind": "string", "maxBytes": {"$bound": "metadataBytes"}, "minBytes": 0, "nul": "forbidden", "utf8": true},
   "nonempty-text16": {"kind": "string", "maxBytes": {"$bound": "blobBytes"}, "minBytes": 1, "nul": "forbidden", "utf8": true},
-  "nonzero-u32": {"kind": "int", "max": {"$bound": "uint32Max"}, "min": 1},
   "nonzero-u64": {"kind": "int", "min": 1},
   "bounded-nonzero-u64": {"kind": "int", "max": {"$bound": "signed64Max"}, "min": 1},
   "object-capacity-limit": {"kind": "int", "max": {"$bound": "objectTypeCapacityMaximum"}, "min": 1},
@@ -149,7 +148,6 @@ export const fieldRules = {
   "endpoint": {"rule": "endpoint"},
   "metadata-value": {"rule": "metadata-value"},
   "nonempty-text16": {"rule": "nonempty-text16"},
-  "nonzero-u32": {"rule": "nonzero-u32"},
   // Select the bounds from the annotated kind while preserving the rule name in diagnostics.
   'nonzero-u64': { rule: 'nonzero-u64', ruleByKind: nonzeroU64ByKind },
   "object-capacity-limit": {"rule": "object-capacity-limit"},
