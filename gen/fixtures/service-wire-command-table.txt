@@ -1,5 +1,5 @@
-# 0fe06da4a6 framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.ko.md §3
-reserved 7..15,26,32,35,37,41,45,56..255
+# 7e470b813e framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.ko.md §3
+reserved 7..15,26,32,35,37,41,45,57..255
 # ID command layer frame metadata transfer
 1 hello infrastructure none — send
 2 admit infrastructure none — send
@@ -41,3 +41,4 @@ reserved 7..15,26,32,35,37,41,45,56..255
 53 relocationFailed infrastructure none — reply
 54 boundSessionClose infrastructure none — request
 55 instanceSpotFollow application required allowed send
+56 boundSessionReply infrastructure optional — send

@@ -33,12 +33,12 @@ public final class ServiceWireValidator {
         public static final String joinRelocationSnapshotContentType = "application/vnd.zlink.actor-relocation.snapshot";
         public static final long ACTOR_BINDING_REPLACEMENT_CLOSE_DELAY_MS = (long) RUNTIME_RULES.get(8).tuple().get(2);
         public static final long ACTOR_CREATION_TERMINAL_RETENTION_MS = (long) RUNTIME_RULES.get(26).tuple().get(3);
-        public static final long OWNER_LEASE_RENEW_INTERVAL_MS = (long) RUNTIME_RULES.get(37).tuple().get(1);
-        public static final long OWNER_LEASE_TTL_MS = (long) RUNTIME_RULES.get(37).tuple().get(2);
-        public static final long OWNER_LEASE_RENEW_TIMEOUT_MS = (long) RUNTIME_RULES.get(37).tuple().get(3);
-        public static final long OWNER_LEASE_FENCING_MARGIN_MS = (long) RUNTIME_RULES.get(37).tuple().get(4);
+        public static final long OWNER_LEASE_RENEW_INTERVAL_MS = (long) RUNTIME_RULES.get(38).tuple().get(1);
+        public static final long OWNER_LEASE_TTL_MS = (long) RUNTIME_RULES.get(38).tuple().get(2);
+        public static final long OWNER_LEASE_RENEW_TIMEOUT_MS = (long) RUNTIME_RULES.get(38).tuple().get(3);
+        public static final long OWNER_LEASE_FENCING_MARGIN_MS = (long) RUNTIME_RULES.get(38).tuple().get(4);
         public static final long UNSPECIFIED_COMPLETE_MESSAGE_BOUND = (long) RUNTIME_RULES.get(28).tuple().get(1);
-        public static final String FRAMEWORK_JSON_CONTENT_TYPE = (String) RUNTIME_RULES.get(43).tuple().get(1);
+        public static final String FRAMEWORK_JSON_CONTENT_TYPE = (String) RUNTIME_RULES.get(44).tuple().get(1);
     }
 
     public static final class BOUNDS {
@@ -119,7 +119,8 @@ public final class ServiceWireValidator {
         new CommandInfo(52, "relocation_state", "RelocationState", "infrastructure", "forbidden", CommandTransfer.SEND),
         new CommandInfo(53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", CommandTransfer.REPLY),
         new CommandInfo(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.REQUEST),
-        new CommandInfo(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.SEND)
+        new CommandInfo(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.SEND),
+        new CommandInfo(56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", CommandTransfer.SEND)
     );
 
     public record RuntimeRule(String name, List<?> tuple) {}
@@ -157,6 +158,7 @@ public final class ServiceWireValidator {
         new RuntimeRule("relocation-handoff-integrity", List.of(40L, "relocationPrepare")),
         new RuntimeRule("relocation-target-attempt-integrity", List.of(30L, "relocationReady")),
         new RuntimeRule("relocation-coordinator-authorization-integrity", List.of(40L, "relocationPrepare")),
+        new RuntimeRule("bound-session-reply-order-integrity", List.of(56L, "boundSessionReply")),
         new RuntimeRule("bound-session-relocation-barrier-integrity", List.of(42L, "sessionRelocationSeal")),
         new RuntimeRule("transport-admission-integrity", List.of("ServiceAdmission", "framework-service-v15")),
         new RuntimeRule("frozen-record-integrity", List.of("FrozenRecord")),
@@ -730,6 +732,10 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getInstanceSpotFollow(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "instanceSpotFollow");
         }
+        if (m.hasBoundSessionReply()) {
+            ValidationError error = validate(m.getBoundSessionReply(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "boundSessionReply");
+        }
         if (m.getCommandCase() == ServiceWireV1.ServiceRecord.CommandCase.COMMAND_NOT_SET) return fail("ServiceRecord", "command");
         return null;
     }
@@ -949,6 +955,7 @@ public final class ServiceWireValidator {
         if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         if (((m.hasTail() && m.getTail().hasCase5() && m.getTail().getCase5().getCreateResultValue() == 2L) || (m.hasTail() && m.getTail().hasCase7() && m.getTail().getCase7().hasCreation() && m.getTail().getCase7().getCreation().hasCase1())) && !(!(m.hasPayloadDescriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
+        if ((m.hasTail() && m.getTail().hasOtherwiseCase() && m.getTail().getOtherwiseCase().hasBoundSessionReplied()) && !(((m.getTerminalResultValue() == 1L) && !(m.hasPayloadDescriptor())))) return fail("bound-session-replied-has-no-result", "tail");
         ValidationError frameError = payloadFrameError(c, FramePolicy.OPTIONAL, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;
@@ -1361,6 +1368,35 @@ public final class ServiceWireValidator {
             if (error != null) return at(error, "payloadDescriptor");
         }
         ValidationError frameError = payloadFrameError(c, FramePolicy.REQUIRED, (m.hasPayloadDescriptor()), "payloadDescriptor");
+        if (frameError != null) return frameError;
+        return null;
+    }
+
+    public static ValidationError validate(ServiceWireV1.BoundSessionReply m) {
+        return validate(m, ValidatorContext.EMPTY);
+    }
+
+    public static ValidationError validate(ServiceWireV1.BoundSessionReply m, ValidatorContext c) {
+        return validate(m, c, c.originalOperationKind(), c.terminalResult());
+    }
+
+    private static ValidationError validate(ServiceWireV1.BoundSessionReply m, ValidatorContext c, int originalOperationKind, int terminalResult) {
+        if (!m.hasOperation()) return fail("required", "operation");
+        if (m.hasOperation()) {
+            ValidationError error = validate(m.getOperation(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "operation");
+        }
+        if (m.getSourceBindingGeneration() == 0 || Long.compareUnsigned(m.getSourceBindingGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceBindingGeneration");
+        if (m.getSourceSessionSequence() == 0 || Long.compareUnsigned(m.getSourceSessionSequence(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "sourceSessionSequence");
+        if (m.getTerminalResultValue() != 1 && m.getTerminalResultValue() != 102 && m.getTerminalResultValue() != 103 && m.getTerminalResultValue() != 104 && m.getTerminalResultValue() != 105 && m.getTerminalResultValue() != 106 && m.getTerminalResultValue() != 107 && m.getTerminalResultValue() != 108 && m.getTerminalResultValue() != 109 && m.getTerminalResultValue() != 110 && m.getTerminalResultValue() != 111 && m.getTerminalResultValue() != 112 && m.getTerminalResultValue() != 113 && m.getTerminalResultValue() != 114) return fail("request-terminal-result", "terminalResult");
+        if (m.hasFailureCode() && (m.getFailureCodeValue() != 2 && m.getFailureCodeValue() != 3 && m.getFailureCodeValue() != 4 && m.getFailureCodeValue() != 5 && m.getFailureCodeValue() != 6 && m.getFailureCodeValue() != 7 && m.getFailureCodeValue() != 8 && m.getFailureCodeValue() != 9 && m.getFailureCodeValue() != 10 && m.getFailureCodeValue() != 11 && m.getFailureCodeValue() != 12 && m.getFailureCodeValue() != 13 && m.getFailureCodeValue() != 14 && m.getFailureCodeValue() != 15 && m.getFailureCodeValue() != 16 && m.getFailureCodeValue() != 17 && m.getFailureCodeValue() != 18 && m.getFailureCodeValue() != 19 && m.getFailureCodeValue() != 20 && m.getFailureCodeValue() != 21 && m.getFailureCodeValue() != 22 && m.getFailureCodeValue() != 23 && m.getFailureCodeValue() != 34 && m.getFailureCodeValue() != 35 && m.getFailureCodeValue() != 36)) return fail("framework-error-code", "failureCode");
+        if (m.hasPayloadDescriptor()) {
+            ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "payloadDescriptor");
+        }
+        if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
+        if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
+        ValidationError frameError = payloadFrameError(c, FramePolicy.OPTIONAL, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;
     }
@@ -2614,6 +2650,18 @@ public final class ServiceWireValidator {
         return null;
     }
 
+    public static ValidationError validate(ServiceWireV1.BoundSessionReplied m) {
+        return validate(m, ValidatorContext.EMPTY);
+    }
+
+    public static ValidationError validate(ServiceWireV1.BoundSessionReplied m, ValidatorContext c) {
+        return validate(m, c, c.originalOperationKind(), c.terminalResult());
+    }
+
+    private static ValidationError validate(ServiceWireV1.BoundSessionReplied m, ValidatorContext c, int originalOperationKind, int terminalResult) {
+        return null;
+    }
+
     public static ValidationError validate(ServiceWireV1.BoundSessionTail m) {
         return validate(m, ValidatorContext.EMPTY);
     }
@@ -3506,6 +3554,10 @@ public final class ServiceWireValidator {
     }
 
     private static ValidationError validate(ServiceWireV1.RequestSpecificTail.OtherwiseCase m, ValidatorContext c, int originalOperationKind, int terminalResult) {
+        if (m.hasBoundSessionReplied()) {
+            ValidationError error = validate(m.getBoundSessionReplied(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "boundSessionReplied");
+        }
         return null;
     }
 

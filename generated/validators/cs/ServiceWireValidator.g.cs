@@ -49,12 +49,12 @@ internal static class ServiceWireValidator
         public const string joinRelocationSnapshotContentType = "application/vnd.zlink.actor-relocation.snapshot";
         public static readonly long ActorBindingReplacementCloseDelayMs = RUNTIME_RULES[8].Tuple[2].Number!.Value;
         public static readonly long ActorCreationTerminalRetentionMs = RUNTIME_RULES[26].Tuple[3].Number!.Value;
-        public static readonly long OwnerLeaseRenewIntervalMs = RUNTIME_RULES[37].Tuple[1].Number!.Value;
-        public static readonly long OwnerLeaseTtlMs = RUNTIME_RULES[37].Tuple[2].Number!.Value;
-        public static readonly long OwnerLeaseRenewTimeoutMs = RUNTIME_RULES[37].Tuple[3].Number!.Value;
-        public static readonly long OwnerLeaseFencingMarginMs = RUNTIME_RULES[37].Tuple[4].Number!.Value;
+        public static readonly long OwnerLeaseRenewIntervalMs = RUNTIME_RULES[38].Tuple[1].Number!.Value;
+        public static readonly long OwnerLeaseTtlMs = RUNTIME_RULES[38].Tuple[2].Number!.Value;
+        public static readonly long OwnerLeaseRenewTimeoutMs = RUNTIME_RULES[38].Tuple[3].Number!.Value;
+        public static readonly long OwnerLeaseFencingMarginMs = RUNTIME_RULES[38].Tuple[4].Number!.Value;
         public static readonly long UnspecifiedCompleteMessageBound = RUNTIME_RULES[28].Tuple[1].Number!.Value;
-        public static readonly string FrameworkJsonContentType = RUNTIME_RULES[43].Tuple[1].Text!;
+        public static readonly string FrameworkJsonContentType = RUNTIME_RULES[44].Tuple[1].Text!;
     }
 
     public static class BOUNDS
@@ -137,6 +137,7 @@ internal static class ServiceWireValidator
         new(53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", CommandTransfer.Reply),
         new(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.Request),
         new(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.Send),
+        new(56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", CommandTransfer.Send),
     ]);
 
     private static readonly RuntimeRule[] RuntimeRules =
@@ -174,6 +175,7 @@ internal static class ServiceWireValidator
         new("relocation-handoff-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(40), new("relocationPrepare")])),
         new("relocation-target-attempt-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(30), new("relocationReady")])),
         new("relocation-coordinator-authorization-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(40), new("relocationPrepare")])),
+        new("bound-session-reply-order-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(56), new("boundSessionReply")])),
         new("bound-session-relocation-barrier-integrity", Array.AsReadOnly<RuntimeRuleValue>([new(42), new("sessionRelocationSeal")])),
         new("transport-admission-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("ServiceAdmission"), new("framework-service-v15")])),
         new("frozen-record-integrity", Array.AsReadOnly<RuntimeRuleValue>([new("FrozenRecord")])),
@@ -852,6 +854,11 @@ internal static class ServiceWireValidator
             if (Validate(m.InstanceSpotFollow, c) is { } error)
                 return At(error, "instanceSpotFollow");
         }
+        if (m.BoundSessionReply != null)
+        {
+            if (Validate(m.BoundSessionReply, c) is { } error)
+                return At(error, "boundSessionReply");
+        }
         if (m.CommandCase == Pb.ServiceRecord.CommandOneofCase.None) return new ValidationError("ServiceRecord", "command");
         return null;
     }
@@ -1006,6 +1013,7 @@ internal static class ServiceWireValidator
         if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         if (((m.Tail?.Case5 != null && (int)m.Tail.Case5.CreateResult == 2) || (m.Tail?.Case7?.Creation?.Case1 != null)) && !(!(m.PayloadDescriptor != null))) return new ValidationError("reply-existing-has-no-application-payload", "payloadDescriptor");
+        if ((m.Tail?.OtherwiseCase?.BoundSessionReplied != null) && !((((int)m.TerminalResult == 1) && !(m.PayloadDescriptor != null)))) return new ValidationError("bound-session-replied-has-no-result", "tail");
         if (PayloadFrameError(c, FramePolicy.Optional, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }
@@ -1386,6 +1394,29 @@ internal static class ServiceWireValidator
                 return At(error, "payloadDescriptor");
         }
         if (PayloadFrameError(c, FramePolicy.Required, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
+        return null;
+    }
+
+    public static ValidationError? Validate(Pb.BoundSessionReply m, ValidatorContext c = default)
+    {
+        if (!(m.Operation != null)) return new ValidationError("required", "operation");
+        if (m.Operation != null)
+        {
+            if (Validate(m.Operation, c) is { } error)
+                return At(error, "operation");
+        }
+        if (m.SourceBindingGeneration < 1 || m.SourceBindingGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceBindingGeneration");
+        if (m.SourceSessionSequence < 1 || m.SourceSessionSequence > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "sourceSessionSequence");
+        if ((int)m.TerminalResult is not (1 or 102 or 103 or 104 or 105 or 106 or 107 or 108 or 109 or 110 or 111 or 112 or 113 or 114)) return new ValidationError("request-terminal-result", "terminalResult");
+        if (m.HasFailureCode && (int)m.FailureCode is not (2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 34 or 35 or 36)) return new ValidationError("framework-error-code", "failureCode");
+        if (m.PayloadDescriptor != null)
+        {
+            if (Validate(m.PayloadDescriptor, c) is { } error)
+                return At(error, "payloadDescriptor");
+        }
+        if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
+        if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
+        if (PayloadFrameError(c, FramePolicy.Optional, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }
 
@@ -2440,6 +2471,11 @@ internal static class ServiceWireValidator
         return null;
     }
 
+    public static ValidationError? Validate(Pb.BoundSessionReplied m, ValidatorContext c = default)
+    {
+        return null;
+    }
+
     public static ValidationError? Validate(Pb.BoundSessionTail m, ValidatorContext c = default)
     {
         if (m.SourceSessionRid.Length < 1 || m.SourceSessionRid.Length > BOUNDS.ridBytes) return new ValidationError("rid", "sourceSessionRid");
@@ -3134,6 +3170,11 @@ internal static class ServiceWireValidator
 
     public static ValidationError? Validate(Pb.RequestSpecificTail.Types.OtherwiseCase m, ValidatorContext c = default)
     {
+        if (m.BoundSessionReplied != null)
+        {
+            if (Validate(m.BoundSessionReplied, c) is { } error)
+                return At(error, "boundSessionReplied");
+        }
         return null;
     }
 

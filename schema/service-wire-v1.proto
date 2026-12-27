@@ -28,7 +28,7 @@ message ServiceRecord {
   reserved 37;
   reserved 41;
   reserved 45;
-  reserved 56 to 255;
+  reserved 57 to 255;
   oneof command {
     // oneof case; rules: -
     Hello hello = 1;
@@ -110,6 +110,8 @@ message ServiceRecord {
     BoundSessionClose bound_session_close = 54;
     // oneof case; rules: -
     InstanceSpotFollow instance_spot_follow = 55;
+    // oneof case; rules: -
+    BoundSessionReply bound_session_reply = 56;
   }
 }
 
@@ -220,7 +222,7 @@ message ChannelRequest {
   PayloadDescriptor payload_descriptor = 3;
 }
 
-// rules: terminal-failure-integrity, reply-existing-has-no-application-payload
+// rules: terminal-failure-integrity, reply-existing-has-no-application-payload, bound-session-replied-has-no-result
 // frame: optional
 // layer: infrastructure
 // transfer: reply
@@ -481,6 +483,28 @@ message BoundSessionSend {
   // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 4;
+}
+
+// The result of an actorRequest with a bound session tail, in the order of the binding's other records.
+// frame: optional
+// layer: infrastructure
+// runtime: bound-session-reply-order-integrity
+// rules: terminal-failure-integrity
+// transfer: send
+message BoundSessionReply {
+  // message; rules: required
+  OperationId operation = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:302; rules: nonzero-u64
+  uint64 source_binding_generation = 2;
+  // counter — framework/languages/cpp/framework/src/runtime/stateful/stream_session_registry.cpp:474; rules: nonzero-u64
+  uint64 source_session_sequence = 3;
+  // enum; rules: request-terminal-result
+  RequestTerminalResult terminal_result = 4;
+  // enum; rules: framework-error-code
+  optional FrameworkErrorCode failure_code = 5;
+  // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); absent requires zero bytes after the head.
+  // message; rules: -
+  PayloadDescriptor payload_descriptor = 6;
 }
 
 // frame: forbidden
@@ -1420,6 +1444,8 @@ message StoreTime {
   uint64 store_time_ms = 2;
 }
 
+message BoundSessionReplied {}
+
 message BoundSessionTail {
   // bytes; rules: rid
   bytes source_session_rid = 1;
@@ -1777,7 +1803,11 @@ message RequestSpecificTail {
     // message; rules: required
     ActorCreateTerminal creation = 1;
   }
-  message OtherwiseCase {}
+  message OtherwiseCase {
+    // Present only when the result of an actorRequest with a bound session tail was sent as boundSessionReply.
+    // message; rules: -
+    BoundSessionReplied bound_session_replied = 1;
+  }
   oneof selected_case {
     // case: originalOperationKind=MESH_OPERATION_KIND_ACTOR_LOOKUP, terminalResult=REQUEST_TERMINAL_RESULT_OK
     // oneof case; rules: -

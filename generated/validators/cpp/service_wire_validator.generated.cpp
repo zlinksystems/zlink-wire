@@ -591,6 +591,9 @@ ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_u
     if (m.has_instance_spot_follow()) {
         if (auto error = validate(m.instance_spot_follow(), c)) return at(*error, "instanceSpotFollow");
     }
+    if (m.has_bound_session_reply()) {
+        if (auto error = validate(m.bound_session_reply(), c)) return at(*error, "boundSessionReply");
+    }
     if (m.command_case() == pb::ServiceRecord::COMMAND_NOT_SET) return fail("ServiceRecord", "command");
     return std::nullopt;
 }
@@ -702,6 +705,7 @@ ValidationResult validate([[maybe_unused]] const pb::Reply& m, [[maybe_unused]] 
     if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     if (((m.has_tail() && m.tail().has_case_5() && m.tail().case_5().create_result() == 2LL) || (m.has_tail() && m.tail().has_case_7() && m.tail().case_7().has_creation() && m.tail().case_7().creation().has_case_1())) && !(!(m.has_payload_descriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
+    if ((m.has_tail() && m.tail().has_otherwise_case() && m.tail().otherwise_case().has_bound_session_replied()) && !(((m.terminal_result() == 1LL) && !(m.has_payload_descriptor())))) return fail("bound-session-replied-has-no-result", "tail");
     if (auto error = payload_frame_error(c, FramePolicy::optional, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }
@@ -957,6 +961,24 @@ ValidationResult validate([[maybe_unused]] const pb::BoundSessionSend& m, [[mayb
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
     if (auto error = payload_frame_error(c, FramePolicy::required, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
+    return std::nullopt;
+}
+
+ValidationResult validate([[maybe_unused]] const pb::BoundSessionReply& m, [[maybe_unused]] const ValidatorContext& c) {
+    if (!m.has_operation()) return fail("required", "operation");
+    if (m.has_operation()) {
+        if (auto error = validate(m.operation(), c)) return at(*error, "operation");
+    }
+    if (m.source_binding_generation() < 1LL || m.source_binding_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceBindingGeneration");
+    if (m.source_session_sequence() < 1LL || m.source_session_sequence() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceSessionSequence");
+    if (m.terminal_result() != 1 && m.terminal_result() != 102 && m.terminal_result() != 103 && m.terminal_result() != 104 && m.terminal_result() != 105 && m.terminal_result() != 106 && m.terminal_result() != 107 && m.terminal_result() != 108 && m.terminal_result() != 109 && m.terminal_result() != 110 && m.terminal_result() != 111 && m.terminal_result() != 112 && m.terminal_result() != 113 && m.terminal_result() != 114) return fail("request-terminal-result", "terminalResult");
+    if (m.has_failure_code() && (m.failure_code() != 2 && m.failure_code() != 3 && m.failure_code() != 4 && m.failure_code() != 5 && m.failure_code() != 6 && m.failure_code() != 7 && m.failure_code() != 8 && m.failure_code() != 9 && m.failure_code() != 10 && m.failure_code() != 11 && m.failure_code() != 12 && m.failure_code() != 13 && m.failure_code() != 14 && m.failure_code() != 15 && m.failure_code() != 16 && m.failure_code() != 17 && m.failure_code() != 18 && m.failure_code() != 19 && m.failure_code() != 20 && m.failure_code() != 21 && m.failure_code() != 22 && m.failure_code() != 23 && m.failure_code() != 34 && m.failure_code() != 35 && m.failure_code() != 36)) return fail("framework-error-code", "failureCode");
+    if (m.has_payload_descriptor()) {
+        if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
+    }
+    if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
+    if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
+    if (auto error = payload_frame_error(c, FramePolicy::optional, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }
 
@@ -1682,6 +1704,10 @@ ValidationResult validate([[maybe_unused]] const pb::StoreTime& m, [[maybe_unuse
     return std::nullopt;
 }
 
+ValidationResult validate([[maybe_unused]] const pb::BoundSessionReplied& m, [[maybe_unused]] const ValidatorContext& c) {
+    return std::nullopt;
+}
+
 ValidationResult validate([[maybe_unused]] const pb::BoundSessionTail& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.source_session_rid().size() < 1LL || m.source_session_rid().size() > BOUNDS.ridBytes) return fail("rid", "sourceSessionRid");
     if (m.source_binding_generation() < 1LL || m.source_binding_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "sourceBindingGeneration");
@@ -2163,6 +2189,9 @@ ValidationResult validate([[maybe_unused]] const pb::RequestSpecificTail::Case7&
 }
 
 ValidationResult validate([[maybe_unused]] const pb::RequestSpecificTail::OtherwiseCase& m, [[maybe_unused]] const ValidatorContext& c) {
+    if (m.has_bound_session_replied()) {
+        if (auto error = validate(m.bound_session_replied(), c)) return at(*error, "boundSessionReplied");
+    }
     return std::nullopt;
 }
 
