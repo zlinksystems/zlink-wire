@@ -955,7 +955,7 @@ public final class ServiceWireValidator {
         if (!validTerminalFailure(m.getTerminalResultValue(), m.hasFailureCode() ? m.getFailureCodeValue() : null)) return fail("terminal-failure-integrity", "failureCode");
         if (m.getTerminalResultValue() != 1 && m.hasPayloadDescriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
         if (((m.hasTail() && m.getTail().hasCase5() && m.getTail().getCase5().getCreateResultValue() == 2L) || (m.hasTail() && m.getTail().hasCase7() && m.getTail().getCase7().hasCreation() && m.getTail().getCase7().getCreation().hasCase1())) && !(!(m.hasPayloadDescriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
-        if ((m.hasTail() && m.getTail().hasOtherwiseCase() && m.getTail().getOtherwiseCase().hasBoundSessionReplied()) && !(((m.getTerminalResultValue() == 1L) && !(m.hasPayloadDescriptor())))) return fail("bound-session-replied-has-no-result", "tail");
+        if ((m.hasTail() && m.getTail().hasOtherwiseCase() && m.getTail().getOtherwiseCase().hasBoundSessionReplied()) && !(((originalOperationKind == 5) && (m.getTerminalResultValue() == 1L) && !(m.hasPayloadDescriptor())))) return fail("bound-session-replied-integrity", "tail");
         ValidationError frameError = payloadFrameError(c, FramePolicy.OPTIONAL, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;

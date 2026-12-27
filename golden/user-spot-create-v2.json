@@ -2,7 +2,7 @@
   "format": "user-spot-create-v2",
   "sourceGolden": "user-spot-create-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "d0d8666e59aa0277bf180f2b178c4197afd71bfd213af9a98507850745133159",
+  "protoSha256": "fffec38359d99a573311962dc7959abb69a67e6e37576cf8f02fb06021ddd0b1",
   "encoding": "head segment = ServiceRecord protobuf (field 47 user_spot_create); trailing bytes are the payload described by payload_descriptor (may be empty)",
   "canonical": [
     {

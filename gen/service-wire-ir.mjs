@@ -263,6 +263,16 @@ export function loadIr({ protoFile }) {
     if (!condition) return null;
     if (condition.terms) return { ...condition, terms: condition.terms.map((term) => compileCondition(m, term)) };
     if (condition.term) return { ...condition, term: compileCondition(m, condition.term) };
+    if (condition.op === 'context') {
+      const context = [...ir.messages.values()].flatMap((owner) => owner.oneofs.flatMap((o) => o.contexts))
+        .find(({ name }) => name === condition.name);
+      const value = context && enumValues(context.enumType)?.find((entry) => entry.name === condition.value.enum && entry.number !== 0);
+      if (!value) throw locationError(msgs.get(m.name), m.name, `unknown context condition ${condition.name}`);
+      if (m.oneofs.some((o) => o.contexts.some((cx) => cx.source.enclosingField))) {
+        throw locationError(msgs.get(m.name), m.name, `context condition ${condition.name} is ambiguous beside enclosing-field contexts`);
+      }
+      return { ...condition, value: value.number };
+    }
     const field = getPath(m, condition.path);
     if (condition.op === 'present' || condition.op === 'absent') {
       if (!(field.kind === 'message' || field.optional || field.oneof)) {

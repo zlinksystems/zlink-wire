@@ -318,7 +318,7 @@ function v_Reply(m: Msg, c: ValidatorContext): ValidationError | null {
   if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   if ((m.tail?.case_5?.createResult === 2 || m.tail?.case_7?.creation?.case_1 != null) && !(m.payloadDescriptor == null)) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
-  if (m.tail?.otherwiseCase?.boundSessionReplied != null && !((m.terminalResult === 1 && m.payloadDescriptor == null))) return fail("bound-session-replied-has-no-result", "tail");
+  if (m.tail?.otherwiseCase?.boundSessionReplied != null && !((c.contexts?.originalOperationKind === 5 && m.terminalResult === 1 && m.payloadDescriptor == null))) return fail("bound-session-replied-integrity", "tail");
   { const e = payloadFrameError(c, "optional", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }

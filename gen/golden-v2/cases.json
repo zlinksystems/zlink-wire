@@ -1712,7 +1712,7 @@
      "expect": "reject",
      "layer": "validator",
      "field": "Reply.tail",
-     "rule": "bound-session-replied-has-no-result"
+     "rule": "bound-session-replied-integrity"
     },
     {
      "id": "repliedWithPayload",
@@ -1741,10 +1741,104 @@
      "expect": "reject",
      "layer": "validator",
      "field": "Reply.tail",
-     "rule": "bound-session-replied-has-no-result",
+     "rule": "bound-session-replied-integrity",
      "payload": {
       "hex": "01"
      }
+    },
+    {
+     "id": "repliedToChannelRequest",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {
+         "bound_session_replied": {}
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_CHANNEL_REQUEST"
+      }
+     },
+     "field": "Reply.tail",
+     "rule": "bound-session-replied-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithPayload",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "failure_code": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkMultipart",
+        "content_type": "application/x-zlink-multipart"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01"
+     },
+     "field": "BoundSessionReply.payload_descriptor",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithoutCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND"
+      }
+     },
+     "field": "BoundSessionReply.failure_code",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithMismatchedCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "failure_code": "FRAMEWORK_ERROR_CODE_REQUEST_REJECTED"
+      }
+     },
+     "field": "BoundSessionReply.failure_code",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
     }
    ]
   },

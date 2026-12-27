@@ -705,7 +705,7 @@ ValidationResult validate([[maybe_unused]] const pb::Reply& m, [[maybe_unused]] 
     if (!valid_terminal_failure(m.terminal_result(), m.has_failure_code() ? std::optional<int>{m.failure_code()} : std::nullopt)) return fail("terminal-failure-integrity", "failureCode");
     if (m.terminal_result() != 1 && m.has_payload_descriptor()) return fail("terminal-failure-integrity", "payloadDescriptor");
     if (((m.has_tail() && m.tail().has_case_5() && m.tail().case_5().create_result() == 2LL) || (m.has_tail() && m.tail().has_case_7() && m.tail().case_7().has_creation() && m.tail().case_7().creation().has_case_1())) && !(!(m.has_payload_descriptor()))) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
-    if ((m.has_tail() && m.tail().has_otherwise_case() && m.tail().otherwise_case().has_bound_session_replied()) && !(((m.terminal_result() == 1LL) && !(m.has_payload_descriptor())))) return fail("bound-session-replied-has-no-result", "tail");
+    if ((m.has_tail() && m.tail().has_otherwise_case() && m.tail().otherwise_case().has_bound_session_replied()) && !(((c.originalOperationKind == 5) && (m.terminal_result() == 1LL) && !(m.has_payload_descriptor())))) return fail("bound-session-replied-integrity", "tail");
     if (auto error = payload_frame_error(c, FramePolicy::optional, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }

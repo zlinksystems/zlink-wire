@@ -324,9 +324,12 @@ export const messageRules = {
     any(equal('tail.case_5.create_result', enumValue('USER_SPOT_CREATE_RESULT_EXISTING')), present('tail.case_7.creation.case_1')),
     absent('payload_descriptor'), 'payload_descriptor',
   ),
-  'bound-session-replied-has-no-result': assertion(
+  'bound-session-replied-integrity': assertion(
     present('tail.otherwise_case.bound_session_replied'),
-    all(equal('terminal_result', enumValue('REQUEST_TERMINAL_RESULT_OK')), absent('payload_descriptor')), 'tail',
+    all(
+      { op: 'context', name: 'originalOperationKind', value: enumValue('MESH_OPERATION_KIND_ACTOR_REQUEST') },
+      equal('terminal_result', enumValue('REQUEST_TERMINAL_RESULT_OK')), absent('payload_descriptor'),
+    ), 'tail',
   ),
   'joined-actor-identity': assertion(
     present('previous'),

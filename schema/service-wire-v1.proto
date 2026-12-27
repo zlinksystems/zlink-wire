@@ -222,7 +222,7 @@ message ChannelRequest {
   PayloadDescriptor payload_descriptor = 3;
 }
 
-// rules: terminal-failure-integrity, reply-existing-has-no-application-payload, bound-session-replied-has-no-result
+// rules: terminal-failure-integrity, reply-existing-has-no-application-payload, bound-session-replied-integrity
 // frame: optional
 // layer: infrastructure
 // transfer: reply

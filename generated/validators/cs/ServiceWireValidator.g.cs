@@ -1013,7 +1013,7 @@ internal static class ServiceWireValidator
         if (!ValidTerminalFailure((int)m.TerminalResult, m.HasFailureCode ? (int)m.FailureCode : null)) return new ValidationError("terminal-failure-integrity", "failureCode");
         if ((int)m.TerminalResult != 1 && m.PayloadDescriptor != null) return new ValidationError("terminal-failure-integrity", "payloadDescriptor");
         if (((m.Tail?.Case5 != null && (int)m.Tail.Case5.CreateResult == 2) || (m.Tail?.Case7?.Creation?.Case1 != null)) && !(!(m.PayloadDescriptor != null))) return new ValidationError("reply-existing-has-no-application-payload", "payloadDescriptor");
-        if ((m.Tail?.OtherwiseCase?.BoundSessionReplied != null) && !((((int)m.TerminalResult == 1) && !(m.PayloadDescriptor != null)))) return new ValidationError("bound-session-replied-has-no-result", "tail");
+        if ((m.Tail?.OtherwiseCase?.BoundSessionReplied != null) && !(((c.OriginalOperationKind == 5) && ((int)m.TerminalResult == 1) && !(m.PayloadDescriptor != null)))) return new ValidationError("bound-session-replied-integrity", "tail");
         if (PayloadFrameError(c, FramePolicy.Optional, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }
