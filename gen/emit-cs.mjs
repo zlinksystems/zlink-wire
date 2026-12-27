@@ -76,6 +76,7 @@ export function emitCs(ir) {
       return '(' + check.terms.map((term) => predicate(m, term)).join(op === 'all' ? ' && ' : ' || ') + ')';
     }
     if (op === 'not') return `!(${predicate(m, check.term)})`;
+    if (op === 'context') return `(c.${property(check.name)} == ${value})`;
     const a = access(m, path);
     if (op === 'present' || op === 'absent') {
       if (!a.present) throw new Error(`${m.name}.${path}: predicate needs presence`);

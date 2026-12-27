@@ -327,6 +327,7 @@ function keyString(parts: any[], c: ValidatorContext): string {
   function condition(check) {
     if (check.op === 'all' || check.op === 'any') return '(' + check.terms.map(condition).join(check.op === 'all' ? ' && ' : ' || ') + ')';
     if (check.op === 'not') return '!(' + condition(check.term) + ')';
+    if (check.op === 'context') return `c.contexts?.${check.name} === ${check.value}`;
     const a = access(check.path);
     if (check.op === 'present') return `${a} != null`;
     if (check.op === 'absent') return `${a} == null`;

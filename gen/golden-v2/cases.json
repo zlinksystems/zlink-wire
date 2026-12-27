@@ -1548,6 +1548,301 @@
    ]
   },
   {
+   "out": "bound-session-reply-v2",
+   "legacy": "new",
+   "encoding": "head segment = ServiceRecord protobuf (field 56 bound_session_reply, or field 20 reply with the bound_session_replied tail); the raw payload follows a head with a payload descriptor",
+   "cases": [
+    {
+     "id": "boundSessionReplySuccess",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkMultipart",
+        "content_type": "application/x-zlink-multipart"
+       }
+      }
+     },
+     "payload": {
+      "hex": "010203"
+     }
+    },
+    {
+     "id": "boundSessionReplyFailure",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "failure_code": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND"
+      }
+     }
+    },
+    {
+     "id": "replyBoundSessionReplied",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {
+         "bound_session_replied": {}
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+      }
+     }
+    },
+    {
+     "id": "missingOperation",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionReply.operation",
+     "rule": "required"
+    },
+    {
+     "id": "zeroBindingGeneration",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionReply.source_binding_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "zeroSessionSequence",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionReply.source_session_sequence",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "successWithFailureCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "failure_code": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionReply.failure_code",
+     "rule": "terminal-failure-integrity"
+    },
+    {
+     "id": "repliedWithFailure",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "tail": {
+        "otherwise_case": {
+         "bound_session_replied": {}
+        }
+       },
+       "failure_code": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND"
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "Reply.tail",
+     "rule": "bound-session-replied-integrity"
+    },
+    {
+     "id": "repliedWithPayload",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {
+         "bound_session_replied": {}
+        }
+       },
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkMultipart",
+        "content_type": "application/x-zlink-multipart"
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "Reply.tail",
+     "rule": "bound-session-replied-integrity",
+     "payload": {
+      "hex": "01"
+     }
+    },
+    {
+     "id": "repliedToChannelRequest",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "reply": {
+       "correlation": "42",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_OK",
+       "tail": {
+        "otherwise_case": {
+         "bound_session_replied": {}
+        }
+       }
+      }
+     },
+     "validation": {
+      "contexts": {
+       "originalOperationKind": "MESH_OPERATION_KIND_CHANNEL_REQUEST"
+      }
+     },
+     "field": "Reply.tail",
+     "rule": "bound-session-replied-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithPayload",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "failure_code": "FRAMEWORK_ERROR_CODE_HANDLER_NOT_FOUND",
+       "payload_descriptor": {
+        "packet_name": "ZLinkFrameworkMultipart",
+        "content_type": "application/x-zlink-multipart"
+       }
+      }
+     },
+     "payload": {
+      "hex": "01"
+     },
+     "field": "BoundSessionReply.payload_descriptor",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithoutCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND"
+      }
+     },
+     "field": "BoundSessionReply.failure_code",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    },
+    {
+     "id": "failureWithMismatchedCode",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_reply": {
+       "operation": {
+        "high": "9",
+        "low": "7"
+       },
+       "source_binding_generation": "5",
+       "source_session_sequence": "3",
+       "terminal_result": "REQUEST_TERMINAL_RESULT_NOT_FOUND",
+       "failure_code": "FRAMEWORK_ERROR_CODE_REQUEST_REJECTED"
+      }
+     },
+     "field": "BoundSessionReply.failure_code",
+     "rule": "terminal-failure-integrity",
+     "expect": "reject",
+     "layer": "validator"
+    }
+   ]
+  },
+  {
    "out": "bound-session-send-v2",
    "legacy": "bound-session-send-v1",
    "encoding": "framesHex = [ServiceRecord protobuf head (field 36 bound_session_send), raw trailing bytes]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",

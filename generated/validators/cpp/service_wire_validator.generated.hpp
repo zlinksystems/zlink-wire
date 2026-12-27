@@ -119,7 +119,7 @@ struct command_info_t {
     command_transfer transfer;
 };
 
-inline constexpr std::array<command_info_t, 40> COMMANDS{{
+inline constexpr std::array<command_info_t, 41> COMMANDS{{
     {1, "hello", "Hello", "infrastructure", "forbidden", command_transfer::send},
     {2, "admit", "Admit", "infrastructure", "forbidden", command_transfer::send},
     {3, "reject", "Reject", "infrastructure", "forbidden", command_transfer::send},
@@ -160,6 +160,7 @@ inline constexpr std::array<command_info_t, 40> COMMANDS{{
     {53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", command_transfer::reply},
     {54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", command_transfer::request},
     {55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", command_transfer::send},
+    {56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", command_transfer::send},
 }};
 
 using RuntimeRuleValue = std::variant<std::int64_t, std::string_view>;
@@ -201,20 +202,21 @@ inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_29{std::string_vie
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_30{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_31{std::int64_t{30LL}, std::string_view{"relocationReady"}};
 inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_32{std::int64_t{40LL}, std::string_view{"relocationPrepare"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_33{std::int64_t{42LL}, std::string_view{"sessionRelocationSeal"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_34{std::string_view{"ServiceAdmission"}, std::string_view{"framework-service-v15"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_35{std::string_view{"FrozenRecord"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_36{std::string_view{"OperationId"}};
-inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_37{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{30000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_38{std::string_view{"ServiceRecord"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_33{std::int64_t{56LL}, std::string_view{"boundSessionReply"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_34{std::int64_t{42LL}, std::string_view{"sessionRelocationSeal"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_35{std::string_view{"ServiceAdmission"}, std::string_view{"framework-service-v15"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_36{std::string_view{"FrozenRecord"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_37{std::string_view{"OperationId"}};
+inline constexpr std::array<RuntimeRuleValue, 5> runtime_rule_38{std::string_view{"ServiceRecord"}, std::int64_t{5000LL}, std::int64_t{30000LL}, std::int64_t{3000LL}, std::int64_t{5000LL}};
 inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_39{std::string_view{"ServiceRecord"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_40{std::int64_t{29LL}, std::string_view{"actorLeft"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_41{std::string_view{"StatefulCapabilityVector"}};
-inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_42{std::string_view{"RelocationParticipantApplicationState"}};
-inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_43{std::string_view{"ServiceRecord"}, std::string_view{"application/json"}};
-inline constexpr std::array<RuntimeRuleValue, 3> runtime_rule_44{std::int64_t{4LL}, std::string_view{"update"}, std::string_view{"weight"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_40{std::string_view{"ServiceRecord"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_41{std::int64_t{29LL}, std::string_view{"actorLeft"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_42{std::string_view{"StatefulCapabilityVector"}};
+inline constexpr std::array<RuntimeRuleValue, 1> runtime_rule_43{std::string_view{"RelocationParticipantApplicationState"}};
+inline constexpr std::array<RuntimeRuleValue, 2> runtime_rule_44{std::string_view{"ServiceRecord"}, std::string_view{"application/json"}};
+inline constexpr std::array<RuntimeRuleValue, 3> runtime_rule_45{std::int64_t{4LL}, std::string_view{"update"}, std::string_view{"weight"}};
 } // namespace detail
-inline constexpr std::array<RuntimeRule, 45> RUNTIME_RULES{{
+inline constexpr std::array<RuntimeRule, 46> RUNTIME_RULES{{
     {"checksum-framing", detail::runtime_rule_0},
     {"checksum-order", detail::runtime_rule_1},
     {"replacement-binding-installed-before-send", detail::runtime_rule_2},
@@ -248,18 +250,19 @@ inline constexpr std::array<RuntimeRule, 45> RUNTIME_RULES{{
     {"relocation-handoff-integrity", detail::runtime_rule_30},
     {"relocation-target-attempt-integrity", detail::runtime_rule_31},
     {"relocation-coordinator-authorization-integrity", detail::runtime_rule_32},
-    {"bound-session-relocation-barrier-integrity", detail::runtime_rule_33},
-    {"transport-admission-integrity", detail::runtime_rule_34},
-    {"frozen-record-integrity", detail::runtime_rule_35},
-    {"durable-operation-identity-integrity", detail::runtime_rule_36},
-    {"owner-lease-timing-integrity", detail::runtime_rule_37},
-    {"local-creation-publication-integrity", detail::runtime_rule_38},
-    {"contract-amendment-limit-integrity", detail::runtime_rule_39},
-    {"actor-retire-membership-integrity", detail::runtime_rule_40},
-    {"stateful-capability-integrity", detail::runtime_rule_41},
-    {"relocation-application-state-integrity", detail::runtime_rule_42},
-    {"framework-json-v1-integrity", detail::runtime_rule_43},
-    {"service-admission-update-integrity", detail::runtime_rule_44},
+    {"bound-session-reply-order-integrity", detail::runtime_rule_33},
+    {"bound-session-relocation-barrier-integrity", detail::runtime_rule_34},
+    {"transport-admission-integrity", detail::runtime_rule_35},
+    {"frozen-record-integrity", detail::runtime_rule_36},
+    {"durable-operation-identity-integrity", detail::runtime_rule_37},
+    {"owner-lease-timing-integrity", detail::runtime_rule_38},
+    {"local-creation-publication-integrity", detail::runtime_rule_39},
+    {"contract-amendment-limit-integrity", detail::runtime_rule_40},
+    {"actor-retire-membership-integrity", detail::runtime_rule_41},
+    {"stateful-capability-integrity", detail::runtime_rule_42},
+    {"relocation-application-state-integrity", detail::runtime_rule_43},
+    {"framework-json-v1-integrity", detail::runtime_rule_44},
+    {"service-admission-update-integrity", detail::runtime_rule_45},
 }};
 
 inline constexpr struct {
@@ -276,12 +279,12 @@ inline constexpr struct {
     std::string_view joinRelocationSnapshotContentType;
     std::uint64_t actor_binding_replacement_close_delay_ms = std::get<std::int64_t>(RUNTIME_RULES[8].tuple[2]);
     std::uint64_t actor_creation_terminal_retention_ms = std::get<std::int64_t>(RUNTIME_RULES[26].tuple[3]);
-    std::uint64_t owner_lease_renew_interval_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[1]);
-    std::uint64_t owner_lease_ttl_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[2]);
-    std::uint64_t owner_lease_renew_timeout_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[3]);
-    std::uint64_t owner_lease_fencing_margin_ms = std::get<std::int64_t>(RUNTIME_RULES[37].tuple[4]);
+    std::uint64_t owner_lease_renew_interval_ms = std::get<std::int64_t>(RUNTIME_RULES[38].tuple[1]);
+    std::uint64_t owner_lease_ttl_ms = std::get<std::int64_t>(RUNTIME_RULES[38].tuple[2]);
+    std::uint64_t owner_lease_renew_timeout_ms = std::get<std::int64_t>(RUNTIME_RULES[38].tuple[3]);
+    std::uint64_t owner_lease_fencing_margin_ms = std::get<std::int64_t>(RUNTIME_RULES[38].tuple[4]);
     std::uint64_t unspecified_complete_message_bound = std::get<std::int64_t>(RUNTIME_RULES[28].tuple[1]);
-    std::string_view framework_json_content_type = std::get<std::string_view>(RUNTIME_RULES[43].tuple[1]);
+    std::string_view framework_json_content_type = std::get<std::string_view>(RUNTIME_RULES[44].tuple[1]);
 } CONSTANTS = {
     "framework-service-v15",
     2LL,
@@ -325,6 +328,7 @@ bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
 [[nodiscard]] ValidationResult validate(const pb::ReplyRelay& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationCutover& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionSend& message, const ValidatorContext& context = {});
+[[nodiscard]] ValidationResult validate(const pb::BoundSessionReply& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionBind& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::InstanceSpot& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationPrepare& message, const ValidatorContext& context = {});
@@ -380,6 +384,7 @@ bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
 [[nodiscard]] ValidationResult validate(const pb::RelocationId& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ActorRef& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::StoreTime& message, const ValidatorContext& context = {});
+[[nodiscard]] ValidationResult validate(const pb::BoundSessionReplied& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionTail& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ChannelEntry& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::ChannelVector& message, const ValidatorContext& context = {});

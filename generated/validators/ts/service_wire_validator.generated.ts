@@ -48,7 +48,7 @@ export const BOUNDS = {
   textVectorItemsMax: 1024,
   statefulCapabilityVectorItemsMax: 1024,
 } as const;
-export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replacement-binding-installed-before-send":[51,"boundSessionReplaced"],"one-way-does-not-delay-bind-terminal":[51,"boundSessionReplaced"],"transport-source-matches-actor-authority-target":[51,"boundSessionReplaced"],"receiver-applies-only-to-exact-retired-binding":[51,"boundSessionReplaced"],"same-current-physical-session-is-idempotent-and-does-not-self-notify":[51,"boundSessionReplaced"],"receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch":[51,"boundSessionReplaced"],"callback-terminal-then-fixed-100ms-delay-then-framework-close":[51,"boundSessionReplaced",100],"delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation":[51,"boundSessionReplaced"],"timer-revalidates-exact-retired-session-before-close":[51,"boundSessionReplaced"],"replacement-notification-one-way-submit":[51,"boundSessionReplaced"],"physical-close-cleans-other-bindings-without-removing-replacement":[51,"boundSessionReplaced"],"callback-notification-or-close-failure-does-not-rollback-replacement":[51,"boundSessionReplaced"],"reply-only-to-matching-relocationPrepare":[53,"relocationFailed"],"target-cleans-partial-chunks-and-prepared-resources-before-send":[53,"relocationFailed"],"source-restores-captured-payload-and-finishes-operation-failure":[53,"relocationFailed"],"authority-operation-state-integrity":["InstanceActivationRecoveryV2"],"spot-authority-aggregate-integrity":["ServiceRecord"],"relocation-saved-work-integrity":["SavedWorkEntry"],"location-relocation-storage-integrity":["ServiceRecord"],"reply-relay-context-integrity":[33,"replyRelay","terminalReceived","alreadyTerminal"],"instance-placement-authority-fence":[39,"instanceSpot"],"actor-route-authority-fence":["ActorRouteFence"],"instance-operation-timeout-ownership":[39,"instanceSpot"],"user-spot-terminal-operation-integrity":[47,"userSpotCreate"],"actor-create-terminal-operation-integrity":[49,"actorCreate",1048576,300000],"relocation-authority-phase-boundaries":["ServiceRecord","preparing","captured","prepared","committed","completed","aborted"],"complete-message-bound-integrity":["ServiceRecord",0,4294967295],"route-mesh-message-size-integrity":["RouteMeshAdmission","routeMesh"],"relocation-handoff-integrity":[40,"relocationPrepare"],"relocation-target-attempt-integrity":[30,"relocationReady"],"relocation-coordinator-authorization-integrity":[40,"relocationPrepare"],"bound-session-relocation-barrier-integrity":[42,"sessionRelocationSeal"],"transport-admission-integrity":["ServiceAdmission","framework-service-v15"],"frozen-record-integrity":["FrozenRecord"],"durable-operation-identity-integrity":["OperationId"],"owner-lease-timing-integrity":["ServiceRecord",5000,30000,3000,5000],"local-creation-publication-integrity":["ServiceRecord"],"contract-amendment-limit-integrity":["ServiceRecord"],"actor-retire-membership-integrity":[29,"actorLeft"],"stateful-capability-integrity":["StatefulCapabilityVector"],"relocation-application-state-integrity":["RelocationParticipantApplicationState"],"framework-json-v1-integrity":["ServiceRecord","application/json"],"service-admission-update-integrity":[4,"update","weight"]} as const;
+export const RUNTIME_RULES = {"checksum-framing":[],"checksum-order":[],"replacement-binding-installed-before-send":[51,"boundSessionReplaced"],"one-way-does-not-delay-bind-terminal":[51,"boundSessionReplaced"],"transport-source-matches-actor-authority-target":[51,"boundSessionReplaced"],"receiver-applies-only-to-exact-retired-binding":[51,"boundSessionReplaced"],"same-current-physical-session-is-idempotent-and-does-not-self-notify":[51,"boundSessionReplaced"],"receiver-enters-closing-before-callback-and-rejects-new-inbound-application-dispatch":[51,"boundSessionReplaced"],"callback-terminal-then-fixed-100ms-delay-then-framework-close":[51,"boundSessionReplaced",100],"delay-uses-nonblocking-timer-never-sleep-or-serial-lane-occupation":[51,"boundSessionReplaced"],"timer-revalidates-exact-retired-session-before-close":[51,"boundSessionReplaced"],"replacement-notification-one-way-submit":[51,"boundSessionReplaced"],"physical-close-cleans-other-bindings-without-removing-replacement":[51,"boundSessionReplaced"],"callback-notification-or-close-failure-does-not-rollback-replacement":[51,"boundSessionReplaced"],"reply-only-to-matching-relocationPrepare":[53,"relocationFailed"],"target-cleans-partial-chunks-and-prepared-resources-before-send":[53,"relocationFailed"],"source-restores-captured-payload-and-finishes-operation-failure":[53,"relocationFailed"],"authority-operation-state-integrity":["InstanceActivationRecoveryV2"],"spot-authority-aggregate-integrity":["ServiceRecord"],"relocation-saved-work-integrity":["SavedWorkEntry"],"location-relocation-storage-integrity":["ServiceRecord"],"reply-relay-context-integrity":[33,"replyRelay","terminalReceived","alreadyTerminal"],"instance-placement-authority-fence":[39,"instanceSpot"],"actor-route-authority-fence":["ActorRouteFence"],"instance-operation-timeout-ownership":[39,"instanceSpot"],"user-spot-terminal-operation-integrity":[47,"userSpotCreate"],"actor-create-terminal-operation-integrity":[49,"actorCreate",1048576,300000],"relocation-authority-phase-boundaries":["ServiceRecord","preparing","captured","prepared","committed","completed","aborted"],"complete-message-bound-integrity":["ServiceRecord",0,4294967295],"route-mesh-message-size-integrity":["RouteMeshAdmission","routeMesh"],"relocation-handoff-integrity":[40,"relocationPrepare"],"relocation-target-attempt-integrity":[30,"relocationReady"],"relocation-coordinator-authorization-integrity":[40,"relocationPrepare"],"bound-session-reply-order-integrity":[56,"boundSessionReply"],"bound-session-relocation-barrier-integrity":[42,"sessionRelocationSeal"],"transport-admission-integrity":["ServiceAdmission","framework-service-v15"],"frozen-record-integrity":["FrozenRecord"],"durable-operation-identity-integrity":["OperationId"],"owner-lease-timing-integrity":["ServiceRecord",5000,30000,3000,5000],"local-creation-publication-integrity":["ServiceRecord"],"contract-amendment-limit-integrity":["ServiceRecord"],"actor-retire-membership-integrity":[29,"actorLeft"],"stateful-capability-integrity":["StatefulCapabilityVector"],"relocation-application-state-integrity":["RelocationParticipantApplicationState"],"framework-json-v1-integrity":["ServiceRecord","application/json"],"service-admission-update-integrity":[4,"update","weight"]} as const;
 export const CONSTANTS = {
   requiredCapability: "framework-service-v15",
   wireMajor: 2,
@@ -213,7 +213,8 @@ function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.relocationFailed != null) { const e = v_RelocationFailed(m.relocationFailed, c); if (e !== null) return at(e, "relocationFailed"); }
   if (m.boundSessionClose != null) { const e = v_BoundSessionClose(m.boundSessionClose, c); if (e !== null) return at(e, "boundSessionClose"); }
   if (m.instanceSpotFollow != null) { const e = v_InstanceSpotFollow(m.instanceSpotFollow, c); if (e !== null) return at(e, "instanceSpotFollow"); }
-  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0);
+  if (m.boundSessionReply != null) { const e = v_BoundSessionReply(m.boundSessionReply, c); if (e !== null) return at(e, "boundSessionReply"); }
+  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0) + (m.boundSessionReply != null ? 1 : 0);
     if (n !== 1) return fail("ServiceRecord", "command");
   }
   return null;
@@ -317,6 +318,7 @@ function v_Reply(m: Msg, c: ValidatorContext): ValidationError | null {
   if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
   if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
   if ((m.tail?.case_5?.createResult === 2 || m.tail?.case_7?.creation?.case_1 != null) && !(m.payloadDescriptor == null)) return fail("reply-existing-has-no-application-payload", "payloadDescriptor");
+  if (m.tail?.otherwiseCase?.boundSessionReplied != null && !((c.contexts?.originalOperationKind === 5 && m.terminalResult === 1 && m.payloadDescriptor == null))) return fail("bound-session-replied-integrity", "tail");
   { const e = payloadFrameError(c, "optional", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }
@@ -564,6 +566,22 @@ function v_BoundSessionSend(m: Msg, c: ValidatorContext): ValidationError | null
   }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
   { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
+  return null;
+}
+
+function v_BoundSessionReply(m: Msg, c: ValidatorContext): ValidationError | null {
+  if (m.operation == null) return fail('required', "operation");
+  if (m.operation != null) { const e = v_OperationId(m.operation, c); if (e !== null) return at(e, "operation"); }
+  { const v = m.sourceBindingGeneration ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceBindingGeneration"); }
+  { const v = m.sourceSessionSequence ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "sourceSessionSequence"); }
+  if (!E_RequestTerminalResult.has(m.terminalResult ?? 0)) return fail("request-terminal-result", "terminalResult");
+  if (m.failureCode != null && !E_FrameworkErrorCode.has(m.failureCode ?? 0)) return fail("framework-error-code", "failureCode");
+  if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  if (!validTerminalFailure(m.terminalResult, m.failureCode)) return fail("terminal-failure-integrity", "failureCode");
+  if (m.terminalResult !== 1 && m.payloadDescriptor != null) return fail("terminal-failure-integrity", "payloadDescriptor");
+  { const e = payloadFrameError(c, "optional", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }
 
@@ -1597,6 +1615,10 @@ function v_StoreTime(m: Msg, c: ValidatorContext): ValidationError | null {
   return null;
 }
 
+function v_BoundSessionReplied(m: Msg, c: ValidatorContext): ValidationError | null {
+  return null;
+}
+
 function v_BoundSessionTail(m: Msg, c: ValidatorContext): ValidationError | null {
   { const b: Uint8Array = m.sourceSessionRid ?? EMPTY;
     if (b.length < 1) return fail("rid", "sourceSessionRid");
@@ -2137,6 +2159,7 @@ function v_RequestSpecificTail_Case7(m: Msg, c: ValidatorContext): ValidationErr
 }
 
 function v_RequestSpecificTail_OtherwiseCase(m: Msg, c: ValidatorContext): ValidationError | null {
+  if (m.boundSessionReplied != null) { const e = v_BoundSessionReplied(m.boundSessionReplied, c); if (e !== null) return at(e, "boundSessionReplied"); }
   return null;
 }
 
@@ -2899,6 +2922,7 @@ export const validators = {
   "ReplyRelay": (m: Msg, c: ServiceValidatorContext) => v_ReplyRelay(m, c ?? {}),
   "RelocationCutover": (m: Msg, c: ServiceValidatorContext) => v_RelocationCutover(m, c ?? {}),
   "BoundSessionSend": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionSend(m, c ?? {}),
+  "BoundSessionReply": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionReply(m, c ?? {}),
   "BoundSessionBind": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionBind(m, c ?? {}),
   "InstanceSpot": (m: Msg, c: ServiceValidatorContext) => v_InstanceSpot(m, c ?? {}),
   "RelocationPrepare": (m: Msg, c: ServiceValidatorContext) => v_RelocationPrepare(m, c ?? {}),
@@ -2954,6 +2978,7 @@ export const validators = {
   "RelocationId": (m: Msg, c: ValidatorContext = {}) => v_RelocationId(m, c ?? {}),
   "ActorRef": (m: Msg, c: ValidatorContext = {}) => v_ActorRef(m, c ?? {}),
   "StoreTime": (m: Msg, c: ValidatorContext = {}) => v_StoreTime(m, c ?? {}),
+  "BoundSessionReplied": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionReplied(m, c ?? {}),
   "BoundSessionTail": (m: Msg, c: ValidatorContext = {}) => v_BoundSessionTail(m, c ?? {}),
   "ChannelEntry": (m: Msg, c: ValidatorContext = {}) => v_ChannelEntry(m, c ?? {}),
   "ChannelVector": (m: Msg, c: ValidatorContext = {}) => v_ChannelVector(m, c ?? {}),
@@ -3088,6 +3113,7 @@ export const COMMANDS = {
   relocation_failed: {"id":53,"message":"RelocationFailed","layer":"infrastructure","payloadFrame":"forbidden","transfer":"reply"},
   bound_session_close: {"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
   instance_spot_follow: {"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required","transfer":"send"},
+  bound_session_reply: {"id":56,"message":"BoundSessionReply","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
 } as const;
 /** Serialized message limits used by validators and framing. */
 export const ENCODED_LIMITS: { [message: string]: number } = {

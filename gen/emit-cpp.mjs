@@ -55,6 +55,7 @@ export function emitCpp(ir) {
     const { op, path, value } = check;
     if (op === 'all' || op === 'any') return '(' + check.terms.map((term) => predicate(m, term)).join(op === 'all' ? ' && ' : ' || ') + ')';
     if (op === 'not') return `!(${predicate(m, check.term)})`;
+    if (op === 'context') return `(c.${check.name} == ${value})`;
     const a = access(m, path);
     if (op === 'present') return `(${a.present})`;
     if (op === 'absent') return `!(${a.present})`;

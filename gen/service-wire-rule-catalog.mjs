@@ -324,6 +324,13 @@ export const messageRules = {
     any(equal('tail.case_5.create_result', enumValue('USER_SPOT_CREATE_RESULT_EXISTING')), present('tail.case_7.creation.case_1')),
     absent('payload_descriptor'), 'payload_descriptor',
   ),
+  'bound-session-replied-integrity': assertion(
+    present('tail.otherwise_case.bound_session_replied'),
+    all(
+      { op: 'context', name: 'originalOperationKind', value: enumValue('MESH_OPERATION_KIND_ACTOR_REQUEST') },
+      equal('terminal_result', enumValue('REQUEST_TERMINAL_RESULT_OK')), absent('payload_descriptor'),
+    ), 'tail',
+  ),
   'joined-actor-identity': assertion(
     present('previous'),
     sameActor('previous', 'current'), 'previous',
@@ -437,6 +444,7 @@ export const runtimeRules = {
   "relocation-handoff-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},
   "relocation-target-attempt-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#44-ordered-relay-and-one-way-cutover", "tuple": []},
   "relocation-coordinator-authorization-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#45-only-the-prepared-target-changes-the-location-store", "tuple": []},
+  "bound-session-reply-order-integrity": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#5-bind-and-relay", "tuple": []},
   "bound-session-relocation-barrier-integrity": {"owner": "framework/doc/framework/common/spec/server/04-session/02-session-actor-binding.en.md#83-sealing-an-already-cleaned-binding", "tuple": []},
   "transport-admission-integrity": {"owner": "framework/doc/framework/common/spec/server/02-channel-transport/06-wire-protocol.en.md#admission-procedure", "tuple": [{"$constant": "requiredCapability"}]},
   "frozen-record-integrity": {"owner": "framework/doc/framework/common/spec/server/05-location-relocation/04-relocation-flow.en.md#42-stop-source-execution-not-message-reception", "tuple": []},

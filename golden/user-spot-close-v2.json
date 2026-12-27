@@ -2,7 +2,7 @@
   "format": "user-spot-close-v2",
   "sourceGolden": "user-spot-close-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "233a026a8d0f465a33ca766ac0a9328f92ef6d2d42de4c88e4c2c64c4753cb21",
+  "protoSha256": "fffec38359d99a573311962dc7959abb69a67e6e37576cf8f02fb06021ddd0b1",
   "encoding": "head segment = ServiceRecord protobuf (field 48 user_spot_close); zero trailing bytes",
   "canonical": [
     {

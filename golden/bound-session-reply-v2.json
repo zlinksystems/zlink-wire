@@ -1,0 +1,168 @@
+{
+  "format": "bound-session-reply-v2",
+  "sourceGolden": "new",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "fffec38359d99a573311962dc7959abb69a67e6e37576cf8f02fb06021ddd0b1",
+  "encoding": "head segment = ServiceRecord protobuf (field 56 bound_session_reply, or field 20 reply with the bound_session_replied tail); the raw payload follows a head with a payload descriptor",
+  "canonical": [
+    {
+      "name": "boundSessionReplySuccess",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "c2034d0a0b090900000000000000100710051803200132380a175a4c696e6b4672616d65776f726b4d756c746970617274121d6170706c69636174696f6e2f782d7a6c696e6b2d6d756c746970617274",
+        "010203"
+      ]
+    },
+    {
+      "name": "boundSessionReplyFailure",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "c203150a0b0909000000000000001007100518032067280a"
+      ]
+    },
+    {
+      "name": "replyBoundSessionReplied",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "a2010a082a1001220442020a00"
+      ],
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+        }
+      }
+    }
+  ],
+  "reject": [
+    {
+      "name": "missingOperation",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.operation",
+      "rule": "required",
+      "framesHex": [
+        "c20306100518032001"
+      ]
+    },
+    {
+      "name": "zeroBindingGeneration",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.source_binding_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "c203110a0b090900000000000000100718032001"
+      ]
+    },
+    {
+      "name": "zeroSessionSequence",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.source_session_sequence",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "c203110a0b090900000000000000100710052001"
+      ]
+    },
+    {
+      "name": "successWithFailureCode",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.failure_code",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "c203150a0b0909000000000000001007100518032001280a"
+      ]
+    },
+    {
+      "name": "repliedWithFailure",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.tail",
+      "rule": "bound-session-replied-integrity",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a2010c082a1067180a220442020a00"
+      ]
+    },
+    {
+      "name": "repliedWithPayload",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.tail",
+      "rule": "bound-session-replied-integrity",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_ACTOR_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a20144082a1001220442020a002a380a175a4c696e6b4672616d65776f726b4d756c746970617274121d6170706c69636174696f6e2f782d7a6c696e6b2d6d756c746970617274",
+        "01"
+      ]
+    },
+    {
+      "name": "repliedToChannelRequest",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "Reply.tail",
+      "rule": "bound-session-replied-integrity",
+      "validation": {
+        "contexts": {
+          "originalOperationKind": "MESH_OPERATION_KIND_CHANNEL_REQUEST"
+        }
+      },
+      "framesHex": [
+        "a2010a082a1001220442020a00"
+      ]
+    },
+    {
+      "name": "failureWithPayload",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.payload_descriptor",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "c2034f0a0b0909000000000000001007100518032067280a32380a175a4c696e6b4672616d65776f726b4d756c746970617274121d6170706c69636174696f6e2f782d7a6c696e6b2d6d756c746970617274",
+        "01"
+      ]
+    },
+    {
+      "name": "failureWithoutCode",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.failure_code",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "c203130a0b0909000000000000001007100518032067"
+      ]
+    },
+    {
+      "name": "failureWithMismatchedCode",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionReply.failure_code",
+      "rule": "terminal-failure-integrity",
+      "framesHex": [
+        "c203150a0b09090000000000000010071005180320672810"
+      ]
+    }
+  ]
+}

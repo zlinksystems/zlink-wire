@@ -263,6 +263,14 @@ export function loadIr({ protoFile }) {
     if (!condition) return null;
     if (condition.terms) return { ...condition, terms: condition.terms.map((term) => compileCondition(m, term)) };
     if (condition.term) return { ...condition, term: compileCondition(m, condition.term) };
+    if (condition.op === 'context') {
+      // Only a message whose direct union takes this context receives its value from the caller.
+      const context = m.fields.flatMap((f) => ir.messages.get(f.typeMessage)?.oneofs.flatMap((o) => o.contexts) ?? [])
+        .find((cx) => cx.name === condition.name && cx.source.context === condition.name);
+      const value = context && enumValues(context.enumType)?.find((entry) => entry.name === condition.value.enum && entry.number !== 0);
+      if (!value) throw locationError(msgs.get(m.name), m.name, `unknown context condition ${condition.name}`);
+      return { ...condition, value: value.number };
+    }
     const field = getPath(m, condition.path);
     if (condition.op === 'present' || condition.op === 'absent') {
       if (!(field.kind === 'message' || field.optional || field.oneof)) {

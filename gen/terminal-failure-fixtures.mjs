@@ -29,6 +29,8 @@ export function terminalFailureFixtures(ir) {
     for (const c of file.cases ?? []) {
       const valid = c.expect !== 'reject';
       if (!valid && c.rule !== rule) continue;
+      // The predicate covers the result and failure code only. A failed result with a payload keeps a valid pair.
+      if (!valid && c.field?.endsWith('.payload_descriptor')) continue;
       const before = rows.length;
       collect(c.message, c.value, `${file.out}/${c.id}`, valid);
       if (c.rule === rule) assert.equal(rows.length - before, 1, c.id);
