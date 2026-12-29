@@ -8234,6 +8234,24 @@
       "payloadType": {
         "$ref": "application-payload-envelope-v1"
       }
+    },
+    {
+      "id": 57,
+      "name": "boundSessionUnbound",
+      "domain": "infrastructure",
+      "allowedFlags": [],
+      "requiredFlags": [],
+      "body": [
+        {
+          "name": "actor",
+          "$ref": "actor-ref"
+        },
+        {
+          "name": "session",
+          "$ref": "retired-bound-session-route-fence"
+        }
+      ],
+      "payload": "forbidden"
     }
   ],
   "relocationStateMachine": {
@@ -8531,7 +8549,7 @@
       "last": 45
     },
     {
-      "first": 56,
+      "first": 58,
       "last": 255
     }
   ],

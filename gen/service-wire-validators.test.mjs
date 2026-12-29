@@ -101,7 +101,7 @@ test('every message has a valid sample the emitted validator accepts', () => {
     assert.equal(V.validators[m.name](obj, ctx), null, `${m.name} sample rejected: ${JSON.stringify(V.validators[m.name](obj, ctx))}`);
     n++;
   }
-  assert.equal(n, 171, `validated ${n} messages`);
+  assert.equal(n, 172, `validated ${n} messages`);
 });
 
 test('field rules reject their violations (per rule, derived from the IR)', () => {
@@ -214,7 +214,7 @@ test('durable envelope seal/open and CRC-32C vector', () => {
 
 test('command table matches the proto and excludes reserved command IDs', () => {
   const c = Object.values(V.COMMANDS);
-  assert.equal(c.length, 41);
+  assert.equal(c.length, 42);
   assert.deepEqual(c.map(({ id }) => id), ir.commands.map(({ id }) => id));
   assert.ok(c.every(({ id }) => id !== 26 && id !== 37));
   assert.deepEqual(c.map(({ transfer }) => transfer), ir.commands.map(({ transfer }) => transfer));

@@ -765,6 +765,8 @@ internal static class ServiceWireCodec
 
     internal readonly record struct InstanceSpotFollow55(byte Flags,U64 OperationHigh,U64 OperationLow,NonzeroU64 SourceNodeGeneration,Rid SourceNodeRid,OptionalText8 SourceSpotId,U8 MessageFollowHopCount,SpotRouteFence TargetSpot,MetadataFrame? Metadata,ApplicationPayloadEnvelopeV1 Payload);
 
+    internal readonly record struct BoundSessionUnbound57(byte Flags,ActorRef Actor,RetiredBoundSessionRouteFence Session);
+
     private ref struct Reader
     {
         private readonly ReadOnlySpan<byte> bytes;
@@ -7894,6 +7896,45 @@ internal static class ServiceWireCodec
         var index=1;
         if((value.Flags&1)!=0){if(value.Metadata is null)throw Error("metadata required");frames[index++]=EncodeMetadataFrame(value.Metadata.Value,context);}else if(value.Metadata is not null)throw Error("metadata forbidden");
         frames[index++]=EncodeApplicationPayloadEnvelopeV1(value.Payload,context);
+        return frames;
+    }
+    internal static BoundSessionUnbound57 DecodeBoundSessionUnbound57Header(ReadOnlySpan<byte> frame,DecodeContext context)
+    {
+        var body = new Reader(frame);
+        if(body.U8()!=90)throw Error("magic");
+        if(body.U8()!=77)throw Error("magic");
+        if(body.U8()!=1||body.U8()!=57)throw Error("header");
+        var flags=body.U8();
+        if((flags&~0)!=0||(flags&0)!=0)throw Error("flags");
+        var Actor = ReadActorRef(ref body, context);
+        var Session = ReadRetiredBoundSessionRouteFence(ref body, context);
+        body.End("body");
+        var value=new BoundSessionUnbound57(flags,Actor,Session);
+        return value;
+    }
+    internal static byte[] EncodeBoundSessionUnbound57Header(BoundSessionUnbound57 value,DecodeContext context) { var writer = new Writer(); WriteBoundSessionUnbound57Header(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteBoundSessionUnbound57Header(ref writer, value, context); return bytes; }
+    private static void WriteBoundSessionUnbound57Header(ref Writer body, BoundSessionUnbound57 value, DecodeContext context)
+    {
+        if((value.Flags&~0)!=0||(value.Flags&0)!=0)throw Error("flags");
+        body.U8(90);
+        body.U8(77);
+        body.U8(1);body.U8(57);body.U8(value.Flags);
+        WriteActorRef(ref body, value.Actor, context);
+        WriteRetiredBoundSessionRouteFence(ref body, value.Session, context);
+    }
+    internal static BoundSessionUnbound57 DecodeBoundSessionUnbound57(IReadOnlyList<byte[]> frames,DecodeContext context)
+    {
+        if(frames.Count==0)throw Error("frames");
+        var value=DecodeBoundSessionUnbound57Header(frames[0],context);
+        var index=1;
+        if(index!=frames.Count)throw Error("extra frame");
+        return value;
+    }
+    internal static BoundSessionUnbound57 DecodeBoundSessionUnbound57(byte[] frame,DecodeContext context)=>DecodeBoundSessionUnbound57(new[]{frame},context);
+    internal static byte[][] EncodeBoundSessionUnbound57(BoundSessionUnbound57 value,DecodeContext context)
+    {
+        var frames=new byte[1][];
+        frames[0]=EncodeBoundSessionUnbound57Header(value,context);
         return frames;
     }    internal static AuthorityPayloadV1 DecodeDurableAuthorityPayloadV1(byte[] bytes,DecodeContext context){if(bytes.LongLength>1048576L)throw Error("limit");var r=new Reader(bytes);if(r.U8()!=90)throw Error("magic");if(r.U8()!=76)throw Error("magic");if(r.U8()!=65)throw Error("magic");if(r.U8()!=85)throw Error("magic");if(r.U8()!=1)throw Error("version");if(ReadU16(ref r,context).Value!=0)throw Error("flags");var x=r.Slice(checked((int)ReadU32(ref r,context).Value));var sum=r.U32();r.End("durable");if(Crc32C(bytes.AsSpan(0,bytes.Length-4))!=sum)throw Error("checksum");var v=ReadAuthorityPayloadV1(ref x,context);x.End("body");return v;}
     internal static byte[] EncodeDurableAuthorityPayloadV1(AuthorityPayloadV1 value,DecodeContext context){var writer = new Writer(); WriteDurableAuthorityPayloadV1(ref writer, value, context); var bytes = GC.AllocateUninitializedArray<byte>(writer.Length); writer = new Writer(bytes); WriteDurableAuthorityPayloadV1(ref writer, value, context); return bytes;}

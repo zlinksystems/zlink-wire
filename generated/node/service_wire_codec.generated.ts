@@ -9709,7 +9709,34 @@ const frames: Uint8Array[] = [writer.result()];
 return frames; }
 export function validateInstanceSpotFollowCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
 
-export type ServiceWireCommand = HelloCommand | AdmitCommand | RejectCommand | UpdateCommand | LivenessProbeCommand | LivenessAckCommand | NodeSendCommand | NodeRequestCommand | ChannelSendCommand | ChannelRequestCommand | ReplyCommand | SpotSendCommand | SpotRequestCommand | LogicalMulticastCommand | ActorSendCommand | ActorRequestCommand | ActorDestroyCommand | ActorJoinCommand | ActorLeftCommand | RelocationReadyCommand | RelocationDataCommand | ReplyRelayCommand | RelocationCutoverCommand | BoundSessionSendCommand | BoundSessionBindCommand | InstanceSpotCommand | RelocationPrepareCommand | SessionRelocationSealCommand | SessionRelocationSealedCommand | SessionRelocationRouteCommand | ReplyRelayAckCommand | UserSpotCreateCommand | UserSpotCloseCommand | ActorCreateCommand | MessageFollowCommand | BoundSessionReplacedCommand | RelocationStateCommand | RelocationFailedCommand | BoundSessionCloseCommand | InstanceSpotFollowCommand;
+export type BoundSessionUnboundCommand = { readonly command: "boundSessionUnbound"; readonly flags: number; readonly actor: ActorRef; readonly session: RetiredBoundSessionRouteFence; };
+export function decodeBoundSessionUnboundCommand(frames: readonly Uint8Array[], context: ServiceWireDecoderContext): BoundSessionUnboundCommand { if (!frames.length) fail("boundSessionUnbound frames"); const reader = new Reader(frames[0]); if (reader.u8() !== 90 || reader.u8() !== 77 || reader.u8() !== 1 || reader.u8() !== 57) fail("boundSessionUnbound header"); const flags = reader.u8(); if ((flags & ~0) !== 0 || (flags & 0) !== 0) fail("boundSessionUnbound flags"); const value: any = { command: "boundSessionUnbound", flags };
+  value["actor"] = readActorRef(reader, context, value, flags);
+
+
+  value["session"] = readRetiredBoundSessionRouteFence(reader, context, value, flags);
+
+
+reader.done("boundSessionUnbound"); let frameIndex = 1;
+
+if (frameIndex !== frames.length) fail("boundSessionUnbound frames");
+
+return value; }
+export function encodeBoundSessionUnboundCommand(value: BoundSessionUnboundCommand, context: ServiceWireDecoderContext): readonly Uint8Array[] { if ((value.flags & ~0) !== 0 || (value.flags & 0) !== 0) fail("boundSessionUnbound flags");  const writer = new Writer(); writer.put([90,77, 1, 57, value.flags]);
+  if (value["actor"] === undefined) fail("actor required");
+
+
+  writeActorRef(value["actor"], writer, context, value, value.flags);
+  if (value["session"] === undefined) fail("session required");
+
+
+  writeRetiredBoundSessionRouteFence(value["session"], writer, context, value, value.flags);
+const frames: Uint8Array[] = [writer.result()];
+
+return frames; }
+export function validateBoundSessionUnboundCommandRuntimePredicates(value: any, context: ServiceWireDecoderContext): void { void value; void context;  }
+
+export type ServiceWireCommand = HelloCommand | AdmitCommand | RejectCommand | UpdateCommand | LivenessProbeCommand | LivenessAckCommand | NodeSendCommand | NodeRequestCommand | ChannelSendCommand | ChannelRequestCommand | ReplyCommand | SpotSendCommand | SpotRequestCommand | LogicalMulticastCommand | ActorSendCommand | ActorRequestCommand | ActorDestroyCommand | ActorJoinCommand | ActorLeftCommand | RelocationReadyCommand | RelocationDataCommand | ReplyRelayCommand | RelocationCutoverCommand | BoundSessionSendCommand | BoundSessionBindCommand | InstanceSpotCommand | RelocationPrepareCommand | SessionRelocationSealCommand | SessionRelocationSealedCommand | SessionRelocationRouteCommand | ReplyRelayAckCommand | UserSpotCreateCommand | UserSpotCloseCommand | ActorCreateCommand | MessageFollowCommand | BoundSessionReplacedCommand | RelocationStateCommand | RelocationFailedCommand | BoundSessionCloseCommand | InstanceSpotFollowCommand | BoundSessionUnboundCommand;
 
 export function decodeAuthorityPayloadV1DurableFormat(bytes: Uint8Array, context: ServiceWireDecoderContext): AuthorityPayloadV1 { if (bytes.length > 1048576) fail("authority-payload-v1 maximum"); const reader = new Reader(bytes); if (reader.u8() !== 90 || reader.u8() !== 76 || reader.u8() !== 65 || reader.u8() !== 85 || reader.u8() !== 1) fail("authority-payload-v1 header"); const flags = readU16(reader, context, {}, 0); if (!same(flags, 0)) fail("authority-payload-v1 flags"); const length = Number(readU32(reader, context, {}, 0)); const body = reader.take(length); const checksumOffset = reader.offset; const declared = reader.u32(); reader.done("authority-payload-v1"); if (crc32c(bytes.slice(0, checksumOffset)) !== declared) fail("authority-payload-v1 checksum"); return decodeAuthorityPayloadV1(body, context); }
 export function encodeAuthorityPayloadV1DurableFormat(value: AuthorityPayloadV1, context: ServiceWireDecoderContext): Uint8Array { const body = encodeAuthorityPayloadV1(value, context); const writer = new Writer(); writer.put([90,76,65,85, 1]); writeU16(0, writer, context, {}, 0); writeU32(body.length, writer, context, {}, 0); writer.put(body); writer.u32(crc32c(writer.result())); const bytes = writer.result(); if (bytes.length > 1048576) fail("authority-payload-v1 maximum"); return bytes; }

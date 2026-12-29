@@ -49,6 +49,7 @@ public final class ServiceWireConstants {
     public static final int COMMAND_RELOCATION_FAILED = 53;
     public static final int COMMAND_BOUND_SESSION_CLOSE = 54;
     public static final int COMMAND_INSTANCE_SPOT_FOLLOW = 55;
+    public static final int COMMAND_BOUND_SESSION_UNBOUND = 57;
     public static final int FLAG_METADATA = 1;
     public static final int FLAG_BOUND_SESSION = 2;
     public static final int FLAG_SOURCE_SPOT_ID = 4;

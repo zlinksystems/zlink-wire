@@ -120,7 +120,8 @@ public final class ServiceWireValidator {
         new CommandInfo(53, "relocation_failed", "RelocationFailed", "infrastructure", "forbidden", CommandTransfer.REPLY),
         new CommandInfo(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.REQUEST),
         new CommandInfo(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.SEND),
-        new CommandInfo(56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", CommandTransfer.SEND)
+        new CommandInfo(56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", CommandTransfer.SEND),
+        new CommandInfo(57, "bound_session_unbound", "BoundSessionUnbound", "infrastructure", "forbidden", CommandTransfer.SEND)
     );
 
     public record RuntimeRule(String name, List<?> tuple) {}
@@ -735,6 +736,10 @@ public final class ServiceWireValidator {
         if (m.hasBoundSessionReply()) {
             ValidationError error = validate(m.getBoundSessionReply(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "boundSessionReply");
+        }
+        if (m.hasBoundSessionUnbound()) {
+            ValidationError error = validate(m.getBoundSessionUnbound(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "boundSessionUnbound");
         }
         if (m.getCommandCase() == ServiceWireV1.ServiceRecord.CommandCase.COMMAND_NOT_SET) return fail("ServiceRecord", "command");
         return null;
@@ -1881,6 +1886,27 @@ public final class ServiceWireValidator {
 
     private static ValidationError validate(ServiceWireV1.BoundSessionClose m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (m.getCorrelation() == 0 || Long.compareUnsigned(m.getCorrelation(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "correlation");
+        if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
+        if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
+        if (!m.hasSession()) return fail("required", "session");
+        if (m.hasSession()) {
+            ValidationError error = validate(m.getSession(), c, originalOperationKind, terminalResult);
+            if (error != null) return at(error, "session");
+        }
+        ValidationError frameError = payloadFrameError(c, FramePolicy.FORBIDDEN, false, "payloadBytes");
+        if (frameError != null) return frameError;
+        return null;
+    }
+
+    public static ValidationError validate(ServiceWireV1.BoundSessionUnbound m) {
+        return validate(m, ValidatorContext.EMPTY);
+    }
+
+    public static ValidationError validate(ServiceWireV1.BoundSessionUnbound m, ValidatorContext c) {
+        return validate(m, c, c.originalOperationKind(), c.terminalResult());
+    }
+
+    private static ValidationError validate(ServiceWireV1.BoundSessionUnbound m, ValidatorContext c, int originalOperationKind, int terminalResult) {
         if (invalidTextLength(m.getActorId(), 1L, BOUNDS.shortTextBytes) || m.getActorId().indexOf(0) >= 0) return fail("text8", "actorId");
         if (m.getActorObjectGeneration() == 0 || Long.compareUnsigned(m.getActorObjectGeneration(), BOUNDS.signed64Max) > 0) return fail("nonzero-u64", "actorObjectGeneration");
         if (!m.hasSession()) return fail("required", "session");

@@ -46,6 +46,7 @@ export const ServiceWireCommand = {
   relocationFailed: 53,
   boundSessionClose: 54,
   instanceSpotFollow: 55,
+  boundSessionUnbound: 57,
 } as const;
 export const ServiceWireFlag = {
   metadata: 1,

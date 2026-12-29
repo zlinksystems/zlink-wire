@@ -1,0 +1,41 @@
+{
+  "format": "bound-session-unbound-v2",
+  "sourceGolden": "new",
+  "generator": "gen/golden-v2/generate.mjs",
+  "protoSha256": "a29beb418110b8e540d903da383c6766d14dd935f1f50e71b5b6b9084e10af5d",
+  "encoding": "head segment = ServiceRecord protobuf (field 57 bound_session_unbound); zero trailing bytes",
+  "canonical": [
+    {
+      "name": "boundSessionUnbound",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "ca032a0a06706c6179657210021a1e0a0300ff011103000000000000001a056f776e657220042a0301fe023005"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "name": "zeroActorObjectGeneration",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionUnbound.actor_object_generation",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "ca03280a06706c617965721a1e0a0300ff011103000000000000001a056f776e657220042a0301fe023005"
+      ]
+    },
+    {
+      "name": "missingSession",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "field": "BoundSessionUnbound.session",
+      "rule": "required",
+      "framesHex": [
+        "ca030a0a06706c617965721002"
+      ]
+    }
+  ]
+}
