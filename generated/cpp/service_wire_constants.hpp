@@ -53,6 +53,7 @@ enum class command : std::uint8_t {
     relocationFailed = 53,
     boundSessionClose = 54,
     instanceSpotFollow = 55,
+    boundSessionUnbound = 57,
 };
 enum class flag : std::uint8_t {
     metadata = 1,

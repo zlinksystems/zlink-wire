@@ -79,6 +79,7 @@ internal static class ServiceWireConstants
         RelocationFailed = 53,
         BoundSessionClose = 54,
         InstanceSpotFollow = 55,
+        BoundSessionUnbound = 57,
     }
     [System.Flags]
     internal enum Flag : byte

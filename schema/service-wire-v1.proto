@@ -28,7 +28,7 @@ message ServiceRecord {
   reserved 37;
   reserved 41;
   reserved 45;
-  reserved 57 to 255;
+  reserved 58 to 255;
   oneof command {
     // oneof case; rules: -
     Hello hello = 1;
@@ -112,6 +112,8 @@ message ServiceRecord {
     InstanceSpotFollow instance_spot_follow = 55;
     // oneof case; rules: -
     BoundSessionReply bound_session_reply = 56;
+    // oneof case; rules: -
+    BoundSessionUnbound bound_session_unbound = 57;
   }
 }
 
@@ -855,6 +857,18 @@ message BoundSessionClose {
   uint64 actor_object_generation = 3;
   // message; rules: required
   RetiredBoundSessionRouteFence session = 4;
+}
+
+// frame: forbidden
+// layer: infrastructure
+// transfer: send
+message BoundSessionUnbound {
+  // text; rules: text8
+  string actor_id = 1;
+  // counter — framework/languages/cpp/framework/src/runtime/locations/in_memory_location_store.cpp:1856; rules: nonzero-u64
+  uint64 actor_object_generation = 2;
+  // message; rules: required
+  RetiredBoundSessionRouteFence session = 3;
 }
 
 // frame: required

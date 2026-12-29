@@ -138,6 +138,7 @@ internal static class ServiceWireValidator
         new(54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", CommandTransfer.Request),
         new(55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", CommandTransfer.Send),
         new(56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", CommandTransfer.Send),
+        new(57, "bound_session_unbound", "BoundSessionUnbound", "infrastructure", "forbidden", CommandTransfer.Send),
     ]);
 
     private static readonly RuntimeRule[] RuntimeRules =
@@ -858,6 +859,11 @@ internal static class ServiceWireValidator
         {
             if (Validate(m.BoundSessionReply, c) is { } error)
                 return At(error, "boundSessionReply");
+        }
+        if (m.BoundSessionUnbound != null)
+        {
+            if (Validate(m.BoundSessionUnbound, c) is { } error)
+                return At(error, "boundSessionUnbound");
         }
         if (m.CommandCase == Pb.ServiceRecord.CommandOneofCase.None) return new ValidationError("ServiceRecord", "command");
         return null;
@@ -1849,6 +1855,23 @@ internal static class ServiceWireValidator
     public static ValidationError? Validate(Pb.BoundSessionClose m, ValidatorContext c = default)
     {
         if (m.Correlation < 1 || m.Correlation > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "correlation");
+        {
+            var byteCount = Utf8Length(m.ActorId);
+            if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");
+        }
+        if (m.ActorObjectGeneration < 1 || m.ActorObjectGeneration > BOUNDS.signed64Max) return new ValidationError("nonzero-u64", "actorObjectGeneration");
+        if (!(m.Session != null)) return new ValidationError("required", "session");
+        if (m.Session != null)
+        {
+            if (Validate(m.Session, c) is { } error)
+                return At(error, "session");
+        }
+        if (PayloadFrameError(c, FramePolicy.Forbidden, false, "payloadBytes") is { } frameError) return frameError;
+        return null;
+    }
+
+    public static ValidationError? Validate(Pb.BoundSessionUnbound m, ValidatorContext c = default)
+    {
         {
             var byteCount = Utf8Length(m.ActorId);
             if (byteCount < 0 || byteCount < 1 || byteCount > BOUNDS.shortTextBytes || m.ActorId.Contains('\0')) return new ValidationError("text8", "actorId");

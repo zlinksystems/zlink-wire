@@ -45,6 +45,7 @@ export declare const ServiceWireCommand: {
     readonly relocationFailed: 53;
     readonly boundSessionClose: 54;
     readonly instanceSpotFollow: 55;
+    readonly boundSessionUnbound: 57;
 };
 export declare const ServiceWireFlag: {
     readonly metadata: 1;

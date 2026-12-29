@@ -2,7 +2,7 @@
   "format": "canonical-wire-regressions-v2",
   "sourceGolden": "canonical-wire-regressions-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "fffec38359d99a573311962dc7959abb69a67e6e37576cf8f02fb06021ddd0b1",
+  "protoSha256": "a29beb418110b8e540d903da383c6766d14dd935f1f50e71b5b6b9084e10af5d",
   "canonical": [
     {
       "name": "A.relocationPrepareApplicationVersion8",

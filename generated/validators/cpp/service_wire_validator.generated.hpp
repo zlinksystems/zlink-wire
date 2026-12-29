@@ -119,7 +119,7 @@ struct command_info_t {
     command_transfer transfer;
 };
 
-inline constexpr std::array<command_info_t, 41> COMMANDS{{
+inline constexpr std::array<command_info_t, 42> COMMANDS{{
     {1, "hello", "Hello", "infrastructure", "forbidden", command_transfer::send},
     {2, "admit", "Admit", "infrastructure", "forbidden", command_transfer::send},
     {3, "reject", "Reject", "infrastructure", "forbidden", command_transfer::send},
@@ -161,6 +161,7 @@ inline constexpr std::array<command_info_t, 41> COMMANDS{{
     {54, "bound_session_close", "BoundSessionClose", "infrastructure", "forbidden", command_transfer::request},
     {55, "instance_spot_follow", "InstanceSpotFollow", "application", "required", command_transfer::send},
     {56, "bound_session_reply", "BoundSessionReply", "infrastructure", "optional", command_transfer::send},
+    {57, "bound_session_unbound", "BoundSessionUnbound", "infrastructure", "forbidden", command_transfer::send},
 }};
 
 using RuntimeRuleValue = std::variant<std::int64_t, std::string_view>;
@@ -344,6 +345,7 @@ bool valid_terminal_failure(int terminal, std::optional<int> failure) noexcept;
 [[nodiscard]] ValidationResult validate(const pb::RelocationState& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::RelocationFailed& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::BoundSessionClose& message, const ValidatorContext& context = {});
+[[nodiscard]] ValidationResult validate(const pb::BoundSessionUnbound& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::InstanceSpotFollow& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::PayloadDescriptor& message, const ValidatorContext& context = {});
 [[nodiscard]] ValidationResult validate(const pb::MetadataEntry& message, const ValidatorContext& context = {});

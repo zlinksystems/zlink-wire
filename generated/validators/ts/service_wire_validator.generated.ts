@@ -214,7 +214,8 @@ function v_ServiceRecord(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.boundSessionClose != null) { const e = v_BoundSessionClose(m.boundSessionClose, c); if (e !== null) return at(e, "boundSessionClose"); }
   if (m.instanceSpotFollow != null) { const e = v_InstanceSpotFollow(m.instanceSpotFollow, c); if (e !== null) return at(e, "instanceSpotFollow"); }
   if (m.boundSessionReply != null) { const e = v_BoundSessionReply(m.boundSessionReply, c); if (e !== null) return at(e, "boundSessionReply"); }
-  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0) + (m.boundSessionReply != null ? 1 : 0);
+  if (m.boundSessionUnbound != null) { const e = v_BoundSessionUnbound(m.boundSessionUnbound, c); if (e !== null) return at(e, "boundSessionUnbound"); }
+  { const n = (m.hello != null ? 1 : 0) + (m.admit != null ? 1 : 0) + (m.reject != null ? 1 : 0) + (m.update != null ? 1 : 0) + (m.livenessProbe != null ? 1 : 0) + (m.livenessAck != null ? 1 : 0) + (m.nodeSend != null ? 1 : 0) + (m.nodeRequest != null ? 1 : 0) + (m.channelSend != null ? 1 : 0) + (m.channelRequest != null ? 1 : 0) + (m.reply != null ? 1 : 0) + (m.spotSend != null ? 1 : 0) + (m.spotRequest != null ? 1 : 0) + (m.logicalMulticast != null ? 1 : 0) + (m.actorSend != null ? 1 : 0) + (m.actorRequest != null ? 1 : 0) + (m.actorDestroy != null ? 1 : 0) + (m.actorJoin != null ? 1 : 0) + (m.actorLeft != null ? 1 : 0) + (m.relocationReady != null ? 1 : 0) + (m.relocationData != null ? 1 : 0) + (m.replyRelay != null ? 1 : 0) + (m.relocationCutover != null ? 1 : 0) + (m.boundSessionSend != null ? 1 : 0) + (m.boundSessionBind != null ? 1 : 0) + (m.instanceSpot != null ? 1 : 0) + (m.relocationPrepare != null ? 1 : 0) + (m.sessionRelocationSeal != null ? 1 : 0) + (m.sessionRelocationSealed != null ? 1 : 0) + (m.sessionRelocationRoute != null ? 1 : 0) + (m.replyRelayAck != null ? 1 : 0) + (m.userSpotCreate != null ? 1 : 0) + (m.userSpotClose != null ? 1 : 0) + (m.actorCreate != null ? 1 : 0) + (m.messageFollow != null ? 1 : 0) + (m.boundSessionReplaced != null ? 1 : 0) + (m.relocationState != null ? 1 : 0) + (m.relocationFailed != null ? 1 : 0) + (m.boundSessionClose != null ? 1 : 0) + (m.instanceSpotFollow != null ? 1 : 0) + (m.boundSessionReply != null ? 1 : 0) + (m.boundSessionUnbound != null ? 1 : 0);
     if (n !== 1) return fail("ServiceRecord", "command");
   }
   return null;
@@ -956,6 +957,22 @@ function v_RelocationFailed(m: Msg, c: ValidatorContext): ValidationError | null
 function v_BoundSessionClose(m: Msg, c: ValidatorContext): ValidationError | null {
   { const v = m.correlation ?? 0n;
     if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "correlation"); }
+  { const s: string = m.actorId ?? '';
+    const n = utf8Length(s);
+    if (n < 0) return fail("text8", "actorId");
+    if (n < 1) return fail("text8", "actorId");
+    if (n > BOUNDS.shortTextBytes) return fail("text8", "actorId");
+    if (s.indexOf('\u0000') !== -1) return fail("text8", "actorId");
+  }
+  { const v = m.actorObjectGeneration ?? 0n;
+    if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "actorObjectGeneration"); }
+  if (m.session == null) return fail('required', "session");
+  if (m.session != null) { const e = v_RetiredBoundSessionRouteFence(m.session, c); if (e !== null) return at(e, "session"); }
+  { const e = payloadFrameError(c, "forbidden", false, "payloadBytes"); if (e) return e; }
+  return null;
+}
+
+function v_BoundSessionUnbound(m: Msg, c: ValidatorContext): ValidationError | null {
   { const s: string = m.actorId ?? '';
     const n = utf8Length(s);
     if (n < 0) return fail("text8", "actorId");
@@ -2938,6 +2955,7 @@ export const validators = {
   "RelocationState": (m: Msg, c: ServiceValidatorContext) => v_RelocationState(m, c ?? {}),
   "RelocationFailed": (m: Msg, c: ServiceValidatorContext) => v_RelocationFailed(m, c ?? {}),
   "BoundSessionClose": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionClose(m, c ?? {}),
+  "BoundSessionUnbound": (m: Msg, c: ServiceValidatorContext) => v_BoundSessionUnbound(m, c ?? {}),
   "InstanceSpotFollow": (m: Msg, c: ServiceValidatorContext) => v_InstanceSpotFollow(m, c ?? {}),
   "PayloadDescriptor": (m: Msg, c: ValidatorContext = {}) => v_PayloadDescriptor(m, c ?? {}),
   "MetadataEntry": (m: Msg, c: ValidatorContext = {}) => v_MetadataEntry(m, c ?? {}),
@@ -3114,6 +3132,7 @@ export const COMMANDS = {
   bound_session_close: {"id":54,"message":"BoundSessionClose","layer":"infrastructure","payloadFrame":"forbidden","transfer":"request"},
   instance_spot_follow: {"id":55,"message":"InstanceSpotFollow","layer":"application","payloadFrame":"required","transfer":"send"},
   bound_session_reply: {"id":56,"message":"BoundSessionReply","layer":"infrastructure","payloadFrame":"optional","transfer":"send"},
+  bound_session_unbound: {"id":57,"message":"BoundSessionUnbound","layer":"infrastructure","payloadFrame":"forbidden","transfer":"send"},
 } as const;
 /** Serialized message limits used by validators and framing. */
 export const ENCODED_LIMITS: { [message: string]: number } = {

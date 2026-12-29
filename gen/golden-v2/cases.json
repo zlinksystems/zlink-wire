@@ -1356,6 +1356,69 @@
    ]
   },
   {
+   "out": "bound-session-unbound-v2",
+   "legacy": "new",
+   "encoding": "head segment = ServiceRecord protobuf (field 57 bound_session_unbound); zero trailing bytes",
+   "cases": [
+    {
+     "id": "boundSessionUnbound",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_unbound": {
+       "actor_id": "player",
+       "actor_object_generation": "2",
+       "session": {
+        "session_owner_node_rid": {"hex": "00ff01"},
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {"hex": "01fe02"},
+        "retired_binding_generation": "5"
+       }
+      }
+     }
+    },
+    {
+     "id": "zeroActorObjectGeneration",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_unbound": {
+       "actor_id": "player",
+       "session": {
+        "session_owner_node_rid": {"hex": "00ff01"},
+        "session_owner_node_generation": "3",
+        "session_owner_id": "owner",
+        "session_owner_lease_generation": "4",
+        "session_rid": {"hex": "01fe02"},
+        "retired_binding_generation": "5"
+       }
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionUnbound.actor_object_generation",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "missingSession",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "bound_session_unbound": {
+       "actor_id": "player",
+       "actor_object_generation": "2"
+      }
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "field": "BoundSessionUnbound.session",
+     "rule": "required"
+    }
+   ]
+  },
+  {
    "out": "bound-session-replaced-v2",
    "legacy": "bound-session-replaced-v1",
    "encoding": "head segment = ServiceRecord protobuf (field 51 bound_session_replaced); zero trailing bytes",

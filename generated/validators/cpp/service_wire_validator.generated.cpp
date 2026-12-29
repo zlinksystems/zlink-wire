@@ -594,6 +594,9 @@ ValidationResult validate([[maybe_unused]] const pb::ServiceRecord& m, [[maybe_u
     if (m.has_bound_session_reply()) {
         if (auto error = validate(m.bound_session_reply(), c)) return at(*error, "boundSessionReply");
     }
+    if (m.has_bound_session_unbound()) {
+        if (auto error = validate(m.bound_session_unbound(), c)) return at(*error, "boundSessionUnbound");
+    }
     if (m.command_case() == pb::ServiceRecord::COMMAND_NOT_SET) return fail("ServiceRecord", "command");
     return std::nullopt;
 }
@@ -1288,6 +1291,17 @@ ValidationResult validate([[maybe_unused]] const pb::RelocationFailed& m, [[mayb
 
 ValidationResult validate([[maybe_unused]] const pb::BoundSessionClose& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.correlation() < 1LL || m.correlation() > BOUNDS.signed64Max) return fail("nonzero-u64", "correlation");
+    if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
+    if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
+    if (!m.has_session()) return fail("required", "session");
+    if (m.has_session()) {
+        if (auto error = validate(m.session(), c)) return at(*error, "session");
+    }
+    if (auto error = payload_frame_error(c, FramePolicy::forbidden, false, "payloadBytes")) return error;
+    return std::nullopt;
+}
+
+ValidationResult validate([[maybe_unused]] const pb::BoundSessionUnbound& m, [[maybe_unused]] const ValidatorContext& c) {
     if (m.actor_id().size() < 1LL || m.actor_id().size() > BOUNDS.shortTextBytes || !valid_utf8(m.actor_id()) || std::string_view(m.actor_id()).find('\0') != std::string_view::npos) return fail("text8", "actorId");
     if (m.actor_object_generation() < 1LL || m.actor_object_generation() > BOUNDS.signed64Max) return fail("nonzero-u64", "actorObjectGeneration");
     if (!m.has_session()) return fail("required", "session");
