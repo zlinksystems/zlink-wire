@@ -1134,6 +1134,7 @@ public final class ServiceWireValidator {
             ValidationError error = validate(m.getPayloadDescriptor(), c, originalOperationKind, terminalResult);
             if (error != null) return at(error, "payloadDescriptor");
         }
+        if (m.hasDeadlineUnixMs() && (m.getDeadlineUnixMs() == 0 || Long.compareUnsigned(m.getDeadlineUnixMs(), BOUNDS.signed64Max) > 0)) return fail("nonzero-u64", "deadlineUnixMs");
         ValidationError frameError = payloadFrameError(c, FramePolicy.REQUIRED, (m.hasPayloadDescriptor()), "payloadDescriptor");
         if (frameError != null) return frameError;
         return null;

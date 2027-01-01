@@ -817,6 +817,7 @@ ValidationResult validate([[maybe_unused]] const pb::ActorRequest& m, [[maybe_un
     if (m.has_payload_descriptor()) {
         if (auto error = validate(m.payload_descriptor(), c)) return at(*error, "payloadDescriptor");
     }
+    if (m.has_deadline_unix_ms() && (m.deadline_unix_ms() < 1LL || m.deadline_unix_ms() > BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs");
     if (auto error = payload_frame_error(c, FramePolicy::required, (m.has_payload_descriptor()), "payloadDescriptor")) return error;
     return std::nullopt;
 }

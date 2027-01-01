@@ -1188,6 +1188,7 @@ internal static class ServiceWireValidator
             if (Validate(m.PayloadDescriptor, c) is { } error)
                 return At(error, "payloadDescriptor");
         }
+        if (m.HasDeadlineUnixMs && (m.DeadlineUnixMs < 1 || m.DeadlineUnixMs > BOUNDS.signed64Max)) return new ValidationError("nonzero-u64", "deadlineUnixMs");
         if (PayloadFrameError(c, FramePolicy.Required, m.PayloadDescriptor != null, "payloadDescriptor") is { } frameError) return frameError;
         return null;
     }

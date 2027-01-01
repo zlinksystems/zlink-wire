@@ -2,7 +2,7 @@
   "format": "bound-session-send-v2",
   "sourceGolden": "bound-session-send-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "a29beb418110b8e540d903da383c6766d14dd935f1f50e71b5b6b9084e10af5d",
+  "protoSha256": "fd4a5941f4aa14d16fb3783ab519ddc961b4fa093914db94b1e82c36b6d11800",
   "encoding": "framesHex = [ServiceRecord protobuf head (field 36 bound_session_send), raw trailing bytes]. payload_descriptor values (Ping, application/json) are new: the legacy golden held the head only (value decision, see report)",
   "canonical": [
     {
