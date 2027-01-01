@@ -342,6 +342,8 @@ message ActorRequest {
   // payload-descriptor: packet name and content type of the raw bytes after the head (may be empty); required for this command.
   // message; rules: -
   PayloadDescriptor payload_descriptor = 8;
+  // timestamp — framework/languages/cpp/framework/src/runtime/messaging/request_deadline.hpp:28; rules: nonzero-u64
+  optional uint64 deadline_unix_ms = 9;
 }
 
 // frame: forbidden

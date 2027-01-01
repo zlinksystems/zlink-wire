@@ -2,7 +2,7 @@
   "format": "stateful-message-v2",
   "sourceGolden": "stateful-message-v1",
   "generator": "gen/golden-v2/generate.mjs",
-  "protoSha256": "a29beb418110b8e540d903da383c6766d14dd935f1f50e71b5b6b9084e10af5d",
+  "protoSha256": "fd4a5941f4aa14d16fb3783ab519ddc961b4fa093914db94b1e82c36b6d11800",
   "encoding": "framesHex = [ServiceRecord protobuf head (21/22/24/25/55), raw trailing bytes]. source_actor is absent in the migrated legacy cases.",
   "passthrough": {
     "values": {
@@ -75,6 +75,15 @@
       ]
     },
     {
+      "name": "actorRequest-deadline",
+      "legacy": "new",
+      "message": "ServiceRecord",
+      "framesHex": [
+        "ca01500801120b090200000000000000100318002a1c0a0674617267657410051a036473742106000000000000002807300842180a0450696e6712106170706c69636174696f6e2f6a736f6e4880f8a5f9c132",
+        "7b7d"
+      ]
+    },
+    {
       "name": "actorRequest-source-metadata",
       "legacy": "valid.actorRequest-source-metadata",
       "message": "ServiceRecord",
@@ -95,6 +104,17 @@
     }
   ],
   "reject": [
+    {
+      "name": "actorRequest-zeroDeadline",
+      "legacy": "new",
+      "layer": "validator",
+      "message": "ServiceRecord",
+      "rule": "nonzero-u64",
+      "framesHex": [
+        "ca014b0801120b090200000000000000100318002a1c0a0674617267657410051a036473742106000000000000002807300842180a0450696e6712106170706c69636174696f6e2f6a736f6e4800",
+        "7b7d"
+      ]
+    },
     {
       "name": "spotSendMissingMessageFollowHopCount",
       "legacy": "new",

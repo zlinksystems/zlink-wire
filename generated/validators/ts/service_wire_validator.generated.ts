@@ -432,6 +432,10 @@ function v_ActorRequest(m: Msg, c: ValidatorContext): ValidationError | null {
   if (m.boundSessionTail != null) { const e = v_BoundSessionTail(m.boundSessionTail, c); if (e !== null) return at(e, "boundSessionTail"); }
   if (m.metadata != null) { const e = v_MetadataFrame(m.metadata, c); if (e !== null) return at(e, "metadata"); }
   if (m.payloadDescriptor != null) { const e = v_PayloadDescriptor(m.payloadDescriptor, c); if (e !== null) return at(e, "payloadDescriptor"); }
+  if (m.deadlineUnixMs != null) {
+    { const v = m.deadlineUnixMs ?? 0n;
+      if (v < 1n || v > BigInt(BOUNDS.signed64Max)) return fail("nonzero-u64", "deadlineUnixMs"); }
+  }
   { const e = payloadFrameError(c, "required", m.payloadDescriptor != null, "payloadDescriptor"); if (e) return e; }
   return null;
 }

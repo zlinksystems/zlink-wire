@@ -4132,6 +4132,75 @@
      }
     },
     {
+     "id": "actorRequest-zeroDeadline",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0,
+       "deadline_unix_ms": "0"
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     },
+     "expect": "reject",
+     "layer": "validator",
+     "rule": "nonzero-u64"
+    },
+    {
+     "id": "actorRequest-deadline",
+     "legacy": "new",
+     "message": "ServiceRecord",
+     "value": {
+      "actor_request": {
+       "correlation": "1",
+       "operation": {
+        "high": "2",
+        "low": "3"
+       },
+       "target_actor": {
+        "actor_id": "target",
+        "actor_object_generation": "5",
+        "target_node_rid": {
+         "utf8": "dst"
+        },
+        "target_node_generation": "6",
+        "expected_authority_owner_generation": "7",
+        "expected_owner_lease_generation": "8"
+       },
+       "payload_descriptor": {
+        "packet_name": "Ping",
+        "content_type": "application/json"
+       },
+       "message_follow_hop_count": 0,
+       "deadline_unix_ms": "1735689600000"
+      }
+     },
+     "payload": {
+      "hex": "7b7d"
+     }
+    },
+    {
      "id": "actorRequest-source-metadata",
      "legacy": "valid.actorRequest-source-metadata",
      "message": "ServiceRecord",
